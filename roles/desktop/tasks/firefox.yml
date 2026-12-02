@@ -133,10 +133,12 @@
       become: true
       become_user: "{{ desktop_user }}"
       block:
-        - name: Install Firefox flatpak
+        # latest rather than present: nothing else updates a user installation.
+        - name: Install or update Firefox flatpak
           community.general.flatpak:
             name: org.mozilla.firefox
             method: user
+            state: latest
 
         # Here rather than in flatpak.yml's loop: this install is conditional, so Firefox
         # is not in desktop_flatpak_apps. The grants themselves stay in the one map.

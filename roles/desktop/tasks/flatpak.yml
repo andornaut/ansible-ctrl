@@ -43,11 +43,13 @@
 
         # No org.gtk.Gtk3theme extensions: flathub's names do not always match the
         # host's theme. theme.yml copies the host's own into ~/.themes.
-        - name: Install flatpak applications
+        # latest rather than present: nothing else updates a user installation.
+        - name: Install or update flatpak applications
           tags: slow
           community.general.flatpak:
             name: "{{ desktop_flatpak_apps }}"
             method: user
+            state: latest
 
         # An override is a file of its own, so one is written whether or not the
         # application it names is installed.

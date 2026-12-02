@@ -20,7 +20,7 @@ make hobbies -- --tags kicad
 | [freecad](https://www.freecad.org/)                                 | Parametric CAD                                                                                                                                            |
 | [freerouting](https://github.com/freerouting/freerouting)           | PCB autorouter for KiCad; a subset of `kicad`                                                                                                             |
 | [kicad](https://www.kicad.org/)                                     | Electronics schematic and PCB design, with [KiKit](https://github.com/yaqwsx/KiKit) and [kicad-jlcpcb-tools](https://github.com/Bouni/kicad-jlcpcb-tools) |
-| [orcaslicer](https://github.com/OrcaSlicer/OrcaSlicer)              | 3D printer slicer (user flatpak)                                                                                                                          |
+| [orcaslicer](https://github.com/OrcaSlicer/OrcaSlicer)              | 3D printer slicer (user flatpak, updated to the latest release each run)                                                                                  |
 
 ## Variables
 

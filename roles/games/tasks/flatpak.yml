@@ -19,11 +19,15 @@
         flatpakrepo_url: https://flathub.org/repo/flathub.flatpakrepo
         method: user
 
-    - name: Install flatpak applications
+    # latest rather than present: nothing else updates a user installation, and Lutris
+    # releases track the umu and Proton versions its games launch with. An update to a
+    # running application applies at its next start.
+    - name: Install or update flatpak applications
       tags: slow
       community.general.flatpak:
         name: "{{ games_flatpak_apps }}"
         method: user
+        state: latest
 
     # The Vulkan layer extensions are flatpak_vulkan.yml, after bedrock.yml: their branches
     # follow the launchers' runtimes, which the installs above and there can move.

@@ -21,10 +21,12 @@
             flatpakrepo_url: https://flathub.org/repo/flathub.flatpakrepo
             method: user
 
-        - name: Install OrcaSlicer flatpak
+        # latest rather than present: nothing else updates a user installation.
+        - name: Install or update OrcaSlicer flatpak
           community.general.flatpak:
             name: com.orcaslicer.OrcaSlicer
             method: user
+            state: latest
 
         # WORKAROUND: the Devices-tab crash:
         # https://github.com/OrcaSlicer/OrcaSlicer/issues/10756
