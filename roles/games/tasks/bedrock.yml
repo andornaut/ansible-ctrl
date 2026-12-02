@@ -59,10 +59,18 @@
 #
 # /releases/latest is unusable, the repo publishing its bundled engine components as full
 # releases too, so take the first vN.N.N tag off a newest-first listing.
+#
+# github_token is read from the inventory, where the broker injects it, as in
+# ../../base/tasks/get_latest_release.yml: it raises the limit from 60 requests an hour per
+# address to 5000 per token.
 - name: Resolve the BedrockOnLinux releases
   ansible.builtin.uri:
     url: https://api.github.com/repos/Wyze3306/BedrockOnLinux/releases?per_page=100
+    headers: >-
+      {{ {'Authorization': 'Bearer ' ~ github_token}
+         if github_token | default('') | length > 0 else {} }}
   register: games_bedrock_releases
+  no_log: "{{ github_token | default('') | length > 0 }}"
   # uri supports no check mode, so a --check run would skip this and leave the
   # register undefined for every task that templates it. The request only reads.
   check_mode: false
