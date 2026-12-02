@@ -26,30 +26,83 @@
       changed_when: "'Nothing to do.' not in flatpak_system_result.stdout"
       when: "'flatpak' in ansible_facts.packages"
 
-    # The account is named rather than inherited from the connection: --user acts on
-    # whoever runs it, so a run invoked as root upgrades root's installation, finds
-    # nothing and reports no change while the applications stay behind.
-    #
-    # One pass per account that owns a user-scope flatpak: desktop installs its own,
-    # games installs the gaming ones as games_user, and hobbies installs OrcaSlicer as
-    # hobbies_user. primary_user is in the list on its own account, so a host whose roles
-    # all target a second account still upgrades what the operator installed by hand.
-    # This playbook loads no role, so only host_vars can make the other three resolve, and
-    # `unique` collapses the usual case where they are the one account.
+    # Every login account (UID 1000 up to, not including, nobody) is a candidate, so an
+    # installation made by hand or by a role under any account is upgraded without naming it.
+    # The command names the account rather than inheriting the connection's: --user acts on
+    # whoever runs it.
     - name: Upgrade flatpak user packages
-      ansible.builtin.command: flatpak --noninteractive --user upgrade
-      environment:
-        LC_ALL: C
-      become: true
-      become_user: "{{ item }}"
-      loop: >-
-        {{ [primary_user,
-            desktop_user | default(primary_user),
-            games_user | default(primary_user),
-            hobbies_user | default(primary_user)] | unique }}
-      register: flatpak_user_result
-      changed_when: "'Nothing to do.' not in flatpak_user_result.stdout"
       when: "'flatpak' in ansible_facts.packages"
+      block:
+        - name: Read the account database
+          ansible.builtin.getent:
+            database: passwd
+          become: false
+
+        - name: Name the login accounts and their homes
+          ansible.builtin.set_fact:
+            upgrade_accounts: >-
+              {% set accounts = [] -%}
+              {% for name, entry in ansible_facts.getent_passwd.items() -%}
+              {% if 1000 <= entry[1] | int < 65534 -%}
+              {% set _ = accounts.append({'name': name, 'home': entry[4]}) -%}
+              {% endif -%}
+              {% endfor -%}
+              {{ accounts }}
+
+        - name: Check each account for a user flatpak installation
+          ansible.builtin.stat:
+            path: "{{ item.home }}/.local/share/flatpak/repo"
+          loop: "{{ upgrade_accounts }}"
+          loop_control:
+            label: "{{ item.name }}"
+          register: upgrade_flatpak_repos
+          become: true
+
+        # ecryptfs keeps its configuration beside the home, so this answers whether the home is
+        # encrypted whether or not it is mounted. A locked home shows no installation, and
+        # `--user upgrade` there would report "Nothing to do." with the applications behind.
+        - name: Check each account for an encrypted home
+          ansible.builtin.stat:
+            path: "{{ item.home | dirname }}/.ecryptfs/{{ item.name }}"
+          loop: "{{ upgrade_accounts }}"
+          loop_control:
+            label: "{{ item.name }}"
+          register: upgrade_ecryptfs_homes
+          become: true
+
+        - name: Name the accounts to upgrade and the locked homes
+          vars:
+            upgrade_mounts: "{{ ansible_facts['mounts'] | default([]) | map(attribute='mount') | list }}"
+          ansible.builtin.set_fact:
+            upgrade_flatpak_users: >-
+              {{ upgrade_flatpak_repos.results | selectattr('stat.exists')
+                 | map(attribute='item.name') | list }}
+            upgrade_locked_users: >-
+              {% set locked = [] -%}
+              {% for r in upgrade_ecryptfs_homes.results -%}
+              {% if r.stat.exists and r.item.home not in upgrade_mounts -%}
+              {% set _ = locked.append(r.item.name) -%}
+              {% endif -%}
+              {% endfor -%}
+              {{ locked }}
+
+        - name: Upgrade each account's user flatpaks
+          ansible.builtin.command: flatpak --noninteractive --user upgrade
+          environment:
+            LC_ALL: C
+          become: true
+          become_user: "{{ item }}"
+          loop: "{{ upgrade_flatpak_users }}"
+          register: flatpak_user_result
+          changed_when: "'Nothing to do.' not in flatpak_user_result.stdout"
+
+        - name: Warn about locked encrypted homes
+          ansible.builtin.debug:
+            msg: >-
+              WARNING: the encrypted home of {{ upgrade_locked_users | join(', ') }} is not
+              mounted, so any user flatpaks there were not upgraded. Log in as that account,
+              or run ecryptfs-mount-private there, and re-run.
+          when: upgrade_locked_users | length > 0
 
     - name: Check whether a reboot is required
       ansible.builtin.stat:
@@ -66,4 +119,6 @@
           - "apt: {{ 'changed' if apt_result.changed else 'no change' }}"
           - "flatpak system: {{ fp_sys }}"
           - "flatpak user: {{ fp_usr }}"
+          - "flatpak user accounts: {{ upgrade_flatpak_users | default([]) | join(', ') or 'none' }}"
+          - "locked encrypted homes: {{ upgrade_locked_users | default([]) | join(', ') or 'none' }}"
           - "reboot required: {{ upgrade_reboot_required.stat.exists }}"
