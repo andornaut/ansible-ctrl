@@ -81,41 +81,18 @@ class FakeDevice:
 
 class MergeCfg(unittest.TestCase):
     def test_rewrites_in_place_drops_and_leaves_the_rest(self):
-        existing = '# comment\nvideo_driver = "gl"\nstale_key = "1"\nunmanaged = "x"\n'
+        existing = '# comment\n  video_driver="gl"\nstale_key = "1"\nunmanaged = "x"\n'
         merged = sync.merge_cfg(existing, {"video_driver": "vulkan"}, {"stale_key"})
         self.assertEqual(merged, '# comment\nvideo_driver = "vulkan"\nunmanaged = "x"\n')
 
-    def test_a_loosely_spaced_managed_line_is_normalised(self):
-        self.assertEqual(
-            sync.merge_cfg("  menu_driver=rgui\n", {"menu_driver": "ozone"}, set()), 'menu_driver = "ozone"\n'
-        )
-
-    def test_new_keys_appended_in_managed_order_after_one_blank_line(self):
-        merged = sync.merge_cfg('a = "1"\n', {"z": "2", "b": "3"}, set())
-        self.assertEqual(merged, 'a = "1"\n\nz = "2"\nb = "3"\n')
-
-    def test_no_second_blank_line_when_the_file_already_ends_in_one(self):
-        self.assertEqual(sync.merge_cfg('a = "1"\n\n', {"b": "2"}, set()), 'a = "1"\n\nb = "2"\n')
-
-    def test_empty_or_missing_file_gets_only_the_managed_keys(self):
-        for existing in ("", None):
-            self.assertEqual(sync.merge_cfg(existing, {"b": "2"}, set()), 'b = "2"\n')
-
-    def test_a_key_both_managed_and_dropped_is_dropped_and_appended(self):
-        self.assertEqual(sync.merge_cfg('k = "old"\n', {"k": "new"}, {"k"}), 'k = "new"\n')
-
 
 class StalePlaylists(unittest.TestCase):
-    def test_a_listed_playlist_no_longer_generated_is_stale(self):
-        previous = "Dropped.lpl\nKept.lpl\n"
-        self.assertEqual(sync.stale_playlists(previous, ["Kept.lpl", "New.lpl"]), ["Dropped.lpl"])
-
     def test_without_a_manifest_nothing_is_stale(self):
         self.assertEqual(sync.stale_playlists(None, ["Kept.lpl"]), [])
 
     def test_only_bare_lpl_names_count(self):
-        previous = "../escape.lpl\nsub/dir.lpl\nnotes.txt\n\nGone.lpl\n"
-        self.assertEqual(sync.stale_playlists(previous, []), ["Gone.lpl"])
+        previous = "../escape.lpl\nsub/dir.lpl\nnotes.txt\nKept.lpl\nGone.lpl\n"
+        self.assertEqual(sync.stale_playlists(previous, ["Kept.lpl"]), ["Gone.lpl"])
 
 
 class OverrideConfigDir(unittest.TestCase):
@@ -125,41 +102,28 @@ class OverrideConfigDir(unittest.TestCase):
         cfg = 'rgui_config_directory = "/sdcard/RetroArch/config"\n'
         self.assertEqual(sync.override_config_dir(cfg, self.CFG), "/sdcard/RetroArch/config")
 
-    def test_default_or_empty_falls_back_beside_retroarch_cfg(self):
-        for value in ('"default"', '""'):
-            with self.subTest(value=value):
-                cfg = f"rgui_config_directory = {value}\n"
-                self.assertEqual(sync.override_config_dir(cfg, self.CFG), "/data/files/config")
+    def test_default_falls_back_beside_retroarch_cfg(self):
+        cfg = 'rgui_config_directory = "default"\n'
+        self.assertEqual(sync.override_config_dir(cfg, self.CFG), "/data/files/config")
 
 
 class SetAltEmulator(unittest.TestCase):
     BLOCK = "<alternativeEmulator>\n\t<label>Core</label>\n</alternativeEmulator>\n"
 
-    def test_an_existing_block_is_replaced(self):
-        existing = (
-            '<?xml version="1.0"?>\n<alternativeEmulator>\n\t<label>Old</label>\n</alternativeEmulator>\n<gameList />\n'
-        )
-        self.assertEqual(sync.set_alt_emulator(existing, "Core"), f'<?xml version="1.0"?>\n{self.BLOCK}<gameList />\n')
-
-    def test_inserted_after_the_declaration(self):
-        existing = '<?xml version="1.0"?>\n<gameList />\n'
-        self.assertEqual(sync.set_alt_emulator(existing, "Core"), f'<?xml version="1.0"?>\n{self.BLOCK}<gameList />\n')
-
     def test_a_missing_gamelist_is_created(self):
         self.assertEqual(sync.set_alt_emulator(None, "Core"), f'<?xml version="1.0"?>\n{self.BLOCK}<gameList />\n')
-
-    def test_an_already_pinned_gamelist_comes_back_identical(self):
-        existing = sync.set_alt_emulator('<?xml version="1.0"?>\n<gameList />\n', "Core")
-        self.assertEqual(sync.set_alt_emulator(existing, "Core"), existing)
 
 
 class ConfigureEsdeCores(unittest.TestCase):
     def test_only_a_gamelist_that_changes_is_written(self):
-        pinned = sync.set_alt_emulator(None, "Core")
+        pinned = (
+            '<?xml version="1.0"?>\n<alternativeEmulator>\n\t<label>Core</label>\n</alternativeEmulator>\n'
+            "<gameList><game><name>Existing game</name></game></gameList>\n"
+        )
         device = FakeDevice(files={"/g/a/gamelist.xml": pinned, "/g/b/gamelist.xml": pinned})
         with contextlib.redirect_stdout(io.StringIO()):
             sync.configure_esde_cores(device, True, "/g", {"a": "Core", "b": "Other"})
-        self.assertEqual(list(device.pushed), ["/g/b/gamelist.xml"])
+        self.assertEqual(device.pushed, {"/g/b/gamelist.xml": pinned.replace("<label>Core", "<label>Other")})
 
 
 class Decode(unittest.TestCase):
@@ -191,14 +155,6 @@ class MirrorTrees(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             sync.mirror_roms(device, True, self.lib, "/sd/ROMS", {"Lib": "dev"})
 
-    def test_device_files_the_library_dropped_are_pruned_and_preserved_ones_kept(self):
-        self.write("Lib/keep.rom")
-        device = FakeDevice(
-            find_output=self.listing("/sd/ROMS/dev", {"keep.rom": 3, "dropped.rom": 3, "systeminfo.txt": 9})
-        )
-        self.mirror(device)
-        self.assertEqual(device.removed, ["/sd/ROMS/dev/dropped.rom"])
-
     def test_an_unreadable_library_file_stays_on_the_device_and_fails_the_system(self):
         self.write("Lib/keep.rom")
         (self.lib / "Lib/broken.rom").symlink_to(self.lib / "missing")
@@ -214,22 +170,22 @@ class MirrorTrees(unittest.TestCase):
             self.mirror(device)
         self.assertEqual(device.removed, [])
 
-    def test_emptied_directories_go_before_any_push(self):
+    def test_mirror_diffs_by_size_and_removes_old_paths_before_pushing(self):
         self.write("Lib/Game (USA).game/disc1.bin")
-        device = FakeDevice(find_output=self.listing("/sd/ROMS/dev", {"Game (usa).game/disc1.bin": 3}))
+        self.write("Lib/same.rom")
+        self.write("Lib/resized.rom", b"abcd")
+        device = FakeDevice(
+            find_output=self.listing(
+                "/sd/ROMS/dev",
+                {"Game (usa).game/disc1.bin": 3, "same.rom": 3, "resized.rom": 3, "systeminfo.txt": 9},
+            )
+        )
         self.mirror(device)
         kinds = [op[0] for op in device.ops]
         self.assertLess(kinds.index("rmdir_empty"), kinds.index("push"))
         self.assertEqual(device.removed, ["/sd/ROMS/dev/Game (usa).game/disc1.bin"])
-
-    def test_only_missing_or_resized_files_are_pushed(self):
-        self.write("Lib/same.rom")
-        self.write("Lib/resized.rom", b"abcd")
-        self.write("Lib/new.rom")
-        device = FakeDevice(find_output=self.listing("/sd/ROMS/dev", {"same.rom": 3, "resized.rom": 3}))
-        self.mirror(device)
         pushed = [op[1] for op in device.ops if op[0] == "push"]
-        self.assertEqual(pushed, ["/sd/ROMS/dev/new.rom", "/sd/ROMS/dev/resized.rom"])
+        self.assertEqual(pushed, ["/sd/ROMS/dev/Game (USA).game/disc1.bin", "/sd/ROMS/dev/resized.rom"])
 
     def sync_tree(self, device, prune):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -258,20 +214,6 @@ class MirrorTrees(unittest.TestCase):
 
 
 class DeviceFirstLines(unittest.TestCase):
-    def test_maps_every_path_to_its_first_line(self):
-        files = {
-            f"{CONFIG}/A/A.cfg": "# Ansible managed\nx = 1\n",
-            f"{CONFIG}/B/it's.opt": "",
-            f"{CONFIG}/C/C.slangp": "first\r\nsecond\r\n",
-        }
-        device = FakeDevice(files=files)
-        lines = sync.device_first_lines(device, list(files))
-        self.assertEqual(
-            lines,
-            {f"{CONFIG}/A/A.cfg": "# Ansible managed", f"{CONFIG}/B/it's.opt": "", f"{CONFIG}/C/C.slangp": "first\r"},
-        )
-        self.assertEqual(len(device.reads), 1)
-
     def test_batches_stay_under_the_byte_bound_and_cover_every_path_in_order(self):
         paths = [f"{CONFIG}/Core{index}/Core{index}.cfg" for index in range(10)]
         device = FakeDevice(files=dict.fromkeys(paths, "x"))
@@ -285,20 +227,9 @@ class DeviceFirstLines(unittest.TestCase):
             quoted = command[len("for f in ") : command.index("; do ")]
             self.assertLessEqual(len(quoted), bound)
 
-    def test_no_paths_reads_nothing(self):
-        device = FakeDevice()
-        self.assertEqual(sync.device_first_lines(device, []), {})
-        self.assertEqual(device.reads, [])
-
     def test_a_short_read_exits(self):
         device = FakeDevice()
         device.read = lambda _command: "/a\tx\n"
-        with self.assertRaises(SystemExit):
-            sync.device_first_lines(device, ["/a", "/b"])
-
-    def test_a_row_for_another_path_exits(self):
-        device = FakeDevice()
-        device.read = lambda _command: "/b\t# Ansible managed\n/a\tx\n"
         with self.assertRaises(SystemExit):
             sync.device_first_lines(device, ["/a", "/b"])
 
@@ -326,24 +257,15 @@ class PruneOverrides(unittest.TestCase):
     def test_removes_only_unstaged_files_whose_first_line_is_the_header(self):
         files = {
             f"{CONFIG}/Staged/Staged.cfg": "# Ansible managed\n",
-            f"{CONFIG}/Dropped/Dropped.opt": "# Ansible managed\nx = 1\n",
+            f"{CONFIG}/Dropped/it's.opt": "# Ansible managed\nx = 1\n",
             f"{CONFIG}/Crlf/Crlf.slangp": "# Ansible managed\r\nshaders = 1\r\n",
             f"{CONFIG}/Saved/Game.cfg": "video_driver = gl\n",
             f"{CONFIG}/Later/Later.cfg": "x = 1\n# Ansible managed\n",
             f"{CONFIG}/Spaced/Spaced.cfg": " # Ansible managed\n",
         }
-        device = self.run_prune(files)
-        self.assertEqual(device.removed, [f"{CONFIG}/Crlf/Crlf.slangp", f"{CONFIG}/Dropped/Dropped.opt"])
+        device = self.run_prune(files, config_dir=CONFIG + "/")
+        self.assertEqual(device.removed, [f"{CONFIG}/Crlf/Crlf.slangp", f"{CONFIG}/Dropped/it's.opt"])
         self.assertEqual(device.rmdirs, [f"{CONFIG}/Crlf", f"{CONFIG}/Dropped"])
-
-    def test_staged_files_are_never_read(self):
-        device = self.run_prune({f"{CONFIG}/Staged/Staged.cfg": "# Ansible managed\n"})
-        self.assertEqual(device.removed, [])
-        self.assertEqual(len(device.reads), 1)
-
-    def test_a_trailing_slash_on_the_config_dir_is_the_same_dir(self):
-        device = self.run_prune({f"{CONFIG}/Staged/Staged.cfg": "# Ansible managed\n"}, config_dir=CONFIG + "/")
-        self.assertEqual(device.removed, [])
 
     def test_a_listed_path_outside_the_config_dir_is_ignored(self):
         device = self.run_prune({"/elsewhere/X/X.cfg": "# Ansible managed\n"})

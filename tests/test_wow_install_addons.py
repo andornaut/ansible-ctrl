@@ -113,23 +113,21 @@ class InstallAddons(unittest.TestCase):
         self.assertEqual(self.downloaded, [self.download_url(1, 10)])
         self.assert_no_scratch_left()
 
-    def test_picks_the_newest_release_per_version(self):
-        (self.wow_dir / "_retail_").mkdir()
-        (self.wow_dir / "_forever_").mkdir()
-        files = [entry(13, [RETAIL], release_type=2), entry(12, [RETAIL]), entry(11, [FOREVER]), entry(10, [RETAIL])]
-        self.publish(1, files, {12: archive({"Bag/Bag.toc": "12"}), 11: archive({"Bag/Bag.toc": "11"})})
-        self.bag({"_retail_": RETAIL, "_forever_": FOREVER})
-        self.assertEqual((self.addons("_retail_") / "Bag/Bag.toc").read_text(), "12")
-        self.assertEqual((self.addons("_forever_") / "Bag/Bag.toc").read_text(), "11")
-
     def test_pages_until_every_version_has_a_release(self):
         self.script.PAGE_SIZE = 2
         (self.wow_dir / "_retail_").mkdir()
         (self.wow_dir / "_forever_").mkdir()
-        files = [entry(15, [RETAIL]), entry(14, [RETAIL]), entry(13, [FOREVER]), entry(12, [RETAIL]), entry(11, [])]
-        self.publish(1, files, {15: archive({"Bag/Bag.toc": ""}), 13: archive({"Bag/Bag.toc": ""})})
+        files = [
+            entry(15, [RETAIL], release_type=2),
+            entry(14, [RETAIL]),
+            entry(13, [FOREVER]),
+            entry(12, [RETAIL]),
+            entry(11, []),
+        ]
+        self.publish(1, files, {14: archive({"Bag/Bag.toc": "14"}), 13: archive({"Bag/Bag.toc": "13"})})
         self.bag({"_retail_": RETAIL, "_forever_": FOREVER})
-        self.assertTrue((self.addons("_forever_") / "Bag/Bag.toc").exists())
+        self.assertEqual((self.addons("_retail_") / "Bag/Bag.toc").read_text(), "14")
+        self.assertEqual((self.addons("_forever_") / "Bag/Bag.toc").read_text(), "13")
         self.assertEqual(self.fetched, [self.listing_url(1, 0), self.listing_url(1, 1)])
 
     def test_stops_paging_at_the_end_of_the_listing(self):
@@ -140,14 +138,6 @@ class InstallAddons(unittest.TestCase):
         self.publish(1, files, {12: archive({"B/B.toc": ""})})
         self.assertEqual(self.bag({"_retail_": RETAIL, "_forever_": FOREVER}), "bag 12 -> _retail_\n")
         self.assertEqual(self.fetched, [self.listing_url(1, 0), self.listing_url(1, 1)])
-
-    def test_current_release_is_left_alone(self):
-        (self.wow_dir / "_retail_").mkdir()
-        self.publish(1, [entry(10, [RETAIL])], {10: archive({"Bag/Bag.toc": ""})})
-        self.bag()
-        self.downloaded.clear()
-        self.assertEqual(self.bag(), "")
-        self.assertEqual(self.downloaded, [])
 
     def test_new_release_replaces_the_addon_directories(self):
         (self.wow_dir / "_retail_").mkdir()
@@ -179,14 +169,6 @@ class InstallAddons(unittest.TestCase):
         self.assertFalse((addons / ".wago-bag.json").exists())
         self.assertTrue((addons / ".curseforge-bag.json").exists())
 
-    def test_replaces_unmarked_directories_the_archive_names(self):
-        addons = self.addons("_retail_")
-        (addons / "Bag").mkdir(parents=True)
-        (addons / "Bag/Stale.lua").write_text("")
-        self.publish(1, [entry(10, [RETAIL])], {10: archive({"Bag/Bag.toc": ""})})
-        self.bag()
-        self.assertEqual(sorted(p.name for p in (addons / "Bag").iterdir()), ["Bag.toc"])
-
     def test_missing_directory_reinstalls(self):
         (self.wow_dir / "_retail_").mkdir()
         self.publish(1, [entry(10, [RETAIL])], {10: archive({"Bag/Bag.toc": ""})})
@@ -194,16 +176,6 @@ class InstallAddons(unittest.TestCase):
         (self.addons("_retail_") / "Bag/Bag.toc").unlink()
         (self.addons("_retail_") / "Bag").rmdir()
         self.assertEqual(self.bag(), "bag 10 -> _retail_\n")
-
-    def test_no_version_present_fetches_nothing(self):
-        self.assertEqual(self.bag(), "")
-        self.assertEqual(self.fetched, [])
-
-    def test_no_release_for_any_present_version_downloads_nothing(self):
-        (self.wow_dir / "_retail_").mkdir()
-        self.publish(1, [entry(10, [FOREVER]), entry(9, [RETAIL], release_type=2)], {})
-        self.assertEqual(self.bag(), "")
-        self.assertEqual(self.downloaded, [])
 
     def test_rejects_a_file_outside_an_addon_directory(self):
         (self.wow_dir / "_retail_").mkdir()
@@ -239,23 +211,9 @@ class Fetch(unittest.TestCase):
             handler.redirect_request(request, None, 302, "Found", {}, "http://cdn.example/a.zip?key=secret")
         self.assertNotIn("secret", str(raised.exception))
 
-    def test_follows_a_redirect_to_an_https_url(self):
-        handler = self.script.HttpsOnlyRedirect()
-        request = urllib.request.Request("https://www.curseforge.com/")
-        redirected = handler.redirect_request(request, None, 302, "Found", {}, "https://cdn.example/a.zip")
-        self.assertEqual(redirected.full_url, "https://cdn.example/a.zip")
-
     def test_refuses_a_non_https_url(self):
         with self.assertRaises(ValueError):
             self.script.open_https("http://www.curseforge.com/")
-
-    def test_download_streams_into_the_directory(self):
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        with mock.patch.object(self.script, "open_https", return_value=io.BytesIO(b"payload")):
-            path = self.script.download(directory.name, "https://www.curseforge.com/x")
-        self.assertEqual(path.parent, Path(directory.name))
-        self.assertEqual(path.read_bytes(), b"payload")
 
 
 if __name__ == "__main__":

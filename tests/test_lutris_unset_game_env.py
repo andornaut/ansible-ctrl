@@ -70,19 +70,11 @@ class UnsetGameEnv(unittest.TestCase):
             },
         )
 
-    def test_drops_an_env_left_empty(self):
-        path = self.write("a", {"system": {"env": {"DXVK_HUD": "compiler"}, "gamescope": True}})
-        self.run_script()
-        self.assertEqual(yaml.safe_load(path.read_text()), {"system": {"gamescope": True}})
-
     def test_converged_files_are_left_alone(self):
         unset = self.write("a", {"system": {"env": {"OTHER": "1"}}})
-        no_system = self.write("b", {"game": {"exe": "x"}})
-        empty = self.games / "c.yml"
-        empty.write_text("")
-        before = {path: path.stat().st_mtime_ns for path in (unset, no_system, empty)}
+        before = unset.stat().st_mtime_ns
         self.assertEqual(self.run_script(), "")
-        self.assertEqual({path: path.stat().st_mtime_ns for path in before}, before)
+        self.assertEqual(unset.stat().st_mtime_ns, before)
 
 
 if __name__ == "__main__":

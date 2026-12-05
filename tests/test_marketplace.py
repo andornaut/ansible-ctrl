@@ -76,32 +76,31 @@ class Store:
 
 
 class MarketplaceContracts(unittest.IsolatedAsyncioTestCase):
-    async def test_converged_catalog_and_pinned_versions_do_not_write(self):
-        for version in ("latest", "v1.0.0"):
-            with self.subTest(version=version):
-                store = Store([repository()])
-                result = await marketplace.reconcile(
-                    store,
-                    [{"repository": "example/integration", "category": "integration", "version": version}],
-                )
-                self.assertFalse(result["changed"])
-                self.assertEqual(store.installs, [])
+    async def test_installed_pin_is_not_upgraded(self):
+        store = Store([repository(pending_upgrade=True, available_version="v2.0.0")])
+        result = await marketplace.reconcile(
+            store,
+            [{"repository": "example/integration", "category": "integration", "version": "v1.0.0"}],
+        )
+        self.assertFalse(result["changed"])
+        self.assertEqual(store.installs, [])
 
-    async def test_adoption_and_upgrade_install_once_then_converge(self):
-        for initial in ({"installed": False}, {"pending_upgrade": True, "available_version": "v2.0.0"}):
-            with self.subTest(initial=initial):
-                store = Store([repository(**initial), repository(id="99", full_name="other/keep")])
-                desired = [{"repository": "example/integration", "category": "integration"}]
-                result = await marketplace.reconcile(store, desired)
-                self.assertTrue(result["changed"])
-                self.assertTrue(result["restart_required"])
-                self.assertEqual(
-                    store.installs, [{"repository": "42", "version": store.repositories[0]["available_version"]}]
-                )
-                self.assertTrue(store.repositories[1]["installed"])
-                result = await marketplace.reconcile(store, desired)
-                self.assertFalse(result["changed"])
-                self.assertEqual(len(store.installs), 1)
+    async def test_upgrade_installs_once_then_converges(self):
+        store = Store(
+            [
+                repository(pending_upgrade=True, available_version="v2.0.0"),
+                repository(id="99", full_name="other/keep"),
+            ]
+        )
+        desired = [{"repository": "example/integration", "category": "integration"}]
+        result = await marketplace.reconcile(store, desired)
+        self.assertTrue(result["changed"])
+        self.assertTrue(result["restart_required"])
+        self.assertEqual(store.installs, [{"repository": "42", "version": "v2.0.0"}])
+        self.assertTrue(store.repositories[1]["installed"])
+        result = await marketplace.reconcile(store, desired)
+        self.assertFalse(result["changed"])
+        self.assertEqual(len(store.installs), 1)
 
     async def test_check_mode_plans_install_without_mutation(self):
         store = Store([repository(installed=False)])

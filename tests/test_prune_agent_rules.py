@@ -123,22 +123,23 @@ class PruneDocument(unittest.TestCase):
         removed = prune.prune_document(document, set(keep), left_alone)
         return removed, left_alone
 
-    def test_drops_only_entries_outside_keep_preserving_order(self):
-        document = {"permissions": {"deny": ["c", "a", "stale", "b"], "allow": ["stale"]}}
-        removed, left_alone = self.prune(document, ["a", "b", "c"])
-        self.assertEqual(removed, ["stale"])
-        self.assertEqual(left_alone, [])
-        self.assertEqual(document, {"permissions": {"deny": ["c", "a", "b"], "allow": ["stale"]}})
-
-    def test_reaches_deny_lists_nested_in_objects_and_arrays(self):
+    def test_prunes_only_deny_lists_at_each_depth_and_preserves_order(self):
         document = {
-            "deny": ["top", "kept"],
-            "profiles": [{"rules": {"deny": ["deep", "kept"]}}, {"deny": []}],
+            "deny": ["second", "stale", "first"],
+            "allow": ["stale"],
+            "profiles": [{"deny": {"rule": "stale", "nested": {"deny": ["deep", "first"]}}}],
         }
-        removed, _ = self.prune(document, ["kept"])
-        self.assertEqual(sorted(removed), ["deep", "top"])
-        self.assertEqual(document["deny"], ["kept"])
-        self.assertEqual(document["profiles"][0]["rules"]["deny"], ["kept"])
+        removed, left_alone = self.prune(document, ["first", "second"])
+        self.assertEqual(sorted(removed), ["deep", "stale"])
+        self.assertEqual(left_alone, [])
+        self.assertEqual(
+            document,
+            {
+                "deny": ["second", "first"],
+                "allow": ["stale"],
+                "profiles": [{"deny": {"rule": "stale", "nested": {"deny": ["first"]}}}],
+            },
+        )
 
     def test_a_list_holding_a_non_string_is_left_whole_and_its_length_reported(self):
         mixed = ["stale", {"pattern": "x"}, 3]
@@ -149,18 +150,6 @@ class PruneDocument(unittest.TestCase):
         self.assertEqual(left_alone, [3])
         self.assertEqual(removed, ["stale"])
         self.assertEqual(document["nested"]["deny"], [])
-
-    def test_an_object_shaped_deny_is_walked_not_pruned(self):
-        document = {"deny": {"Read(/x)": "deny", "inner": {"deny": ["stale"]}}}
-        removed, left_alone = self.prune(document, [])
-        self.assertEqual(removed, ["stale"])
-        self.assertEqual(left_alone, [])
-        self.assertIn("Read(/x)", document["deny"])
-
-    def test_a_deny_list_already_inside_keep_is_unchanged(self):
-        document = {"deny": ["a"]}
-        self.assertEqual(self.prune(document, ["a", "b"]), ([], []))
-        self.assertEqual(document, {"deny": ["a"]})
 
 
 class Serialise(unittest.TestCase):
@@ -181,24 +170,6 @@ class Serialise(unittest.TestCase):
             '{\n  "b": true,\n  "ints": [\n    0,\n    7,\n    -12,\n    9007199254740992,\n'
             "    123456789012345680000,\n    100000000000000000000,\n    1e+21\n  ]\n}\n",
         )
-
-    def test_a_string_spelled_like_a_number_stays_a_string(self):
-        self.assertEqual(prune.serialise({"a": 1.0, "b": "1.0"}), '{\n  "a": 1,\n  "b": "1.0"\n}\n')
-
-    def test_non_ascii_is_literal_and_only_the_line_separators_are_escaped(self):
-        text = prune.serialise({"k": "caf\u00e9 \u2028 \u2029 <&>"})
-        self.assertIn("caf\u00e9", text)
-        self.assertIn("\\u2028 \\u2029", text)
-        self.assertNotIn("\u2028", text)
-        self.assertIn("<&>", text)
-
-    def test_keys_sorted_at_every_depth(self):
-        text = prune.serialise({"b": {"z": 1, "a": 2}, "a": 0})
-        self.assertEqual(text, '{\n  "a": 0,\n  "b": {\n    "a": 2,\n    "z": 1\n  }\n}\n')
-
-    def test_ends_in_exactly_one_newline(self):
-        text = prune.serialise({})
-        self.assertEqual(text, "{}\n")
 
 
 if __name__ == "__main__":

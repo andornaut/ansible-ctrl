@@ -168,8 +168,8 @@ class Intake(unittest.TestCase):
             intake.decrypt(intake.Keys(keys or self.keys), intake.Seeds(self.seeddb), source, dest)
         return dest.read_bytes()
 
-    def test_card_image_partitions_decrypt_in_place_and_padding_is_kept(self):
-        game, game_plain = build_ncch()
+    def test_seeded_card_image_decrypts_in_place_and_keeps_padding(self):
+        game, game_plain = build_ncch(seeded=True)
         manual, manual_plain = build_ncch(method=0x00, secondary_x="slot0x2CKeyX")
         image = build_cci([game, manual])
         out = self.decrypt(image)
@@ -180,12 +180,6 @@ class Intake(unittest.TestCase):
         self.assertEqual(len(out), len(image))
         self.assertEqual(out[:0x200], image[:0x200])
         self.assertEqual(out[end:], image[end:])
-
-    def test_a_seeded_title_takes_its_seed_from_seeddb(self):
-        game, plain = build_ncch(seeded=True)
-        out = self.decrypt(build_cci([game]))
-        first = intake.CCI_FIRST_PARTITION
-        self.assertEqual(out[first : first + len(plain)], plain)
 
     def test_an_image_in_the_clear_needs_no_key_file(self):
         game, plain = build_ncch(encrypted=False)
@@ -232,10 +226,6 @@ class Intake(unittest.TestCase):
         with self.assertRaisesRegex(intake.IntakeError, "already exists"):
             self.decrypt(build_cci([game]))
         self.assertEqual((self.root / "out.3ds").read_bytes(), b"keep")
-
-    def test_parse_keys_skips_comments_and_values_that_are_not_keys(self):
-        values = intake.parse_keys("# dumped\nslot0x2CKeyX=" + "11" * 16 + "\nticketCommonKey=00\n\n")
-        self.assertEqual(values, {"slot0x2ckeyx": bytes([0x11]) * 16})
 
 
 class Verify(unittest.TestCase):

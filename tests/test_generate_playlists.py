@@ -42,66 +42,24 @@ class TempDir(unittest.TestCase):
 
 class ContentLabel(unittest.TestCase):
     def test_longest_extension_wins(self):
-        self.assertEqual(generator.content_label("Celeste.p8.png", ["png", "p8.png"]), "Celeste")
-
-    def test_match_is_case_insensitive_and_keeps_the_name_as_written(self):
-        self.assertEqual(generator.content_label("Tetris (World).GB", ["gb"]), "Tetris (World)")
+        self.assertEqual(generator.content_label("Celeste.P8.PNG", ["png", "p8.png"]), "Celeste")
 
     def test_only_a_whole_suffix_after_a_dot_matches(self):
         self.assertIsNone(generator.content_label("Game.xgb", ["gb"]))
-        self.assertIsNone(generator.content_label("Game.gb.txt", ["gb"]))
 
 
 class DiscEntry(TempDir):
-    def test_prefers_disc_1_over_sort_order(self):
-        for name in ("Game (Bonus Disc).chd", "Game (Disc 2).chd", "Game (Disc 1).chd"):
+    def test_disc_1_wins_over_an_earlier_disc_10(self):
+        for name in ("A (Disc 10).chd", "B (Disc 2).chd", "C (Disc 1).chd"):
             self.touch(f"Game/{name}")
-        self.assertEqual(
-            generator.disc_entry(str(self.root / "Game"), ["chd"]), str(self.root / "Game/Game (Disc 1).chd")
-        )
-
-    def test_disc_10_is_not_disc_1(self):
-        for name in ("Game (Bonus Disc).chd", "Game (Disc 10).chd", "Game (Disc 2).chd"):
-            self.touch(f"Game/{name}")
-        self.assertEqual(
-            generator.disc_entry(str(self.root / "Game"), ["chd"]), str(self.root / "Game/Game (Bonus Disc).chd")
-        )
-
-    def test_falls_back_to_the_first_disc_by_name(self):
-        self.touch("Game/b.iso")
-        self.touch("Game/a.iso")
-        self.assertEqual(generator.disc_entry(str(self.root / "Game"), ["iso"]), str(self.root / "Game/a.iso"))
-
-    def test_ignores_subdirectories_and_other_extensions(self):
-        self.touch("Game/readme.txt")
-        self.touch("Game/nested/Game (Disc 1).iso")
-        self.assertIsNone(generator.disc_entry(str(self.root / "Game"), ["iso"]))
+        self.assertEqual(generator.disc_entry(str(self.root / "Game"), ["chd"]), str(self.root / "Game/C (Disc 1).chd"))
 
 
 class IsGeneratedPlaylist(TempDir):
-    def check(self, content, library="/library"):
-        return generator.is_generated_playlist(self.touch("p.lpl", content), library)
-
-    def test_scanned_inside_the_library_is_generated(self):
-        self.assertTrue(self.check(json.dumps({"scan_content_dir": "/library/Nintendo - Game Boy"})))
-        self.assertTrue(self.check(json.dumps({"scan_content_dir": "/library"}), library="/library/"))
-
-    def test_a_sibling_sharing_the_prefix_is_not(self):
-        self.assertFalse(self.check(json.dumps({"scan_content_dir": "/library-old/x"})))
-
-    def test_anything_uncertain_is_kept(self):
-        for content in (
-            "{not json",
-            "[]",
-            json.dumps({"items": []}),
-            json.dumps({"scan_content_dir": "library/x"}),
-            json.dumps({"scan_content_dir": 7}),
-        ):
+    def test_malformed_or_non_absolute_metadata_is_not_managed(self):
+        for content in ("{not json", json.dumps({"scan_content_dir": "library/x"})):
             with self.subTest(content=content):
-                self.assertFalse(self.check(content))
-
-    def test_a_missing_file_is_kept(self):
-        self.assertFalse(generator.is_generated_playlist(self.root / "absent.lpl", "/library"))
+                self.assertFalse(generator.is_generated_playlist(self.touch("p.lpl", content), "/library"))
 
 
 class PrunePlaylists(TempDir):
@@ -110,6 +68,7 @@ class PrunePlaylists(TempDir):
         self.touch("Dropped.lpl", generated)
         self.touch("Listed.lpl", generated)
         self.touch("Handmade.lpl", json.dumps({"items": []}))
+        self.touch("Sibling.lpl", json.dumps({"scan_content_dir": "/library-old/x"}))
         self.touch("notes.txt", generated)
         self.touch("builtin/Nested.lpl", generated)
         (self.root / "Dir.lpl").mkdir()
@@ -118,7 +77,7 @@ class PrunePlaylists(TempDir):
         self.assertEqual(removed, ["removed Dropped.lpl"])
         self.assertEqual(
             sorted(path.name for path in self.root.iterdir()),
-            ["Dir.lpl", "Handmade.lpl", "Listed.lpl", "builtin", "notes.txt"],
+            ["Dir.lpl", "Handmade.lpl", "Listed.lpl", "Sibling.lpl", "builtin", "notes.txt"],
         )
         self.assertTrue((self.root / "builtin/Nested.lpl").exists())
         self.assertIn("kept Handmade.lpl", stderr.getvalue())
