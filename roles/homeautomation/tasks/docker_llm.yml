@@ -117,6 +117,22 @@
   loop: "{{ homeautomation_llamacpp_mmproj_stats.results }}"
   when: not item.stat.exists
 
+# CLEANUP (added 2026-12-05): Remove after all LLM hosts have dropped this model.
+# The files remain visible to the router after the preset and downloads are removed.
+- name: Remove the retired Qwen4 XL weights and projector
+  ansible.builtin.file:
+    path: "{{ homeautomation_llamacpp_required_volumes.models }}/{{ item }}"
+    state: absent
+  become: true
+  loop:
+    - Qwen4-35B-A3B-UD-Q4_K_XL
+    - Qwen4-35B-A3B-UD-Q4_K_XL.mmproj.gguf
+  when:
+    - "'Qwen4-35B-A3B-UD-Q4_K_XL' not in homeautomation_llamacpp_model_presets"
+    - "'Qwen4-35B-A3B-UD-Q4_K_XL' not in homeautomation_llamacpp_mmprojs"
+    - homeautomation_llamacpp_model_files | select('search', 'Qwen4-35B-A3B-UD-Q4_K_XL') | list | length == 0
+  notify: Restart llamacpp
+
 - name: Create the llama.cpp embeddings models directory
   ansible.builtin.file:
     path: "{{ homeautomation_llamacpp_embed_required_volumes.models }}"
