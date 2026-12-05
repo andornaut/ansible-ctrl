@@ -232,7 +232,7 @@ homeautomation_llamacpp_model_presets:
   # The faster Qwen4 preset on the 16GB Radeon. Keep the n-gram table in RAM
   # only as needed and keep 22 layers of experts on the CPU.
   Qwen4-35B-A3B-UD-IQ4_XS:
-    c: 150000
+    c: 204800
     device: Vulkan0
     cache-type-k: q8_0
     cache-type-v: q5_1
