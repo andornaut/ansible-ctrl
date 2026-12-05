@@ -61,20 +61,31 @@
     # which the server writes by the hundred with its own umask.
     service_account_mode: "0700"
 
+# Root-owned, as the models directory is. One per split model.
+- name: Create the llama.cpp split model directories
+  ansible.builtin.file:
+    path: "{{ homeautomation_llamacpp_required_volumes.models }}/{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+  loop: "{{ homeautomation_llamacpp_model_files | map('dirname') | select | unique | list }}"
+
 # Root, as the download below is: a models directory this could not traverse would read
 # as empty and every model would be fetched again.
 - name: Check which llama.cpp models already exist
   ansible.builtin.stat:
-    path: "{{ homeautomation_llamacpp_required_volumes.models }}/{{ item | basename }}"
+    path: "{{ homeautomation_llamacpp_required_volumes.models }}/{{ item.1 }}"
   become: true
-  loop: "{{ homeautomation_llamacpp_models }}"
+  loop: "{{ homeautomation_llamacpp_models | zip(homeautomation_llamacpp_model_files) | list }}"
   register: homeautomation_llamacpp_model_stats
   when: (homeautomation_llamacpp_models | length) > 0
 
 - name: Download llama.cpp models
   ansible.builtin.get_url:
-    url: "{{ item.item }}"
-    dest: "{{ homeautomation_llamacpp_required_volumes.models }}/{{ item.item | basename }}"
+    url: "{{ item.item.0 }}"
+    dest: "{{ homeautomation_llamacpp_required_volumes.models }}/{{ item.item.1 }}"
     mode: "0644"
   register: homeautomation_llamacpp_models_download
   retries: 3

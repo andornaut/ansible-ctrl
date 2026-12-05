@@ -130,8 +130,9 @@ Each model runs in its own `llama-server` child, which defaults to a 4096-token 
 
 | Variable                                | Scope       | Holds                                                                                                                                        |
 | --------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `homeautomation_llamacpp_models`        | one file    | A URL per file. A split model lists every shard, named `<model id>-NNNNN-of-NNNNN.gguf`, and downloads to `<model id>/`                      |
 | `homeautomation_llamacpp_env`           | every model | `LLAMA_ARG_CTX_SIZE` (per-request context), `LLAMA_ARG_N_PARALLEL: "1"` (one slot) and `LLAMA_ARG_MODELS_MAX: "1"` (models resident at once) |
-| `homeautomation_llamacpp_model_presets` | one model   | Any `llama-server` long option. A section name must match the model id, which is the file name                                               |
+| `homeautomation_llamacpp_model_presets` | one model   | Any `llama-server` long option. A section name must match the model id: the file name without `.gguf`, or a split model's directory          |
 | `homeautomation_llamacpp_mmprojs`       | one model   | A vision projector URL per model id, downloaded as `<model id>.mmproj.gguf` and named as that model's `mmproj`                               |
 
 | Constraint             | Detail                                                                                                                                                                                                               |
@@ -141,6 +142,7 @@ Each model runs in its own `llama-server` child, which defaults to a 4096-token 
 | Cache quantization     | Quantize the cache (`cache-type-k`, `cache-type-v`, which need `flash-attn = on`) before reducing context. Keep `cache-type-k` the higher precision of the two                                                       |
 | `LLAMA_ARG_MODELS_MAX` | `1` because one 27B quant plus its cache fills a 16GB GPU. At 1 a request naming a different model costs an unload and reload                                                                                        |
 | Preset keys            | Some command-line options are rejected in a preset, `reasoning-effort` and `n-parallel` among them. A rejected key stops the container from starting                                                                 |
+| Split models           | The router lists a subdirectory as one model, its id the directory name, loaded from the first shard; at the top level each shard would be listed alone. The projector stays at the top level, named in the preset   |
 
 ### Conversation agent
 
@@ -148,8 +150,9 @@ Assist talks to llama.cpp through the built-in
 [llama.cpp integration](https://www.home-assistant.io/integrations/llama_cpp) (Home Assistant 2026.8 and later):
 Settings > Devices & services, URL `http://llamacpp.internal:8080/v1`, the trailing `/v1` required. Every model in
 the models directory is listed, so several agents can run different models. The role deletes no model: one dropped
-from `homeautomation_llamacpp_models` stays listed until its file is removed by hand. An agent sees only entities
-exposed to Assist, and does not fire [sentence triggers](https://www.home-assistant.io/docs/automation/trigger/#sentence-trigger).
+from `homeautomation_llamacpp_models` stays listed until its file, or a split model's directory, is removed by hand.
+An agent sees only entities exposed to Assist, and does not fire
+[sentence triggers](https://www.home-assistant.io/docs/automation/trigger/#sentence-trigger).
 
 ### Frigate descriptions
 

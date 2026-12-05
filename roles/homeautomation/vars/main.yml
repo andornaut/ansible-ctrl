@@ -52,6 +52,15 @@ homeautomation_unprivileged_cap_drop:
 homeautomation_no_new_privileges:
   - no-new-privileges:true
 
+# Where each homeautomation_llamacpp_models URL downloads to, relative to the models
+# directory and in the same order. A shard, named <model id>-NNNNN-of-NNNNN.gguf as
+# gguf-split writes it, goes to a subdirectory named for the model id: the router lists a
+# subdirectory as one model, loading it from its first shard, but lists each shard at the
+# top level as a model of its own. Anything else stays at the top level.
+homeautomation_llamacpp_model_files: >-
+  {{ homeautomation_llamacpp_models | map('basename')
+     | map('regex_replace', '^(.+)-\d{5}-of-\d{5}\.gguf$', '\g<1>/\g<0>') | list }}
+
 homeautomation_otbr_firewall_file: /etc/nftables.d/homeautomation-otbr.nft
 homeautomation_otbr_firewall_unit: homeautomation-otbr-firewall.service
 

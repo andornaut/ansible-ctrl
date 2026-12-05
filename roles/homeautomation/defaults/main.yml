@@ -192,8 +192,9 @@ homeautomation_llamacpp_env:
   # The cost is an unload and reload whenever a request names a different model.
   LLAMA_ARG_MODELS_MAX: "1"
 # Per-model llama-server arguments, rendered to the preset file the router reads. A key is
-# a section name, which must match the model id the router derives from the file name; the
-# value is a mapping of long option names, without their leading dashes, to values.
+# a section name, which must match the model id the router derives from the file name or
+# from a split model's directory; the value is a mapping of long option names, without
+# their leading dashes, to values.
 homeautomation_llamacpp_model_presets:
   # No `c`: the inherited 128k fits, but only because of the cache types below. 16 of the
   # 64 layers are full attention and the rest are linear, holding a fixed-size state, so
@@ -228,10 +229,45 @@ homeautomation_llamacpp_model_presets:
     top-p: 0.8
     top-k: 20
     min-p: 0.0
+  # A MoE whose 24.7GB first shard cannot fit the GPU, so every layer is offloaded and the
+  # experts of the first n-cpu-moe layers stay in system RAM. 10 of the 40 layers are full
+  # attention with 2 KV heads at head_dim 256: 20KiB per token at f16, 9KiB at the cache
+  # types below, so 200k costs 1.8GiB plus about 0.1GB of sparse-attention indexer. With
+  # 1-1.5GB of compute buffers and the desktop's share of the card, about 10.5GB is left
+  # for weights: the non-expert weights and the experts of 13 layers, at about 0.55GB each.
+  Qwen4-35B-A3B-UD-Q4_K_XL:
+    c: 204800
+    # As the 27B: few full-attention layers, so K keeps the higher precision.
+    cache-type-k: q8_0
+    cache-type-v: q5_1
+    flash-attn: "on"
+    n-gpu-layers: all
+    # The tuning knob. Each step moves one layer's experts, about 0.55GB, between VRAM and
+    # system RAM: lower it while VRAM has headroom at full context, raise it if it spills.
+    n-cpu-moe: 27
+    # The second shard holds only the per-layer n-gram table. Kept off the GPU and read
+    # from disk on demand rather than resident in VRAM or RAM; on-demand reads need mmap.
+    load-mode: mmap
+    lazy-mode: "on"
+    override-tensor: per_layer_token_embd=CPU
+    # Drafts with the model's built-in MTP head: about 1.3x decode.
+    spec-type: draft-mtp
+    spec-draft-n-max: 2
+    # Qwen's thinking-mode sampler, as the 27B.
+    temp: 1.0
+    top-p: 0.95
+    top-k: 20
+    min-p: 0.0
+    # As the 27B: the GPU has no room for the projector.
+    no-mmproj-offload: true
+# A file per entry. A split model lists every shard: see homeautomation_llamacpp_model_files
+# in vars/main.yml for where each one goes.
 homeautomation_llamacpp_models:
   - https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q8_0.gguf
   - https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/main/Qwen3.8-27B-UD-IQ3_XXS.gguf
   - https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/Qwen3-VL-8B-Instruct-Q6_K.gguf
+  - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+  - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
 # Vision projectors, keyed by model id. Each downloads to <model id>.mmproj.gguf beside
 # the models, which the router skips as a model of its own, and is named in that model's
 # preset section. Upstream names every projector mmproj-F16.gguf, so the file takes the
@@ -240,6 +276,7 @@ homeautomation_llamacpp_mmprojs:
   gemma-4-E4B-it-Q8_0: https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/mmproj-F16.gguf
   Qwen3.8-27B-UD-IQ3_XXS: https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/main/mmproj-F16.gguf
   Qwen3-VL-8B-Instruct-Q6_K: https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/mmproj-F16.gguf
+  Qwen4-35B-A3B-UD-Q4_K_XL: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/mmproj-F16.gguf
 homeautomation_llamacpp_required_volumes:
   models: /var/docker-volumes/homeautomation/llamacpp/models
   # The model presets, mounted read-only. Its own directory rather than a file, which
