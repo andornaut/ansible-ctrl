@@ -38,7 +38,19 @@ DOCKER_SDK = "sudo apt-get update && sudo apt-get install --yes --no-install-rec
 
 MATRIX = (
     {"name": "base", "playbook": "base", "paths": ("base.yml", "roles/base/")},
-    {"name": "desktop gnome", "playbook": "desktop", "paths": ("desktop.yml", "roles/desktop/")},
+    {
+        "name": "desktop gnome",
+        "playbook": "desktop",
+        # WORKAROUND: https://bugs.launchpad.net/ubuntu/+source/netplan.io/+bug/2097769
+        # Keep the runner's active networkd renderer when desktop packages add a
+        # NetworkManager default. Setting the override does not reconfigure the live link.
+        "prepare": (
+            "if systemctl is-active --quiet systemd-networkd.service; then"
+            " sudo netplan set --origin-hint=99-ansible-check network.renderer=networkd;"
+            " fi"
+        ),
+        "paths": ("desktop.yml", "roles/desktop/"),
+    },
     {"name": "dev", "playbook": "dev", "paths": ("dev.yml", "roles/dev/")},
     {"name": "docker", "playbook": "docker", "paths": ("docker.yml", "roles/docker/")},
     {
