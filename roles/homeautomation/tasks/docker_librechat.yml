@@ -1,0 +1,102 @@
+---
+- name: Require LibreChat's local model services and Brave credential
+  ansible.builtin.assert:
+    that:
+      - homeautomation_install_llm | bool
+      - brave_search_api_key is defined
+    fail_msg: Enable the LLM stack and supply the existing brave_search_api_key credential for LibreChat.
+    quiet: true
+  become: false
+
+- name: Create the LibreChat service account and data directories
+  ansible.builtin.include_tasks:
+    file: service_account.yml
+    apply:
+      tags: librechat
+  vars:
+    service_account_name: librechat
+    service_account_uid: "{{ homeautomation_librechat_uid }}"
+    service_account_paths:
+      - "{{ homeautomation_librechat_root }}/data"
+      - "{{ homeautomation_librechat_root }}/uploads"
+      - "{{ homeautomation_librechat_root }}/images"
+      - "{{ homeautomation_librechat_root }}/logs"
+    service_account_mode: "0750"
+
+- name: Create the private LibreChat credential directory
+  ansible.builtin.file:
+    path: "{{ homeautomation_librechat_root }}/credentials"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  become: true
+
+# Each file is shared only with the containers that need its values. Compose reads them
+# on the host, while the application config names no secret values.
+- name: Initialize the LibreChat service credentials
+  ansible.builtin.command:
+    argv: >-
+      {{ [ansible_facts['python']['executable'], '-c', homeautomation_librechat_credential_script,
+          homeautomation_librechat_credential_file] + item.settings }}
+    creates: "{{ homeautomation_librechat_credential_file }}"
+  vars:
+    homeautomation_librechat_credential_file: "{{ homeautomation_librechat_root }}/credentials/{{ item.name }}.env"
+    homeautomation_librechat_credential_script: |
+      import os
+      import secrets
+      import sys
+      import tempfile
+
+      destination, *settings = sys.argv[1:]
+      with tempfile.NamedTemporaryFile(mode="w", dir=os.path.dirname(destination)) as pending:
+          for setting in settings:
+              key, length = setting.split(":")
+              pending.write(f"{key}={secrets.token_hex(int(length))}\n")
+          pending.flush()
+          try:
+              os.link(pending.name, destination)
+          except FileExistsError:
+              pass
+  loop:
+    - name: api
+      settings: ["CREDS_KEY:32", "CREDS_IV:16", "JWT_REFRESH_SECRET:32"]
+    - name: sessions
+      settings: ["JWT_SECRET:32"]
+    - name: search
+      settings: ["MEILI_MASTER_KEY:32"]
+    - name: vector
+      settings: ["POSTGRES_PASSWORD:32"]
+  become: true
+  no_log: true
+
+- name: Install the LibreChat configuration
+  ansible.builtin.template:
+    src: librechat.yml.j2
+    dest: "{{ homeautomation_librechat_root }}/librechat.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  register: homeautomation_librechat_configuration
+  become: true
+
+- name: Start the LibreChat stack
+  community.docker.docker_compose_v2:
+    project_name: homeautomation-librechat
+    wait: true
+    wait_timeout: 120
+    definition: "{{ lookup('ansible.builtin.template', 'librechat-compose.yml.j2') | from_yaml }}"
+  become: true
+  no_log: true
+
+- name: Verify the LibreChat listener
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ homeautomation_librechat_port }}/health"
+    status_code: 200
+    use_proxy: false
+  register: homeautomation_librechat_health
+  until: homeautomation_librechat_health.status | default(0) == 200
+  retries: 20
+  delay: 3
+  when: not ansible_check_mode
+  become: false

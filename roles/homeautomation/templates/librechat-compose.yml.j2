@@ -1,0 +1,166 @@
+{% set root = homeautomation_librechat_root %}
+{% set credentials = root ~ '/credentials/' %}
+{% set user = homeautomation_librechat_uid ~ ':' ~ homeautomation_librechat_uid %}
+services:
+  librechat:
+    image: "{{ homeautomation_librechat_image }}"
+    container_name: librechat
+    user: "{{ user }}"
+    restart: unless-stopped
+    cap_drop: {{ homeautomation_unprivileged_cap_drop | to_json }}
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    ports:
+      - "127.0.0.1:{{ homeautomation_librechat_port }}:3080"
+    # Compose sees the new label when Ansible replaces the bind-mounted file.
+    labels:
+      com.homeautomation.librechat.config: {{ (homeautomation_librechat_configuration.checksum | default('')) | to_json }}
+    networks: [default, models]
+    env_file:
+      - "{{ credentials }}api.env"
+      - "{{ credentials }}sessions.env"
+      - "{{ credentials }}search.env"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3080"
+      DOMAIN_CLIENT: {{ homeautomation_librechat_url | to_json }}
+      DOMAIN_SERVER: {{ homeautomation_librechat_url | to_json }}
+      TRUST_PROXY: "1"
+      MONGO_URI: "mongodb://librechat-mongo:27017/LibreChat"
+      CONFIG_PATH: /app/librechat.yaml
+      ENDPOINTS: "agents,custom"
+      ALLOW_REGISTRATION: "false"
+      ALLOW_EMAIL_LOGIN: "true"
+      ALLOW_SOCIAL_LOGIN: "false"
+      SEARCH: "true"
+      MEILI_HOST: "http://librechat-meili:7700"
+      RAG_API_URL: "http://librechat-rag:8000"
+    volumes:
+      - "{{ root }}/librechat.yml:/app/librechat.yaml:ro"
+      - "{{ root }}/data:/app/data"
+      - "{{ root }}/uploads:/app/uploads"
+      - "{{ root }}/images:/app/client/public/images"
+      - "{{ root }}/logs:/app/logs"
+    depends_on:
+      librechat-mongo:
+        condition: service_healthy
+      librechat-meili:
+        condition: service_started
+      librechat-rag:
+        condition: service_healthy
+      librechat-brave:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  librechat-mongo:
+    image: "{{ homeautomation_librechat_mongo_image }}"
+    container_name: librechat-mongo
+    restart: unless-stopped
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    volumes:
+      - mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  librechat-meili:
+    image: "{{ homeautomation_librechat_meili_image }}"
+    container_name: librechat-meili
+    restart: unless-stopped
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    env_file:
+      - "{{ credentials }}search.env"
+    environment:
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meili:/meili_data
+
+  librechat-vector:
+    image: "{{ homeautomation_librechat_vector_image }}"
+    container_name: librechat-vector
+    restart: unless-stopped
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    env_file:
+      - "{{ credentials }}vector.env"
+    environment:
+      POSTGRES_DB: librechat
+      POSTGRES_USER: librechat
+    volumes:
+      - vectors:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "librechat", "-d", "librechat"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  librechat-rag:
+    image: "{{ homeautomation_librechat_rag_image }}"
+    container_name: librechat-rag
+    restart: unless-stopped
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    networks: [default, models]
+    env_file:
+      - "{{ credentials }}vector.env"
+      - "{{ credentials }}sessions.env"
+    environment:
+      DB_HOST: librechat-vector
+      POSTGRES_USER: librechat
+      POSTGRES_DB: librechat
+      RAG_HOST: "0.0.0.0"
+      RAG_PORT: "8000"
+      EMBEDDINGS_PROVIDER: openai
+      RAG_OPENAI_BASEURL: "http://llamacpp-embed:8080/v1"
+      RAG_OPENAI_API_KEY: local-placeholder
+      EMBEDDINGS_MODEL: {{ (homeautomation_llamacpp_embed_model | basename | regex_replace('[.]gguf$', '')) | to_json }}
+    depends_on:
+      librechat-vector:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4))['status']=='UP'"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  librechat-brave:
+    image: "{{ homeautomation_librechat_brave_image }}"
+    container_name: librechat-brave
+    restart: unless-stopped
+    cap_drop: {{ homeautomation_unprivileged_cap_drop | to_json }}
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    networks: [default, egress]
+    environment:
+      BRAVE_API_KEY: {{ brave_search_api_key | to_json }}
+      BRAVE_MCP_TRANSPORT: http
+      BRAVE_MCP_HOST: "0.0.0.0"
+      BRAVE_MCP_ALLOWED_HOSTS: "librechat-brave,librechat-brave:8080"
+      BRAVE_MCP_ENABLED_TOOLS: brave_web_search
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/ping').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+networks:
+  default:
+    internal: true
+  models:
+    external: true
+    name: {{ homeautomation_external_network.default.name | to_json }}
+  egress: {}
+
+volumes:
+  mongo: {}
+  meili: {}
+  vectors: {}

@@ -159,6 +159,20 @@ Frigate's [GenAI](https://docs.frigate.video/configuration/genai/genai_config) i
 role: provider `llamacpp`, base URL `http://llamacpp.internal:8080`, model `gemma-4-E4B-it-Q8_0`. The model needs its
 projector in `homeautomation_llamacpp_mmprojs`; without one, llama.cpp rejects every image.
 
+### LibreChat
+
+Enable `homeautomation_install_librechat` on an LLM host. Set `homeautomation_librechat_url` to the existing
+HTTPS chat address and proxy to LibreChat's loopback port 3080 after creating the first account. Open WebUI
+has its own data and keeps port 3000. Point the same proxy back to port 3000 to switch back.
+
+LibreChat uses the local llama.cpp model catalog and its separate embedding service for document search.
+The default model is `homeautomation_librechat_default_model`. Brave Search runs as an MCP tool with the
+existing `brave_search_api_key` reference. The three local databases have no published ports.
+
+Email registration is closed. Create the first administrator account in a private terminal with
+`docker exec -it librechat npm run create-user` and enter a nonblank password at the prompt. Open WebUI
+accounts, conversations and saved settings remain in Open WebUI.
+
 ### Embeddings
 
 `llamacpp-embed` serves `homeautomation_llamacpp_embed_model` at `http://llamacpp-embed.internal:8080/v1/embeddings`,

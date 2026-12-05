@@ -113,6 +113,7 @@
         - frigate
         - hamcp
         - homeassistant
+        - librechat
         - llm
         - matter
         - mosquitto
@@ -147,6 +148,11 @@
       ansible.builtin.import_tasks: docker_llm.yml
       tags: llm
       when: homeautomation_install_llm | bool
+
+    - name: Import LibreChat Docker tasks
+      ansible.builtin.import_tasks: docker_librechat.yml
+      tags: librechat
+      when: homeautomation_install_librechat | bool
 
     # Before the matter server containers.
     - name: Import OTBR Docker tasks

@@ -77,6 +77,7 @@ homeautomation_otbr_firewall_unit: homeautomation-otbr-firewall.service
 homeautomation_service_account_uids: >-
   {{ {'esphome': homeautomation_esphome_uid,
       'govee2mqtt': homeautomation_govee2mqtt_uid,
+      'librechat': homeautomation_librechat_uid,
       'llamacpp': homeautomation_llamacpp_uid,
       'llamacpp-embed': homeautomation_llamacpp_embed_uid,
       'matterjs': homeautomation_matterjs_uid,
@@ -115,6 +116,16 @@ homeautomation_teardown:
   - install: "{{ homeautomation_install_hamcp | bool }}"
     containers: >-
       {{ (['hamcp'] + (homeautomation_hamcp_instances | map(attribute='name') | list)) | unique }}
+  - install: "{{ homeautomation_install_librechat | bool and homeautomation_install_llm | bool }}"
+    containers:
+      [
+        librechat,
+        librechat-mongo,
+        librechat-meili,
+        librechat-vector,
+        librechat-rag,
+        librechat-brave,
+      ]
   - install: "{{ homeautomation_install_llm | bool }}"
     containers: [llamacpp, llamacpp-embed, openwebui]
   - install: "{{ homeautomation_install_matterjs | bool }}"
