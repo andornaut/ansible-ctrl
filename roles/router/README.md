@@ -43,7 +43,7 @@ See [defaults/main.yml](./defaults/main.yml), which comments the non-obvious one
 | [`/usr/local/bin/router-pingtest`](./files/router-pingtest)               | Bounces the interface on every run in which no target answers                      |
 | [`/usr/local/bin/router-dns-healthcheck`](./files/router-dns-healthcheck) | Restarts the resolver when it stops answering, killing it if a restart cannot bind |
 | `/etc/cron.d/ansible-role-router`                                         | One entry per enabled check                                                        |
-| `/var/run/router-pingtest.lock`, `/var/run/router-dns-healthcheck.lock`   | Lock files; each mtime is that script's last run                                   |
+| `/var/run/router-pingtest.lock`, `/var/run/router-dns-healthcheck.lock`   | Lock files. The modification time records when the script last acquired the lock.  |
 
 ## Notes
 
@@ -51,9 +51,9 @@ See [defaults/main.yml](./defaults/main.yml), which comments the non-obvious one
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Kernel address space sampler       | Not in this role: it is `homeautomation_install_router_kva_sample` in [homeautomation](../homeautomation/README.md)                            |
 | Short silences are ignored         | A resolver silence shorter than `router_dns_healthcheck_confirm_seconds` is left alone: a DNSBL reload stops the resolver for about 30 seconds |
-| Lock file mtime is the last run    | A healthy run logs nothing and pfSense keeps no cron log. `stat` the lock file to tell a passing check from one that stopped running           |
+| Last run                           | Check the lock file's modification time to confirm the job ran. Check syslog for recovery attempts or failures.                                |
 | `router-pingtest` takes addresses  | A name cannot distinguish a dead link from a resolver that stopped answering                                                                   |
-| `router-pingtest` does not reboot  | A reset that fails to restore the link twice in a row is not fixed by a reboot                                                                 |
+| WAN reset                          | `router-pingtest` resets the WAN interface once, waits, then exits with an error if every target still fails.                                  |
 | Firmware upgrades remove the files | An upgrade removes the scripts and the `/etc/cron.d/` entries, and neither is in a configuration backup. Re-run the play after an upgrade      |
 
 ## Setup

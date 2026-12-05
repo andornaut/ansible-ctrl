@@ -30,33 +30,39 @@ See [defaults/main.yml](./defaults/main.yml).
 
 ## Notes
 
-| Constraint                        | Detail                                                                                                                                                                                                                                                                                |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nas-mount.service`               | Waits for `nas_key_file_mount_unit` when set; otherwise it starts only if the LUKS key file exists                                                                                                                                                                                    |
-| `backupnas`                       | Mirrors the source to the first backup device it finds (deleting what the source no longer has), keeps `nas_backup_rsnapshot_retention` dated copies of the newest `weekly` snapshot, then locks the device. Refuses an empty source or a running rsnapshot. `--help` lists its flags |
-| The backup device is not scrubbed | Exclude it with `base_btrfs_excluded_mountpoints` and scrub it during a backup, before the next one relies on its copies; with a single data copy a scrub detects corruption but cannot repair it. See [Operations](#operations)                                                      |
+| Constraint                        | Detail                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nas-mount.service`               | Waits for `nas_key_file_mount_unit` when set; otherwise it starts only if the LUKS key file exists                                                                                                                                                                                                                           |
+| `backupnas`                       | Mirrors the source to the first backup device it finds (deleting what the source no longer has), keeps `nas_backup_rsnapshot_retention` dated copies of the newest `weekly` snapshot, then locks the device. Refuses an empty source, a missing weekly snapshot, or an existing rsnapshot lockfile. `--help` lists its flags |
+| The backup device is not scrubbed | Exclude it with `base_btrfs_excluded_mountpoints` and scrub it during a backup, before the next one relies on its copies; with a single data copy a scrub detects corruption but cannot repair it. See [Operations](#operations)                                                                                             |
 
 ## Setup
 
 The role does not create the LUKS devices or the filesystem: do that once, by hand, before applying it. The
 crypttab and fstab entries are written by the role.
 
-1. Create the LUKS-encrypted devices:
+1. Create one key file at `nas_key_file`. The default is `.nas-luks-key` in `nas_user`'s home. Replace
+   `example-user` with that account. Keep an existing key file.
 
    ```bash
-   device=/dev/disk/by-id/...
-   cryptsetup luksFormat ${device}
-
-   # Add a key file, at nas_key_file's default: .nas-luks-key in nas_user's home
-   keyfile="$(getent passwd <nas_user> | cut -d: -f6)/.nas-luks-key"
-   head -c 256 /dev/random > ${keyfile}
-   cryptsetup luksAddKey ${device} ${keyfile}
-
-   # Map the encrypted container, repeating for nas1, nas2, and so on
-   cryptsetup luksOpen --key-file ${keyfile} ${device} nas0
+   nas_user=example-user
+   nas_home="$(getent passwd "$nas_user" | cut -d: -f6)"
+   test -n "$nas_home" || exit 1
+   keyfile="$nas_home/.nas-luks-key"
+   (umask 077; set -o noclobber; head -c 256 /dev/random > "$keyfile")
    ```
 
-2. Create the BTRFS RAID array:
+1. Format and open each new device using the same key file. Verify the device path before formatting, which erases
+   its contents. Use a distinct mapping name for each device, such as `nas0` and `nas1`.
+
+   ```bash
+   device=/dev/disk/by-id/example-disk
+   cryptsetup luksFormat "$device" && \
+       cryptsetup luksAddKey "$device" "$keyfile" && \
+       cryptsetup luksOpen --key-file "$keyfile" "$device" nas0
+   ```
+
+1. Create the BTRFS RAID array:
 
    ```bash
    mkfs.btrfs -m raid1 -d raid1 /dev/mapper/nas0 /dev/mapper/nas1

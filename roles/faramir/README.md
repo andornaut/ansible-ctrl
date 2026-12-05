@@ -261,14 +261,10 @@ Run from the repository root, where the vars plugin finds `faramir.env`:
 
 ```bash
 faramir run --env-file faramir.env -- \
-    ansible <host> -m debug -a 'var=msmtp_password'
-# -> "msmtp_password": "«SECRET:msmtp_password»"
+    ansible <host> -m debug -a 'var=secrets_injected'
 ```
 
-| Output                     | Meaning                                      |
-| -------------------------- | -------------------------------------------- |
-| `«SECRET:...»`             | the chain works end to end                   |
-| `VARIABLE IS NOT DEFINED!` | the ref was not injected                     |
-| `ENC[AES256_GCM,...]`      | the encrypted file is where Ansible loads it |
+`secrets_injected` counts nonempty credentials provided to Ansible. Compare `faramir refs` with `faramir.env` to
+check which names are available.
 
 `sudo faramir doctor` adds the boundary checks, which need a uid other than your own.

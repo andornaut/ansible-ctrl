@@ -34,10 +34,10 @@ See [defaults/main.yml](./defaults/main.yml).
 
 ## Notes
 
-| Constraint            | Detail                                                                                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| betaflight is pinned  | Upstream ships only a PWA; the pinned release is the last with a Linux portable build                                                                  |
-| freecad lags          | Installed from the maintainers' stable PPA (Ubuntu ships none), which lags the latest major release. `freecadcmd` runs FreeCAD Python scripts headless |
-| freerouting analytics | `/usr/local/bin/freerouting` passes `-da` to disable them                                                                                              |
-| Architectures         | freerouting and betaflight are x86_64 only; the role asserts a release exists for the host                                                             |
-| Locked encrypted home | The role fails before any change when `hobbies_user`'s ecryptfs home is not mounted. Log in as that user or run `ecryptfs-mount-private`, then re-run  |
+| Constraint            | Detail                                                                                                                                                                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| betaflight is pinned  | Upstream ships only a PWA; the pinned release is the last with a Linux portable build                                                                                             |
+| FreeCAD packages      | Installs `freecad` and `freecad-python3` from `ppa:freecad-maintainers/freecad-stable`. The PPA must support the host's Ubuntu release. Use `freecadcmd` to run scripts headless. |
+| freerouting analytics | `/usr/local/bin/freerouting` passes `-da` to disable them                                                                                                                         |
+| Architectures         | freerouting and betaflight are x86_64 only; the role asserts a release exists for the host                                                                                        |
+| Locked encrypted home | The role fails before any change when `hobbies_user`'s ecryptfs home is not mounted. Log in as that user or run `ecryptfs-mount-private`, then re-run                             |

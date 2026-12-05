@@ -33,7 +33,7 @@ Site data the role cannot detect. The play asserts each one, because a wrong val
 
 | Variable                                            | Purpose                                                                                                                                                |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `games_retroarch_library_dir`                       | Where the host mounts the ROM library. Also asserted mounted: an unmounted share looks empty                                                           |
+| `games_retroarch_library_dir`                       | Mounted ROM library path. The play checks for `_BIOS/retroarch-system-folder`.                                                                         |
 | `games_retroarch_controller`                        | A key of `games_retroarch_controllers`. Bindings are physical device indices, so a wrong pad binds wrong buttons. [Operations](#operations) reads them |
 | `games_retroarch_video_refresh_rate`                | The panel's rate, as RetroArch's "Estimate Screen Refresh Rate" reports it. A wrong value is heard as audio drift                                      |
 | `games_gamescope_resolution`                        | The panel's mode as WIDTHxHEIGHT (`xrandr --current`). Required when `games_gamescope_enabled` is on                                                   |
@@ -161,9 +161,7 @@ publishes for that version.
 
 ## Handheld sync (Retroid Pocket Flip 2)
 
-[files/retroid/](./files/retroid/) copies this role's RetroArch configuration to a Retroid Pocket Flip 2, which
-Ansible cannot reach. [files/retroid/README.md](./files/retroid/README.md) covers the device side, and the
-[retroid-sync skill](../../.claude/skills/retroid-sync/SKILL.md) the runbook. No playbook runs the sync.
+Use the [handheld guide](./files/retroid/README.md) to sync the device manually.
 
 The `retroid` tag installs `/usr/local/bin/syncretroid` on the controller, where the handheld is plugged in. It runs
 the script from this checkout, so an edit to the script or its data applies without rerunning the tag. Rerun it
@@ -174,7 +172,7 @@ when the checkout moves or `games_retroid_library_dir` or `games_retroid_serial`
 | Constraint                           | Detail                                                                                                                                         |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `vars/main.yml` is not host-settable | Role vars outrank `host_vars`. It holds the canonical RetroArch data, paths and application IDs                                                |
-| The handheld reads `vars/` only      | A per-host setting (`games_retroarch_extra_settings`, the refresh rate, the controller) reaches the desktops only                              |
+| Handheld settings                    | The sync reads role vars and the device profile. Per-host desktop settings apply only to desktops.                                             |
 | Dicts are replaced                   | A `host_vars` override of a dict must restate the whole value. `games_retroarch_extra_settings` is the exception, combined key by key          |
 | A flag turned off uninstalls         | Turning a `games_install_*` flatpak flag off uninstalls the application, its override and unused runtimes, and keeps its `~/.var/app` data     |
 | Flatpak overrides are written whole  | A manual `flatpak override --user` edit is lost on the next run                                                                                |

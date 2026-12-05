@@ -1,7 +1,6 @@
 # ansible-role-homeautomation
 
-Installs [Home Assistant](https://www.home-assistant.io/) and the services listed under [Tags](#tags) as Docker
-containers.
+Installs [Home Assistant](https://www.home-assistant.io/), related Docker services, and host support tasks. See [Tags](#tags).
 
 [![homeassistant](https://raw.githubusercontent.com/andornaut/homeassistant-ibm1970-theme/main/screenshots/dark-colors-small.png)](https://github.com/andornaut/homeassistant-ibm1970-theme/blob/main/screenshots/dark-colors.png)
 
@@ -14,12 +13,12 @@ make homeautomation -- --tags frigate
 
 ## Tags
 
-Every optional service is also gated on its `homeautomation_install_*` flag, so the tag alone installs nothing. See
+Optional components require their `homeautomation_install_*` flags, even when selected by tag. See
 [Removing a component](#removing-a-component).
 
 | Tag                                                               | Description                                                                                                                                                                              |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [adb_auto_enable](https://github.com/mouldybread/adb-auto-enable) | Installs the newest adb-auto-enable release on each Android TV. See [Android TV adb](docs/troubleshooting.md#android-tv-adb)                                                             |
+| [adb_auto_enable](https://github.com/mouldybread/adb-auto-enable) | Installs the newest stable adb-auto-enable release on configured Android TVs that respond to adb. See [Android TV adb](docs/troubleshooting.md#android-tv-adb)                           |
 | [avahi](https://avahi.org/)                                       | mDNS reflector between the interfaces in `homeautomation_avahi_interfaces`; installs nothing while that is empty                                                                         |
 | bluetooth                                                         | BLE access for the Home Assistant container. No flag; always applied                                                                                                                     |
 | customizations                                                    | Marketplace integrations and cards, the compatibility theme, and `frontend.yaml`                                                                                                         |
@@ -27,7 +26,7 @@ Every optional service is also gated on its `homeautomation_install_*` flag, so 
 | [esphome](https://esphome.io/)                                    | ESP device firmware and dashboard                                                                                                                                                        |
 | [frigate](https://github.com/blakeblackshear/frigate)             | Video surveillance with AI detection                                                                                                                                                     |
 | [hamcp](https://github.com/homeassistant-ai/ha-mcp)               | Home Assistant MCP server                                                                                                                                                                |
-| homeassistant                                                     | [Home Assistant](https://www.home-assistant.io/) core with [Mosquitto](https://mosquitto.org/) and [Govee2MQTT](https://github.com/wez/govee2mqtt)                                       |
+| homeassistant                                                     | [Home Assistant](https://www.home-assistant.io/) and [Mosquitto](https://mosquitto.org/), plus [Govee2MQTT](https://github.com/wez/govee2mqtt) when enabled                              |
 | llm                                                               | [llama.cpp](https://github.com/ggml-org/llama.cpp) and [Open WebUI](https://github.com/open-webui/open-webui)                                                                            |
 | matter                                                            | [Matter.js](https://github.com/matter-js/matter.js) or [Python Matter Server](https://github.com/matter-js/python-matter-server), and [OTBR](https://openthread.io/guides/border-router) |
 | [memryx](https://memryx.com/)                                     | MemryX MX3 AI accelerator drivers                                                                                                                                                        |
@@ -41,25 +40,25 @@ Every optional service is also gated on its `homeautomation_install_*` flag, so 
 
 See [defaults/main.yml](./defaults/main.yml). The ones that need a decision per host:
 
-| Variable                                                               | Purpose                                                                                                                                                                                          |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `homeautomation_install_*`                                             | One flag per optional service                                                                                                                                                                    |
-| `homeautomation_*_uid`                                                 | Fixed uid of each container's service account, distinct across the role                                                                                                                          |
-| `homeautomation_*_port`                                                | Host port: the published port of a bridge container, or the listen port of a host-network one. See [Container ports](#container-ports)                                                           |
-| `homeautomation_*_bind*`                                               | Listen addresses of the loopback-bound listeners. See [Container hardening](#container-hardening)                                                                                                |
-| `homeautomation_hamcp_instances`                                       | One entry per [ha-mcp](#ha-mcp) instance                                                                                                                                                         |
-| `homeautomation_otbr_device`, `_backbone_if`                           | With Matter: the Thread radio, and the LAN interface (default: the default route's). Asserted                                                                                                    |
-| `homeautomation_homeassistant_devices`                                 | Devices passed to the Home Assistant container. See [Notes](#notes)                                                                                                                              |
-| `homeautomation_adb_auto_enable_hosts`                                 | The Android TVs that receive adb-auto-enable                                                                                                                                                     |
-| `homeautomation_llamacpp_models`, `_env`, `_model_presets`, `_mmprojs` | See [llama.cpp models and context](#llamacpp-models-and-context)                                                                                                                                 |
-| `homeautomation_llamacpp_embed_*`                                      | See [Embeddings](#embeddings)                                                                                                                                                                    |
-| `homeautomation_homeassistant_extra_module_urls`                       | Frontend modules to load from `www/`. See [Notes](#notes)                                                                                                                                        |
-| `homeautomation_install_marketplace`                                   | Enable Marketplace package convergence after onboarding. Default `false` is bootstrap mode, not converged community content                                                                      |
-| `homeautomation_homeassistant_marketplace_token`                       | Administrator token supplied through a credential reference, never a literal in host vars                                                                                                        |
-| `homeautomation_homeassistant_marketplace_repositories`                | Desired `{repository, category, version}` entries; `version` defaults to `latest`                                                                                                                |
-| `homeautomation_router_kva_sample_*`                                   | See [Router kernel address space sampler](#router-kernel-address-space-sampler)                                                                                                                  |
-| `homeautomation_esphome_username`, `_password`                         | The ESPHome dashboard login. Asserted set unless `homeautomation_esphome_allow_unauthenticated`                                                                                                  |
-| `homeautomation_homeassistant_patch_aioruckus_head`                    | Where the Ruckus integration is used: patches aioruckus to send GET instead of HEAD, which aiohttp 3.14+ rejects. WORKAROUND for [aioruckus#14](https://github.com/ms264556/aioruckus/issues/14) |
+| Variable                                                               | Purpose                                                                                                                                                                                                 |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `homeautomation_install_*`                                             | One flag per optional service                                                                                                                                                                           |
+| `homeautomation_*_uid`                                                 | Fixed uid of each container's service account, distinct across the role                                                                                                                                 |
+| `homeautomation_\*_port`                                               | Published host port for a bridge container or listen port for a host-networked service. `homeautomation_homeassistant_port` sets the Docker health check port. See [Container ports](#container-ports). |
+| `homeautomation_*_bind*`                                               | Listen addresses of the loopback-bound listeners. See [Container hardening](#container-hardening)                                                                                                       |
+| `homeautomation_hamcp_instances`                                       | One entry per [ha-mcp](#ha-mcp) instance                                                                                                                                                                |
+| `homeautomation_otbr_device`, `_backbone_if`                           | With Matter: the Thread radio, and the LAN interface (default: the default route's). Asserted                                                                                                           |
+| `homeautomation_homeassistant_devices`                                 | Devices passed to the Home Assistant container. See [Notes](#notes)                                                                                                                                     |
+| `homeautomation_adb_auto_enable_hosts`                                 | The Android TVs that receive adb-auto-enable                                                                                                                                                            |
+| `homeautomation_llamacpp_models`, `_env`, `_model_presets`, `_mmprojs` | See [llama.cpp models and context](#llamacpp-models-and-context)                                                                                                                                        |
+| `homeautomation_llamacpp_embed_*`                                      | See [Embeddings](#embeddings)                                                                                                                                                                           |
+| `homeautomation_homeassistant_extra_module_urls`                       | Frontend modules to load from `www/`. See [Notes](#notes)                                                                                                                                               |
+| `homeautomation_install_marketplace`                                   | Enable Marketplace package convergence after onboarding. Default `false` is bootstrap mode, not converged community content                                                                             |
+| `homeautomation_homeassistant_marketplace_token`                       | Administrator token supplied through a credential reference, never a literal in host vars                                                                                                               |
+| `homeautomation_homeassistant_marketplace_repositories`                | Desired `{repository, category, version}` entries; `version` defaults to `latest`                                                                                                                       |
+| `homeautomation_router_kva_sample_*`                                   | See [Router kernel address space sampler](#router-kernel-address-space-sampler)                                                                                                                         |
+| `homeautomation_esphome_username`, `_password`                         | The ESPHome dashboard login. Asserted set unless `homeautomation_esphome_allow_unauthenticated`                                                                                                         |
+| `homeautomation_homeassistant_patch_aioruckus_head`                    | Where the Ruckus integration is used: patches aioruckus to send GET instead of HEAD, which aiohttp 3.14+ rejects. WORKAROUND for [aioruckus#14](https://github.com/ms264556/aioruckus/issues/14)        |
 
 ## Installed files
 
@@ -88,8 +87,8 @@ See [defaults/main.yml](./defaults/main.yml). The ones that need a decision per 
 
 ### Container ports
 
-Internal ports. The `homeautomation_*_port` variables set the published host side of a bridge container's
-mapping, not the internal port listed here.
+The table lists ports inside each container. For a bridge container, `homeautomation_*_port` sets the
+published host port. A loopback bind in the table describes that host publication.
 
 | Container          | Network | Port  | Protocol | Description                                                                        |
 | ------------------ | ------- | ----- | -------- | ---------------------------------------------------------------------------------- |
@@ -209,11 +208,11 @@ administrator token only through the environment of a `no_log` provisioning task
 [Model Context Protocol](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro). Clients connect to
 `http://<name>.internal:8086/mcp`. See [Setup](#setup).
 
-| Constraint                                                                           | Detail                                                                                                             |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| One instance per Home Assistant an assistant drives, all on the assistant's own host | A remote instance is reached by pointing its `url` at that Home Assistant. No MCP port is published                |
-| Each entry needs its own `name` and `uid`                                            | The name is the container name and the service account; the uid must be above 10000 and distinct across this role  |
-| Any local account on the host can reach it                                           | ha-mcp authenticates nobody, so any process on the host can act on Home Assistant with that instance's admin token |
+| Constraint                                                                           | Detail                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One instance per Home Assistant an assistant drives, all on the assistant's own host | A remote instance is reached by pointing its `url` at that Home Assistant. No MCP port is published                                                                                                       |
+| Instance settings                                                                    | Each entry needs `name`, `uid`, `url`, and `token`. Use a credential reference for `token`. Choose a unique `name` and a unique `uid` above 10000. The name identifies the container and service account. |
+| Any local account on the host can reach it                                           | ha-mcp authenticates nobody, so any process on the host can act on Home Assistant with that instance's admin token                                                                                        |
 
 ## Router kernel address space sampler
 

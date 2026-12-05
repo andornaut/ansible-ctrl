@@ -34,13 +34,13 @@ See [defaults/main.yml](./defaults/main.yml).
 
 ## Notes
 
-| Constraint                 | Detail                                                                                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Pinned hypr stack          | `niri_hypr_versions` in [vars/main.yml](./vars/main.yml) pins each hyprwm component at the newest release gcc-14 builds. An unpinned component builds its latest release |
-| gcc-14 for the builds only | The host's default compiler is unchanged, so DKMS modules keep building with the kernel's                                                                                |
-| Rust                       | niri and xwayland-satellite build with `niri_user`'s `cargo`, from the [dev](../dev/README.md) role's `rust` tag                                                         |
-| Rebuilt on every run       | hyprpaper and xwayland-satellite report no version; the other builds skip when the installed version is current                                                          |
-| User not logged in         | `hypridle` and `hyprpaper` are enabled but not started; they start at the next graphical login                                                                           |
-| Locked encrypted home      | The run fails before any change while `niri_user`'s encrypted home is not mounted. Log in as that user or run `ecryptfs-mount-private`, then re-run                      |
-| Wayland-only               | X11 counterparts are in [bspwm](../bspwm/); shared tools are in [desktop](../desktop/)                                                                                   |
-| X11 applications           | niri starts `xwayland-satellite` when an X11 client first connects. `xwayland-run` is installed for an application that needs an X server of its own                     |
+| Constraint                 | Detail                                                                                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pinned hypr stack          | `niri_hypr_versions` in [vars/main.yml](./vars/main.yml) pins the Hyprland stack for Ubuntu 24.04's GCC 14 and available build dependencies. Unpinned components use their latest release. |
+| gcc-14 for the builds only | The host's default compiler is unchanged, so DKMS modules keep building with the kernel's                                                                                                  |
+| Rust                       | niri and xwayland-satellite build with `niri_user`'s `cargo`, from the [dev](../dev/README.md) role's `rust` tag                                                                           |
+| Rebuilt on every run       | `hyprpaper` and `xwayland-satellite` rebuild whenever their tasks run. Other source builds skip when the installed version matches the selected release.                                   |
+| User not logged in         | `hypridle` and `hyprpaper` are enabled but not started; they start at the next graphical login                                                                                             |
+| Locked encrypted home      | This role stops if `niri_user`'s encrypted home is unmounted. Log in as that user or run `ecryptfs-mount-private`, then rerun.                                                             |
+| Wayland-only               | X11 counterparts are in [bspwm](../bspwm/); shared tools are in [desktop](../desktop/)                                                                                                     |
+| X11 applications           | niri starts `xwayland-satellite` when an X11 client first connects. `xwayland-run` is installed for an application that needs an X server of its own                                       |

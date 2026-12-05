@@ -7,9 +7,20 @@ flags, and the module docstring of [`syncretroid.py`](syncretroid.py) what it ow
 
 ## Prerequisites
 
-Installed on the device by hand: RetroArch, ES-DE, the standalone emulators (Dolphin, ARMSX2, and NetherSX2-Turnip
-as the PS2 fallback). The ROM library must be mounted on this host. `syncretroid`
-checks the mount, the sdcard, both apps and the adb device before any change.
+Install RetroArch, ES-DE, and the standalone emulators on the device. Use Dolphin for GameCube and ARMSX2 for PS2,
+with NetherSX2-Turnip as the fallback. Mount the ROM library on the controller before syncing. The preflight checks
+the library path, adb target, removable SD card, and RetroArch and ES-DE packages.
+
+## Sync
+
+1. Connect the handheld. Check that `adb devices` lists it as `device`. If it is `unauthorized`, approve the connection on the handheld.
+1. Run `syncretroid --dry-run` to preview the sync. A disconnected preview uses a stand-in SD card UUID and cannot inspect files on the handheld.
+1. Close RetroArch and ES-DE, run `syncretroid`, and wait for it to finish before reopening either app.
+
+The first transfer can take hours. Later ROM and thumbnail mirrors copy missing or different-sized files and remove
+target files absent from the source. Use `--skip-roms` or `--skip-thumbnails` to preserve those trees. BIOS and shader
+copies are additive. Use `--skip-shaders` only if the shader files are already installed, since the sync still writes
+preset references.
 
 ## Verify on the device (once)
 
@@ -17,7 +28,7 @@ checks the mount, the sdcard, both apps and the adb device before any change.
 
 | Value        | Constraint                                                                                                                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Core names   | Per-core overrides live under `config/<library_name>/`, the core's runtime name, which can differ per build. `profile.yml`'s `core_probe` hardcodes them. A directory not in the device's listing below is ignored |
+| Core names   | `profile.yml`'s `core_probe` supplies each core's runtime `library_name`. A mismatched name puts configuration in a directory RetroArch does not load.                                                             |
 | Pad indices  | `profile.yml`'s `controller` block binds rewind and fast-forward to L3 and R3. For a different pad, bind **Rewind** and **Fast-Forward Hold** in RetroArch, close it, and copy the values below into `profile.yml` |
 | Refresh rate | `video_refresh_rate` matches the Flip 2's 60Hz. For other hardware, read "Settings > Video > Output > Estimated Screen Framerate"                                                                                  |
 
@@ -53,7 +64,7 @@ shaders:
 | Constraint                                  | Detail                                                                                                                                                                                                            |
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cores come from the in-app Core Updater     | Storage is mounted `noexec` and `adb` cannot write the app-private cores directory. Install cores with RetroArch > Online Updater > Core Downloader. An entry whose core is missing is listed but does not launch |
-| The `retroarch.cfg` push can be denied      | Grant RetroArch all-files access (`syncretroid` finds the moved config), or copy the staged cfg in with an on-device file manager                                                                                 |
+| Config push denied                          | Grant RetroArch all-files access or use the on-device file manager to copy the staged `retroarch.cfg` and `config/` directory into place.                                                                         |
 | Renaming an ES-DE system leaves the old one | ES-DE lists the old system beside the new one. See [Renaming a system](#renaming-a-system)                                                                                                                        |
 
 ### Renaming a system

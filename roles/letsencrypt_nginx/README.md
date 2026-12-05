@@ -68,21 +68,22 @@ Keys of each `letsencrypt_nginx_websites` entry. Only `domain` is required.
 
 Per site, on its main HTTPS server:
 
-| Setting                                       | Effect                                                                  |
-| --------------------------------------------- | ----------------------------------------------------------------------- |
-| neither `trusted_networks` nor `credentials`  | Localhost only, unless `permit_untrusted_networks: true` opens the site |
-| `trusted_networks`                            | Only localhost and those networks                                       |
-| `credentials`                                 | HTTP basic authentication as well as the network restriction            |
-| `permit_untrusted_networks: true` with either | Either one suffices: a trusted network, or valid credentials            |
+| Setting                                                        | Effect                                                                  |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| neither `trusted_networks` nor `credentials`                   | Localhost only, unless `permit_untrusted_networks: true` opens the site |
+| `trusted_networks`                                             | Only localhost and those networks                                       |
+| `credentials`                                                  | HTTP basic authentication as well as the network restriction            |
+| `permit_untrusted_networks: true` with `trusted_networks` only | Localhost and the configured networks                                   |
+| `permit_untrusted_networks: true` with credentials             | Localhost, a configured trusted network, or valid credentials           |
 
 Per entry in a site's `locations`:
 
-| Setting                                             | Effect                                                                                     |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| none                                                | Inherits the site's access control                                                         |
-| `permit_untrusted_networks: true`                   | Open to every network, without the site's network restriction or credentials               |
-| `credentials`                                       | The location's credentials replace the site's; network rules and `satisfy` follow the site |
-| `credentials` and `permit_untrusted_networks: true` | Either a trusted network or the location's credentials suffices                            |
+| Setting                                             | Effect                                                                                              |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| none                                                | Inherits the site's access control                                                                  |
+| `permit_untrusted_networks: true`                   | Open to every network, without the site's network restriction or credentials                        |
+| `credentials`                                       | Replaces the site's credentials. The location inherits the site's network rules and `satisfy` mode. |
+| `credentials` and `permit_untrusted_networks: true` | Either a trusted network or the location's credentials suffices                                     |
 
 ## Certificate renewal
 

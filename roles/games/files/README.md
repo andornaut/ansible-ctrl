@@ -1,7 +1,7 @@
 # Helper scripts
 
-The role runs these from `../tasks/retroarch.yml` and `../tasks/lutris.yml`. Each can be run by hand to debug a
-single stage. Each script's module docstring is the reference for its input and edge cases.
+The role calls the RetroArch and Lutris helpers from `../tasks/retroarch.yml` and `../tasks/lutris.yml`.
+To debug one stage, run its helper directly. Each module docstring documents the inputs.
 
 | Script                            | Purpose                                                                                          | Input                                                                         |
 | --------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
@@ -18,7 +18,7 @@ single stage. Each script's module docstring is the reference for its input and 
 
 | Constraint                | Detail                                                                                                                                                            |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Runtime order             | probe, then generate, then fetch                                                                                                                                  |
+| RetroArch order           | Probe cores, generate playlists, then fetch thumbnails.                                                                                                           |
 | Writes to the ROM library | Only the thumbnail fetcher. Run it on the host whose mount is writable                                                                                            |
 | Run inside the sandbox    | The probe and the three Lutris config scripts run inside their flatpak with `flatpak run --command=python3`. The launcher and the addon installer run on the host |
 
@@ -78,7 +78,7 @@ decrypted, untrimmed images.
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Keys               | A Citra-format `aes_keys.txt` dumped from a console, at `~/.3ds/aes_keys.txt` or `--keys`. Read only for an encrypted source. Never committed |
 | Seeds              | A digital title whose NCCH uses a seed also needs `seeddb.bin`, at `~/.3ds/seeddb.bin` or `--seeddb`                                          |
-| Output             | Every partition decrypted and its hashes checked, so a wrong key fails the run. The card's full size is kept, padding included                |
+| Output             | Writes a new `.3ds` and verifies partition hashes. The destination must be new. Card images keep their full size, including padding.          |
 | CIA                | Contents become the partitions of the same index. An update or DLC CIA, which holds no content 0, is refused                                  |
 | An encrypted image | Never matches the card DAT. Decrypt it, then verify the result                                                                                |
 

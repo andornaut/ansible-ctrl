@@ -42,7 +42,8 @@ Built-in:
 - [Elgato Light](https://www.home-assistant.io/integrations/elgato/)
 - [Envisalink](https://www.home-assistant.io/integrations/envisalink/)
 - [Google Cast](https://www.home-assistant.io/integrations/cast/)
-- [HomeKit](https://www.home-assistant.io/integrations/homekit/)
+- [HomeKit Bridge](https://www.home-assistant.io/integrations/homekit/)
+- [HomeKit Device](https://www.home-assistant.io/integrations/homekit_controller/)
 - [llama.cpp](https://www.home-assistant.io/integrations/llama_cpp): conversation agent backed by the llamacpp
   container
 - [Matter](https://www.home-assistant.io/integrations/matter/)

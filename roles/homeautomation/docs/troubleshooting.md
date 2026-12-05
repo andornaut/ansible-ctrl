@@ -30,7 +30,7 @@ adbd from its random ephemeral port to 5555. The `adb_auto_enable` tag installs 
 | Pruned `BootReceiver`                 | Hisense Device Assistant (`com.vt.tv.protector`) disables the `BOOT_COMPLETED` receivers of every non-system app that requests `RECEIVE_BOOT_COMPLETED`, at every boot, on a TV set up for the North American market                                                                                                                                                                                                                |
 | Device Assistant whitelist            | Device Assistant, App Manager, Self-launched applications, Management: switch ADB Auto-Enable on. `settings get global allowed_self_launch_3rd_packages` lists it from the next boot                                                                                                                                                                                                                                                |
 | Only the app can re-enable it         | `pm enable`, `pm default-state` and `pm enable --user 0` all answer `Shell cannot change component state` for an app that is not test-only, and `install -r` preserves the disabled state. v0.3.4 and later repair the receiver when the service starts                                                                                                                                                                             |
-| No version pin                        | The tag installs the newest stable release, not a pinned one: a TV has no other way to receive a fix                                                                                                                                                                                                                                                                                                                                |
+| Release selection                     | The tag installs the newest stable release.                                                                                                                                                                                                                                                                                                                                                                                         |
 | Version comparison                    | The APK's versionName is the release tag without its leading `v`, and the TV reports it through `dumpsys`, so a TV is compared against the release by name                                                                                                                                                                                                                                                                          |
 | Standby TVs are skipped               | A TV is skipped unless adbd answers a command. A TV in standby accepts a connection on 5555 and does not respond behind it. Every adb call is wrapped in `timeout`, not the task keyword of that name: a task that times out fails whatever `failed_when` says                                                                                                                                                                      |
 | Signing key changes                   | `install -r` keeps the app's data, including the app's own adb key, only while the signing key matches, and is refused across a signature change. A TV with a build signed by another key, a local build included, needs `adb uninstall` first, which loses the app's adb key and its pairing                                                                                                                                       |
@@ -39,13 +39,13 @@ adbd from its random ephemeral port to 5555. The `adb_auto_enable` tag installs 
 | A boot without the app needs a person | With the receiver pruned and the app not started, there is no adb to fix it through. Open the app on the TV, then `curl http://<tv>:9093/api/test`: opening it only turns wireless debugging on, and `/api/test` runs the whole boot sequence. A lost pairing needs a code read off the screen                                                                                                                                      |
 | Reproducing the prune                 | Only against a debuggable build, which a release is not: `adb shell run-as com.tpn.adbautoenable pm disable com.tpn.adbautoenable/.BootReceiver` disables the receiver on demand. `pm disable-user` and `pm disable-until-used` do not apply to a component from the app's own uid                                                                                                                                                  |
 
-| A run finds                          | Result                                                                                |
-| ------------------------------------ | ------------------------------------------------------------------------------------- |
-| The newest release already installed | Nothing. The versionName matches, so nothing is downloaded or installed               |
-| A newer release published            | Downloads it and installs over the old one, which keeps the pairing                   |
-| The app absent                       | Installs, grants and starts it. It then needs a pairing code                          |
-| A TV off, or in standby              | Skips it. The installed copy starts at the TV's next boot, and a later run reaches it |
-| A build signed with another key      | Fails, naming the uninstall that clears it                                            |
+| A run finds                          | Result                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| The newest release already installed | Keeps the installed APK and restores the settings grant if missing.                                |
+| A newer release published            | Downloads it and installs over the old one, which keeps the pairing                                |
+| The app absent                       | Installs and starts the app, grants `WRITE_SECURE_SETTINGS`, and reports that pairing is required. |
+| A TV off, or in standby              | Skips it. The installed copy starts at the TV's next boot, and a later run reaches it              |
+| A build signed with another key      | Fails, naming the uninstall that clears it                                                         |
 
 The app needs its own pairing to move adbd to 5555, and the code is shown only on the TV's screen. Read a new one
 at Settings, System, Developer options, Wireless debugging, Pair device with pairing code, and send it to the app,
@@ -86,7 +86,7 @@ and a powered-on external source produces picture and audio before considering c
 
 - [Google Cast with Docker: no Google Cast devices found](https://community.home-assistant.io/t/google-cast-with-docker-no-google-cast-devices-found/145331/24)
 
-Debug with `tcpdump port 5353 -i any` on the host, and `apk add tcpdump && tcpdump port 5353` inside the container.
+Inspect mDNS traffic with `tcpdump -i any udp port 5353` on the Home Assistant host. The container uses host networking.
 
 ## EnvisaLink alarm rejects credentials
 
@@ -110,8 +110,8 @@ Failed to initialize MemryX model: Init DFP Runner failed!
 frigate.watchdog INFO: Detection appears to have stopped. Exiting Frigate...
 ```
 
-The MemryX kernel module (`memx_cascade_plus_pcie`) is not loaded, so `/dev/memx0` does not exist and the
-`mxa-manager` service has no devices, which can follow a kernel upgrade or a reboot.
+Check whether `/dev/memx0` exists and `mxa-manager` can see the device. A missing `memx_cascade_plus_pcie` kernel
+module can explain these errors after a kernel upgrade or reboot.
 
 Verify:
 
@@ -158,8 +158,9 @@ docker restart frigate
    ```bash
    MODEL=$(date +%F)-yolov9s
    CONFIG=/var/docker-volumes/homeautomation/frigate/config
-   mv <Model ID> $MODEL.onnx
-   mv <Model ID>.json $MODEL.json
+   MODEL_ID='<Frigate+ model ID>'
+   mv -- "$MODEL_ID" "$MODEL.onnx"
+   mv -- "$MODEL_ID.json" "$MODEL.json"
    ```
 
 1. Get the model dimensions, which the conversion and Frigate's config both need:
@@ -238,24 +239,11 @@ go2rtc:
 
 - [Forum thread](https://community.home-assistant.io/t/remove-leftover-devices-and-entities-from-integration-that-is-uninstalled/316391)
 
-1. Rename unwanted device names and entity IDs to contain `_deprecated`
-1. `docker stop homeassistant`
-1. Delete entries with `_deprecated` from `./.storage/core.entity_registry` and `core.device_registry`
-1. `docker start homeassistant`
+1. In Settings > Devices & services > Entities, remove the entity once its integration stops providing it.
+1. If Delete is unavailable, check which integration still owns the entity.
 1. Run [`recorder.purge_entities`](https://www.home-assistant.io/integrations/recorder/#action-purge_entities)
-   with entity_globs set to, for example, `device_tracker.*_deprecated`
+   only when you want to discard its history.
 
-Removing MQTT entities:
-
-1. Install [MQTT Explorer](https://mqtt-explorer.com/) and connect to the mosquitto container IP
-1. Delete the unwanted topic and its sub-topics under `homeassistant/`
-
-## Pinning a component's dependencies
-
-```bash
-docker exec -ti homeassistant \
-    bash -c "find /usr/src/homeassistant/ \
-    -name 'requirements*.txt' -or -name manifest.json \
-    | xargs grep -l pyenvisalink \
-    | xargs sed -i 's/pyenvisalink==[a-zA-Z0-9.]\+/pyenvisalink==4.0/g'"
-```
+For [MQTT discovery](https://www.home-assistant.io/integrations/mqtt/#mqtt-discovery), publish an empty retained
+payload to the exact discovery topic. If the topic describes several components, update the payload to remove
+only the unwanted component.

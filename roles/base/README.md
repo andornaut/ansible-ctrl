@@ -63,16 +63,16 @@ carries the calling role's prefix.
 
 `get_latest_release.yml` inputs:
 
-| Input              | Detail                                                                                                                                        |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `release_repo`     | Required. `owner/repo`                                                                                                                        |
-| `release_fact`     | Required. Name of the variable that receives the release object                                                                               |
-| `release_api_base` | Optional. Default `https://api.github.com/repos`; a Forgejo forge such as Codeberg is `https://codeberg.org/api/v1/repos`                     |
-| `release_stable`   | Optional. `true` takes the newest non-draft, non-prerelease entry of `/releases` instead of `/releases/latest`, and fails when none qualifies |
-| `github_token`     | Not passed by the caller. Read from the inventory and sent to `api.github.com` only                                                           |
+| Input              | Detail                                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `release_repo`     | Required. `owner/repo`                                                                                                              |
+| `release_fact`     | Required. Name of the variable that receives the release object                                                                     |
+| `release_api_base` | Optional. Default `https://api.github.com/repos`; a Forgejo forge such as Codeberg is `https://codeberg.org/api/v1/repos`           |
+| `release_stable`   | Optional. `true` selects the first non-draft, non-prerelease entry on the first page of `/releases`. An empty match fails the task. |
+| `github_token`     | Not passed by the caller. Read from the inventory and sent to `api.github.com` only                                                 |
 
-Each URL is fetched once per play from the controller. Without `github_token` the fleet shares one anonymous limit
-of 60 requests an hour; a rate-limit failure names the reset time.
+Each include fetches its distinct URLs from the controller. Network errors and server failures are retried. GitHub
+shares the anonymous quota by source address. A rate-limit failure reports the reset time or `Retry-After` when available.
 
 ## btrfs
 
@@ -118,8 +118,9 @@ btrfs subvolume create <path>
 chown --reference=<path>.old <path>
 chmod --reference=<path>.old <path>
 cp -a --reflink=always <path>.old/. <path>/
-rm -rf --one-file-system <path>.old
 ```
+
+Stop writers before converting. Keep `<path>.old` until the reflink copy succeeds and you verify the replacement.
 
 ## Lockdown
 
@@ -128,7 +129,7 @@ rm -rf --one-file-system <path>.old
 | Home modes             | `0710` for new homes and `o-rwx,g-r` on each login account's existing home. Nothing below the home is changed, and a home the account does not own is left alone                                 |
 | Session umask          | `002`, so a file created in a setgid share stays group-writable. A default, not a boundary                                                                                                       |
 | Key-only SSH           | Password and keyboard-interactive authentication off, root login off                                                                                                                             |
-| No opt-out             | The role checks that key-only SSH works from the controller and **fails the play** where it does not, naming the `ssh-copy-id` to run                                                            |
+| SSH key check          | For hosts reached over SSH with `sshd` installed, the role verifies key-only login from the controller. A failure stops the play and reports the `ssh-copy-id` command.                          |
 | Port matches inventory | `base_lockdown_ssh_port` must equal `ansible_port`. To move it, run once with `base_lockdown_ssh_port_move=true`, then update `ansible_port`. The host's keys are pinned on the controller first |
 
 ## Notes

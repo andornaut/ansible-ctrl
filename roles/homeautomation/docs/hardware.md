@@ -7,8 +7,8 @@ Device-specific setup, pairing, and firmware notes for the [homeautomation](../R
 Prerequisites:
 
 - A Thread Border Router: OTBR, running against the [SLZB-MR1U](#smlight-slzb-mr1u)'s EFR32MG21 radio
-- Matter devices and controllers on the same L2 network
-- IPv6 networking enabled; link-local addresses are sufficient
+- Home Assistant, the commissioning phone, and the Thread border router on the same LAN for discovery
+- IPv6 and local mDNS. The border router routes between the LAN and Thread mesh.
 
 Steps:
 
@@ -111,9 +111,9 @@ Setup:
 1. Flash the [MQTT firmware](https://github.com/ratgdo/mqtt-ratgdo) using the
    [web installer](https://paulwieland.github.io/ratgdo/flash.html), or the
    [ESPHome firmware](https://ratgdo.github.io/esphome-ratgdo/)
-1. Set the MQTT IP and port (1883) in the admin web interface. Use an IP, not a hostname. Mosquitto listens on
-   `127.0.0.1` and allows anonymous clients, so set `homeautomation_mosquitto_bind` to an address the device can
-   reach
+1. For MQTT firmware, enter the broker host's IP address and published MQTT port in the web interface.
+   The role publishes Mosquitto on `127.0.0.1` by default. Set `homeautomation_mosquitto_bind` to an address the
+   device can reach. The broker allows anonymous clients.
 1. Wire the ratgdo according to [this diagram](https://user-images.githubusercontent.com/4663918/276749741-fe82ea10-e8f4-41d6-872f-55eec88d2aab.png)
 1. Add the device in Home Assistant > Settings > Devices & services
 
@@ -161,7 +161,7 @@ Setup via HomeKit:
 1. Begin setup via the Sensi app
 1. Note the pairing code displayed before configuring WiFi
 1. Complete WiFi setup via Sensi, then switch to Home Assistant
-1. Add the new HomeKit device in Home Assistant using the noted pairing code
+1. Pair the discovered thermostat in Home Assistant through [HomeKit Device](https://www.home-assistant.io/integrations/homekit_controller/) using the pairing code.
 1. Complete the Sensi app setup
 
 ### SMLight SLZB-MR1U
@@ -193,3 +193,5 @@ docker run --rm \
     -e FIRMWARE_URL=https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC1352P2_CC2652P_launchpad_coordinator_20250321.zip \
     ckware/ti-cc-tool -ewv -p /dev/ttyUSB0 --bootloader-sonoff-usb
 ```
+
+Reconnect the dongle, then run `docker start homeassistant`.
