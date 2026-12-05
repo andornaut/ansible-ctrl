@@ -260,6 +260,26 @@ homeautomation_llamacpp_model_presets:
     min-p: 0.0
     # As the 27B: the GPU has no room for the projector.
     no-mmproj-offload: true
+  # The faster Qwen4 preset on the 16GB Radeon. Keep the n-gram table in RAM
+  # only as needed and keep 22 layers of experts on the CPU.
+  Qwen4-35B-A3B-UD-IQ4_XS:
+    c: 150000
+    device: Vulkan0
+    cache-type-k: q8_0
+    cache-type-v: q5_1
+    flash-attn: "on"
+    n-gpu-layers: all
+    n-cpu-moe: 22
+    load-mode: mmap
+    lazy-mode: "on"
+    override-tensor: per_layer_token_embd=CPU
+    spec-type: draft-mtp
+    spec-draft-n-max: 2
+    temp: 1.0
+    top-p: 0.95
+    top-k: 20
+    min-p: 0.0
+    no-mmproj-offload: true
 # A file per entry. A split model lists every shard: see homeautomation_llamacpp_model_files
 # in vars/main.yml for where each one goes.
 homeautomation_llamacpp_models:
@@ -268,6 +288,8 @@ homeautomation_llamacpp_models:
   - https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/Qwen3-VL-8B-Instruct-Q6_K.gguf
   - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
   - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
+  - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+  - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
 # Vision projectors, keyed by model id. Each downloads to <model id>.mmproj.gguf beside
 # the models, which the router skips as a model of its own, and is named in that model's
 # preset section. Upstream names every projector mmproj-F16.gguf, so the file takes the
@@ -277,6 +299,7 @@ homeautomation_llamacpp_mmprojs:
   Qwen3.8-27B-UD-IQ3_XXS: https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/main/mmproj-F16.gguf
   Qwen3-VL-8B-Instruct-Q6_K: https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/mmproj-F16.gguf
   Qwen4-35B-A3B-UD-Q4_K_XL: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/mmproj-F16.gguf
+  Qwen4-35B-A3B-UD-IQ4_XS: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-F16.gguf
 homeautomation_llamacpp_required_volumes:
   models: /var/docker-volumes/homeautomation/llamacpp/models
   # The model presets, mounted read-only. Its own directory rather than a file, which
