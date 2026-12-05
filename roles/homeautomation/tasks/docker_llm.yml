@@ -117,20 +117,28 @@
   loop: "{{ homeautomation_llamacpp_mmproj_stats.results }}"
   when: not item.stat.exists
 
-# CLEANUP (added 2026-12-05): Remove after all LLM hosts have dropped this model.
-# The files remain visible to the router after the preset and downloads are removed.
-- name: Remove the retired Qwen4 XL weights and projector
+# CLEANUP (added 2026-12-05): Remove each entry after all LLM hosts have dropped that model.
+# The files remain visible to the router after the presets and downloads are removed.
+- name: Remove retired llama.cpp weights and projectors
   ansible.builtin.file:
-    path: "{{ homeautomation_llamacpp_required_volumes.models }}/{{ item }}"
+    path: "{{ homeautomation_llamacpp_required_volumes.models }}/{{ item.1 }}"
     state: absent
   become: true
-  loop:
-    - Qwen4-35B-A3B-UD-Q4_K_XL
-    - Qwen4-35B-A3B-UD-Q4_K_XL.mmproj.gguf
+  vars:
+    homeautomation_llamacpp_retired_models:
+      - id: Qwen4-35B-A3B-UD-Q4_K_XL
+        paths:
+          - Qwen4-35B-A3B-UD-Q4_K_XL
+          - Qwen4-35B-A3B-UD-Q4_K_XL.mmproj.gguf
+      - id: Qwen3.8-27B-UD-IQ3_XXS
+        paths:
+          - Qwen3.8-27B-UD-IQ3_XXS.gguf
+          - Qwen3.8-27B-UD-IQ3_XXS.mmproj.gguf
+  loop: "{{ homeautomation_llamacpp_retired_models | subelements('paths') }}"
   when:
-    - "'Qwen4-35B-A3B-UD-Q4_K_XL' not in homeautomation_llamacpp_model_presets"
-    - "'Qwen4-35B-A3B-UD-Q4_K_XL' not in homeautomation_llamacpp_mmprojs"
-    - homeautomation_llamacpp_model_files | select('search', 'Qwen4-35B-A3B-UD-Q4_K_XL') | list | length == 0
+    - item.0.id not in homeautomation_llamacpp_model_presets
+    - item.0.id not in homeautomation_llamacpp_mmprojs
+    - homeautomation_llamacpp_model_files | select('search', item.0.id | regex_escape) | list | length == 0
   notify: Restart llamacpp
 
 - name: Create the llama.cpp embeddings models directory
