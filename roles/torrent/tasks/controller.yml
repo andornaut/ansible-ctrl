@@ -46,10 +46,17 @@
     mode: "0755"
   loop:
     - mvt
-    - orgt
     - synct
     - unrart
   become: true
+
+- name: Install orgt
+  ansible.builtin.template:
+    src: orgt
+    dest: /usr/local/bin/orgt
+    mode: "0755"
+  become: true
+  tags: orgt
 
 - name: Set crontab mvt schedule
   ansible.builtin.cron:

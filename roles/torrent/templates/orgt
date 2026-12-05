@@ -8,7 +8,7 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") [OPTIONS] [INCOMING_DIR]
 
-Ask Claude to organize completed downloads in INCOMING_DIR
+Ask the configured agent to organize completed downloads in INCOMING_DIR
 (default: {{ torrent_local_incoming_directory }}) into the media
 libraries under its parent directory, following the AGENTS.md guides
 there.
@@ -17,36 +17,50 @@ Entries that still exist in a remote torrent host's completed
 directory are skipped: synct would re-download them into the incoming
 directory, undoing the move.
 
-Claude's tool calls print one line each as they happen, followed by
-its report. Requires jq.
+Output depends on the configured agent. Claude streaming requires jq.
 
 Options:
   -h, --help     Show this help message and exit
-  -q, --quiet    Suppress this script's own output (Claude still prints)
+  -q, --quiet    Suppress this script's own output (the agent still prints)
   --dry-run      List the entries that would be organized, then exit
+  --agy | --claude | --codex
+                 Select one harness for this run and bypass tool approvals
 EOF
     exit 0
 }
 
 {% include '_preamble.sh.j2' %}
 
+agent_command=({{ ([torrent_local_orgt_agent_command] + torrent_local_orgt_agent_flags) | map('quote') | join(' ') }})
+stream_claude_json={{ torrent_local_orgt_agent_stream_claude_json | bool | lower }}
+harness_option=""
+
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -h|--help) usage ;;
         -q|--quiet) QUIET=true; shift ;;
         --dry-run) DRY_RUN=true; shift ;;
+{% for name in ['agy', 'claude', 'codex'] %}
+{% set harness = torrent_local_orgt_harnesses[name] %}
+        --{{ name }})
+            [[ -z "${harness_option}" ]] || error "Only one harness flag is allowed (${harness_option}, $1)"
+            harness_option="$1"
+            agent_command=({{ ([harness.command] + harness.flags) | map('quote') | join(' ') }})
+            stream_claude_json={{ harness.stream_claude_json | bool | lower }}
+            shift
+            ;;
+{% endfor %}
         # Or a typo falls through and is read as the incoming directory.
         -*) error "unknown option: $1" ;;
         *) break ;;
     esac
 done
 
+[[ $# -le 1 ]] || error "Expected at most one incoming directory after the options"
 incoming_dir="${1:-{{ torrent_local_incoming_directory }}}"
 base_dir="$(dirname "${incoming_dir}")"
 
 [[ -d "${incoming_dir}" ]] || error "${incoming_dir} does not exist (or is not a directory)"
-command -v claude >/dev/null || error "claude is not installed"
-command -v jq >/dev/null || error "jq is not installed"
 
 remote_entries="$(mktemp)"
 eligible="$(mktemp)"
@@ -107,8 +121,13 @@ fi
 
 "${DRY_RUN}" && exit 0
 
-# Release names come from whoever packaged the download and this run has every permission
-# check off, so the list is fenced and labelled as data. The '- ' prefix is load-bearing:
+command -v -- "${agent_command[0]}" >/dev/null || error "Agent command not found: ${agent_command[0]}"
+if "${stream_claude_json}"; then
+    command -v jq >/dev/null || error "jq is not installed"
+fi
+
+# Release names are untrusted input, so the list is fenced and labelled as data.
+# The '- ' prefix is load-bearing:
 # it keeps a name from reproducing the end marker.
 prompt="$(cat <<EOF
 Organize the completed downloads listed below into the correct media library
@@ -147,25 +166,23 @@ $(sed 's/^/- /' "${eligible}")
 EOF
 )"
 
-header "Asking Claude to organize the eligible entries"
+header "Asking the configured agent to organize the eligible entries"
 # The library root, not the incoming directory: every destination is a sibling of
 # incoming/, so this is the smallest cwd covering them without an --add-dir grant. Claude
 # buckets sessions by cwd, so it also keeps runs resumable here.
 cd "${base_dir}"
 
-# Text output prints nothing until the run ends, so stream the events instead, one line
-# per tool call. -R + fromjson keeps an unparseable line from exiting jq, which would
-# SIGPIPE claude mid-batch. The result event prints unclipped, the pipe having consumed
-# the only copy of the report.
-claude --dangerously-skip-permissions --verbose --output-format stream-json -p "${prompt}" \
-    | jq --unbuffered -rR --arg cwd "${PWD}" '
+if "${stream_claude_json}"; then
+    # Ignore non-JSON lines so jq can keep consuming the stream through the final report.
+    "${agent_command[@]}" "${prompt}" </dev/null \
+        | jq --unbuffered -rR --arg cwd "${PWD}" '
         # Collapsed before truncating, or a multi-line command breaks the layout.
         def clip($n): tostring | gsub("\\s+"; " ") | if length > $n then .[:$n] + "..." else . end;
         def stamp: now | localtime | strftime("%H:%M:%S");
         fromjson? // empty
         | objects
         | if .type == "system" and .subtype == "init" then
-            "\(stamp)  session \(.session_id)  (resume: cd \"\($cwd)\" && claude --resume \(.session_id))"
+            "\(stamp)  session \(.session_id)  (resume: cd \($cwd | @sh) && claude --resume \(.session_id | @sh))"
           elif .type == "assistant" then
             .message.content[]?
             | if .type == "tool_use" then
@@ -177,4 +194,7 @@ claude --dangerously-skip-permissions --verbose --output-format stream-json -p "
           elif .type == "result" then
             "\n\(if .subtype == "success" then "" else "\(.subtype): " end)\(.result // "")"
           else empty end'
+else
+    "${agent_command[@]}" "${prompt}" </dev/null
+fi
 ok "Done"

@@ -13,7 +13,7 @@ make torrent -- --limit faramir_controller
 ```
 
 [torrent.yml](../../torrent.yml) applies the role to the `torrent` group, then
-[tasks/controller.yml](./tasks/controller.yml) to `faramir_controller`. No tags: select a half with `--limit`.
+[tasks/controller.yml](./tasks/controller.yml) to `faramir_controller`. Use `--limit` to select a play. Add `--tags orgt` with the controller limit to reinstall only `orgt`.
 The controller half's variables go in the controller's `host_vars`.
 
 ## Variables
@@ -45,24 +45,49 @@ On the `torrent` hosts:
 
 On the controller:
 
-| Path                                          | Purpose                                                                                                                    |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| [`/usr/local/bin/mvt`](./templates/mvt)       | Upload `*.torrent` files from the local watch directories to a torrent host's watch directory                              |
-| [`/usr/local/bin/synct`](./templates/synct)   | Rsync completed downloads from every torrent host to the local incoming directory                                          |
-| [`/usr/local/bin/unrart`](./templates/unrart) | Extract rar and zip archives in a directory, never overwriting a file                                                      |
-| [`/usr/local/bin/orgt`](./templates/orgt)     | Ask Claude to organize incoming entries into the media libraries. Run by hand; entries still on a torrent host are skipped |
-| `/etc/cron.d/ansible-role-torrent`            | `mvt` every 2 minutes; `synct` every 2 minutes, then `unrart` on success                                                   |
+| Path                                          | Purpose                                                                                                                                  |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| [`/usr/local/bin/mvt`](./templates/mvt)       | Upload `*.torrent` files from the local watch directories to a torrent host's watch directory                                            |
+| [`/usr/local/bin/synct`](./templates/synct)   | Rsync completed downloads from every torrent host to the local incoming directory                                                        |
+| [`/usr/local/bin/unrart`](./templates/unrart) | Extract rar and zip archives in a directory, never overwriting a file                                                                    |
+| [`/usr/local/bin/orgt`](./templates/orgt)     | Ask the configured agent to organize incoming entries into the media libraries. Run by hand; entries still on a torrent host are skipped |
+| `/etc/cron.d/ansible-role-torrent`            | `mvt` every 2 minutes; `synct` every 2 minutes, then `unrart` on success                                                                 |
 
 ## Scripts
 
 | Constraint                         | Detail                                                                                                                                                        |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Failures do not stop a run         | `mvt`, `synct` and `unrart` warn, carry on past a failed host, file or archive, and exit non-zero at the end                                                  |
-| A quiet run's log shows failures   | `--quiet` suppresses progress only, so anything in the cron log names something that failed                                                                   |
-| A held lock means a stuck run      | `mvt` and `synct` fail when a prior run still holds their `flock`                                                                                             |
+| Quiet mode                         | `--quiet` suppresses progress and keeps warnings and errors visible.                                                                                          |
+| Concurrent transfers               | `mvt` refuses a concurrent upload. `synct` refuses a concurrent transfer from the same source.                                                                |
 | `mvt` deletes what it uploads      | A `.torrent` goes to the first torrent host that accepts it. Files modified in the last 30 seconds wait for the next run                                      |
 | `unrart` extracts rar and zip only | Other formats would be decompressed again on every pass. Only the first volume of a multi-volume RAR set is passed to `unrar`                                 |
 | `orgt` signs off the batch         | Running it approves exactly the listed entries. Anything it would otherwise ask about stays in the incoming directory and is reported. `--dry-run` lists them |
+
+### orgt agent
+
+Pass at most one harness flag per run.
+
+```bash
+orgt --agy
+orgt --claude
+orgt --codex
+```
+
+The presets run non-interactively and bypass tool approvals. Claude and Codex load the invoking
+user's Bash aliases `claudeyoloapi` and `codexyoloapi`. Those aliases select credentials. The Codex
+preset also supports working outside a Git repository. `--dry-run` lists eligible entries without
+launching the harness.
+
+Plain `orgt` defaults to Claude. To change it, set `torrent_local_orgt_agent_command`,
+`torrent_local_orgt_agent_flags` and `torrent_local_orgt_agent_stream_claude_json` in the controller's
+`host_vars` and reapply the controller play. Use an executable on PATH or an absolute path, and
+put each flag and value in its own list item. The [role defaults](./defaults/main.yml) show the
+arguments for each preset. `orgt` runs the agent from the media library root and appends the prompt
+as the final argument.
+
+The Claude formatter uses `jq` to show tool calls as they happen and print the final report.
+With the formatter disabled, `orgt` passes the agent's output through directly.
 
 ## Notes
 

@@ -14,6 +14,34 @@ torrent_tmux_socket: rtorrent
 # torrent_local_incoming_directory:
 torrent_local_synct_log_file: /tmp/synct.log
 # torrent_local_watch_directories: []
+torrent_local_orgt_harnesses:
+  agy:
+    command: agy
+    flags:
+      - --dangerously-skip-permissions
+      - --print
+    stream_claude_json: false
+  claude:
+    command: bash
+    flags:
+      - -ic
+      - 'claudeyoloapi "$@"'
+      - --
+      - --verbose
+      - --output-format
+      - stream-json
+    stream_claude_json: true
+  codex:
+    command: bash
+    flags:
+      - -ic
+      - 'codexyoloapi "$@"'
+      - --
+      - --skip-git-repo-check
+    stream_claude_json: false
+torrent_local_orgt_agent_command: "{{ torrent_local_orgt_harnesses.claude.command }}"
+torrent_local_orgt_agent_flags: "{{ torrent_local_orgt_harnesses.claude.flags }}"
+torrent_local_orgt_agent_stream_claude_json: "{{ torrent_local_orgt_harnesses.claude.stream_claude_json }}"
 # The account rtorrent runs as, whose home holds .rtorrent.rc.
 torrent_user: "{{ primary_user }}"
 torrent_group: "{{ torrent_user }}"
