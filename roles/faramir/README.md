@@ -86,9 +86,10 @@ See [defaults/main.yml](./defaults/main.yml).
 
 ## Running playbooks
 
-Playbooks that read a credential run under `sops exec-env`. Once the broker is installed the operator cannot read the
-store, so `make <playbook>` re-runs itself as root (`sudo bin/playbook.py run <playbook>`), which reads the store and
-connects with the broker's key. The one password prompt comes before anything applies. The store is looked up under
+Playbooks that require credentials run under `sops exec-env`. If the operator cannot read the existing store,
+`make <playbook>` re-runs itself as root (`sudo bin/playbook.py run <playbook>`), which reads the store and
+connects with the broker's key. The one password prompt comes before anything applies. Playbooks with only
+optional credentials continue without them if the store cannot be read or decrypted. The store is looked up under
 `FARAMIR_OPERATOR`'s home on a brokered run, `SUDO_USER`'s under a typed `sudo`, and the invoking account's otherwise.
 
 The agent's route takes no password and cannot configure the controller:

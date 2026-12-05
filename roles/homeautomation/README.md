@@ -197,6 +197,7 @@ administrator token only through the environment of a `no_log` provisioning task
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | At most one Matter server                  | `homeautomation_install_matterjs` or the superseded `homeautomation_install_pythonmatterserver`, asserted not both                               |
 | The Matter server must use host networking | mDNS does not cross the Docker bridge: a bridged Matter server resolves no node and every Matter device shows unavailable                        |
+| Thread radio flow control                  | OTBR enables hardware flow control for a local device path and disables it for a network radio                                                   |
 | Avahi cannot run alongside Matter/Thread   | A second mDNS responder conflicts, so `homeautomation_install_avahi` is asserted off and `avahi-daemon` is masked while either Matter flag is on |
 
 ## ha-mcp

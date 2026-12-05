@@ -121,6 +121,7 @@ what the play set. The `retroarch` tag asserts it is not running.
 ## Minecraft (Bedrock)
 
 BedrockOnLinux, installed from its release flatpak bundle, with a desktop entry that launches the game directly.
+The release lookup uses the optional [GitHub API token](../../docs/reference/credential-setup.md#github-api-token).
 `ntsync` is loaded where the kernel ships it: Wine 11 has no other fast synchronization path.
 
 ## Lutris
