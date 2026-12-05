@@ -1,0 +1,55 @@
+# {{ ansible_managed }}
+version: 1.3.19
+
+interface:
+  modelSelect: true
+  fileSearch: true
+  webSearch: false
+  runCode: false
+  mcpServers:
+    use: true
+    create: false
+    share: false
+    public: false
+
+endpoints:
+  allowedAddresses:
+    - llamacpp:8080
+  agents:
+    allowedProviders:
+      - llamacpp
+  custom:
+    - name: llamacpp
+      baseURL: http://llamacpp:8080/v1
+      # LibreChat requires a value even for a server without API authentication.
+      apiKey: local-placeholder
+      models:
+        default:
+          - {{ homeautomation_librechat_default_model | to_json }}
+        fetch: true
+      modelDisplayLabel: llama.cpp
+      titleConvo: true
+      titleModel: current_model
+
+mcpSettings:
+  allowedDomains:
+    - http://librechat-brave:8080
+  allowedAddresses:
+    - librechat-brave:8080
+
+mcpServers:
+  brave:
+    type: streamable-http
+    url: http://librechat-brave:8080/mcp
+
+modelSpecs:
+  list:
+    - name: local-default
+      label: {{ homeautomation_librechat_default_model | to_json }}
+      softDefault: true
+      mcpServers:
+        - brave
+      preset:
+        endpoint: llamacpp
+        model: {{ homeautomation_librechat_default_model | to_json }}
+        maxContextTokens: {{ homeautomation_librechat_context | int }}
