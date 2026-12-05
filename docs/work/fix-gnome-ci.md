@@ -6,7 +6,7 @@ Approved: 2026-12-05
 
 ## Approved scope
 
-Diagnose the GNOME apply job's repeated cancellation and restore the required check.
+Diagnose repeated GNOME apply cancellation, restore a passing required check while preserving useful GNOME coverage, and verify GitHub CI.
 
 ## Verification
 
