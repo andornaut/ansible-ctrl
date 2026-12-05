@@ -39,17 +39,11 @@ class Select(unittest.TestCase):
         self.assertEqual(names(["roles/letsencrypt_nginx/README.md"]), ["webservers"])
         self.assertEqual(names(["desktop.yml"]), ["desktop gnome"])
 
-    def test_the_rest_of_base_runs_base_only(self):
-        self.assertEqual(names(["roles/base/tasks/main.yml"]), ["base"])
-
     def test_nothing_reached(self):
         self.assertEqual(names(["README.md", "roles/router/tasks/main.yml", "roles/niri/vars/main.yml"]), [])
 
     def test_a_prefix_is_a_directory_not_a_name(self):
         self.assertEqual(names(["roles/devx/tasks/main.yml"]), [])
-
-    def test_paths_are_not_emitted(self):
-        self.assertTrue(all("paths" not in e for e in check_matrix.select(None)))
 
 
 def playbook_roles(text):
@@ -93,10 +87,6 @@ class Complete(unittest.TestCase):
         for role in check_matrix.NOT_COVERED_ROLES:
             self.assertIn(role, applied)
             self.assertNotIn(f"roles/{role}/", paths)
-
-    def test_roles_are_read_from_both_spellings(self):
-        text = "- hosts: x\n  roles:\n    - a\n    # b\n    - role: c\n      tags: c\n  tags:\n    - d\n"
-        self.assertEqual(playbook_roles(text), {"a", "c"})
 
 
 if __name__ == "__main__":

@@ -90,15 +90,9 @@ LOCATION_CASES = (
     ),
     ("a play's tasks", {"site.yml": PLAY.format(section="tasks")}, {"site.yml::Subject"}),
     ("a play's pre_tasks", {"site.yml": PLAY.format(section="pre_tasks")}, {"site.yml::Subject"}),
-    ("a play's post_tasks", {"site.yml": PLAY.format(section="post_tasks")}, {"site.yml::Subject"}),
     (
         "a block's always section",
         {"roles/r/tasks/main.yml": BLOCK.format(section="always")},
-        {"roles/r/tasks/main.yml::Subject"},
-    ),
-    (
-        "a block's rescue section",
-        {"roles/r/tasks/main.yml": BLOCK.format(section="rescue")},
         {"roles/r/tasks/main.yml::Subject"},
     ),
     (

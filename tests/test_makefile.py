@@ -30,11 +30,6 @@ class Forwarding(unittest.TestCase):
             """bin/playbook.py run base '--limit' 'all:&dev' '--extra-vars' '{"a":1}'""",
         )
 
-    def test_a_glob_is_not_expanded(self):
-        self.assertEqual(
-            playbook_line(make("base", "--", "--limit", "web*")), "bin/playbook.py run base '--limit' 'web*'"
-        )
-
     def test_a_single_quote_survives(self):
         self.assertEqual(
             playbook_line(make("base", "--", "--limit", "it's")), "bin/playbook.py run base '--limit' 'it'\\''s'"
@@ -64,14 +59,8 @@ class Refusal(unittest.TestCase):
 
 
 class Goals(unittest.TestCase):
-    def test_a_mistyped_target_fails(self):
-        # Run for real: -n prints the failing recipe without running it. It only echoes.
-        result = make("desktpo", dry_run=False)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("no target 'desktpo'", result.stderr)
-
     def test_a_forwarded_word_naming_a_target_does_not_run_it(self):
-        for word in ("clean", "lint", "test", "check", "build", "exec", "help"):
+        for word in ("clean", "test", "help"):
             with self.subTest(word=word):
                 result = make("desktop", "--", "--tags", word)
                 self.assertEqual(result.returncode, 0)

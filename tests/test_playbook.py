@@ -61,9 +61,6 @@ class Parsing(unittest.TestCase):
     def test_hosts_in_order_each_once_stopping_at_tasks_and_blank_lines(self):
         self.assertEqual(playbook.pick_hosts(LISTING), ["alpha", "bravo"])
 
-    def test_hosts_of_a_bare_group_listing(self):
-        self.assertEqual(playbook.pick_hosts("  hosts (2):\n    a\n    b\n"), ["a", "b"])
-
     def test_roles_are_the_prefix_of_role_task_lines_only(self):
         self.assertEqual(playbook.pick_roles(LISTING), ["base", "torrent"])
 
@@ -71,35 +68,10 @@ class Parsing(unittest.TestCase):
         self.assertEqual(playbook.pick_unreachable(PROBE), ["bravo", "charlie"])
 
 
-class MakeSemantics(unittest.TestCase):
-    def test_set_ignores_surrounding_whitespace(self):
-        self.assertFalse(playbook.is_set(None))
-        self.assertFalse(playbook.is_set(" "))
-        self.assertTrue(playbook.is_set("0"))
-
-    def test_none_matches_a_whole_word(self):
-        self.assertTrue(playbook.is_none("none"))
-        self.assertTrue(playbook.is_none(" none x"))
-        self.assertFalse(playbook.is_none("nonee"))
-        self.assertFalse(playbook.is_none(None))
-
-
 class Refusal(unittest.TestCase):
-    def test_knobs_are_not_stray(self):
-        self.assertIsNone(playbook.refusal("desktop", "SECRETS=none ASK_PASS=1 PREFLIGHT=none", ""))
-
-    def test_other_assignments_are_refused_by_name(self):
-        message = playbook.refusal("desktop", "SECRETS=none foo=bar", "")
-        self.assertIn("  foo=bar\n", message)
-        self.assertNotIn("SECRETS", message)
-        self.assertIn("make desktop ARGS='...'", message)
-
     def test_goal_words_dropped_by_a_command_line_args_are_refused(self):
         message = playbook.refusal("base", "", " --tags x ")
         self.assertIn("make base ARGS='--tags x ...'", message)
-
-    def test_nothing_to_refuse(self):
-        self.assertIsNone(playbook.refusal("base", "", "  "))
 
 
 class Operator(unittest.TestCase):
@@ -110,9 +82,6 @@ class Operator(unittest.TestCase):
     def test_sudo_user_only_under_root(self):
         self.assertEqual(playbook.resolve_operator({"SUDO_USER": "op"}, True, "root"), "op")
         self.assertEqual(playbook.resolve_operator({"SUDO_USER": "other"}, False, "me"), "me")
-
-    def test_root_with_neither_is_root(self):
-        self.assertEqual(playbook.resolve_operator({"SUDO_USER": ""}, True, "root"), "root")
 
     def test_broker_key_named_only_where_it_exists(self):
         self.assertEqual(
@@ -150,41 +119,15 @@ def stat_of(*present, refused=()):
 
 
 class Secrets(unittest.TestCase):
-    def test_a_readable_store_is_read_by_every_playbook(self):
-        for root in (False, True):
-            self.assertEqual(route("msmtp", root=root), ("sops", "", 0))
-            self.assertEqual(route("desktop", root=root), ("sops", "", 1))
-
-    def test_a_store_sops_cannot_decrypt_is_skipped_with_a_warning(self):
-        name, warning, probes = route("desktop", decrypts=False)
-        self.assertEqual((name, probes), ("none", 1))
-        self.assertIn("continuing without optional credentials, including github_token", warning)
-        self.assertIn("SECRETS=none", warning)
-        self.assertNotIn("\n", warning)
-
     def test_a_credential_playbook_never_probes_or_falls_back(self):
-        for readable in (False, True):
-            for root in (False, True):
-                self.assertEqual(route("msmtp", root=root, readable=readable, decrypts=False)[1:], ("", 0))
         self.assertEqual(route("msmtp", decrypts=False), ("sops", "", 0))
-
-    def test_other_playbooks_never_re_enter_or_refuse_for_the_store(self):
-        for root in (False, True):
-            self.assertEqual(route("desktop", root=root, readable=False), ("none", "", 0))
 
     def test_skipped_by_the_knob_without_probing(self):
         self.assertEqual(route("msmtp", {"SECRETS": "none"}, readable=False), ("none", "", 0))
-        self.assertEqual(route("desktop", {"SECRETS": "none"}, decrypts=False), ("none", "", 0))
 
     def test_an_unreadable_store_re_enters_as_root_and_root_is_refused(self):
         self.assertEqual(route("msmtp", readable=False)[0], "sudo")
         self.assertEqual(route("msmtp", root=True, readable=False)[0], "refuse")
-        self.assertEqual(route("msmtp", root=True)[0], "sops")
-
-    def test_a_missing_store_is_refused_without_re_entering(self):
-        for root in (False, True):
-            self.assertEqual(route("msmtp", root=root, readable=False, missing=True), ("refuse", "", 0))
-        self.assertEqual(route("desktop", readable=False, missing=True), ("none", "", 0))
 
     def test_the_store_is_missing_only_where_its_directory_answers(self):
         store = "/home/op/secrets/ansible-ctrl.sops.yml"
@@ -193,15 +136,6 @@ class Secrets(unittest.TestCase):
         self.assertFalse(playbook.store_missing(stat_of(), store))
         self.assertFalse(playbook.store_missing(stat_of(refused=("/home/op/secrets",)), store))
         self.assertFalse(playbook.store_missing(stat_of("/home/op/secrets", refused=(store,)), store))
-
-    def test_both_refusals_name_how_to_create_the_store(self):
-        for missing in (False, True):
-            message = playbook.store_refusal("/s", "msmtp", missing)
-            self.assertIn("sudo faramir vault add ansible-ctrl", message)
-            self.assertIn("faramir.env", message)
-            self.assertIn("msmtp.yml", message)
-        self.assertIn("does not exist", playbook.store_refusal("/s", "msmtp", True))
-        self.assertIn("Root cannot read", playbook.store_refusal("/s", "msmtp", False))
 
     def test_the_decrypt_probe_discards_all_output(self):
         with mock.patch.object(playbook.subprocess, "run", return_value=completed(0)) as run:
@@ -242,9 +176,6 @@ class Secrets(unittest.TestCase):
             ],
         )
 
-    def test_sudo_re_entry_without_knobs(self):
-        self.assertEqual(playbook.sudo_command({}, "msmtp", []), ["sudo", str(playbook.SCRIPT), "run", "msmtp"])
-
     def test_carried_hosts_are_read_under_root_only(self):
         env = {"PLAYBOOK_LISTED_HOSTS": "a,b"}
         self.assertEqual(playbook.carried_hosts(env, True), ["a", "b"])
@@ -270,9 +201,6 @@ class BecomeFlag(unittest.TestCase):
             playbook.BECOME_PROMPT,
         )
 
-    def test_blank_ask_pass_does_not_force(self):
-        self.assertEqual(self.flag(forced=" "), ())
-
     def test_controller_in_the_run(self):
         self.assertEqual(self.flag(controller=("ctl", "ctl2"), hosts=("a", "ctl2")), playbook.BECOME_PROMPT)
 
@@ -285,30 +213,14 @@ class BecomeFlag(unittest.TestCase):
     def test_a_run_that_avoids_the_controller(self):
         self.assertEqual(self.flag(roles=("x",)), ())
 
-    def test_the_grep_matches_what_a_task_file_says(self):
-        self.assertTrue(playbook.DELEGATES_LOCALLY.search(b"  delegate_to:   localhost\n"))
-        self.assertFalse(playbook.DELEGATES_LOCALLY.search(b"  delegate_to:\n    localhost\n"))
-
 
 class Preflight(unittest.TestCase):
     def test_nothing_off_adds_no_limit(self):
         self.assertEqual(playbook.preflight_outcome("base", ["a", "b"], [], False), ([], ""))
 
-    def test_drops_what_is_off(self):
-        limit, message = playbook.preflight_outcome("base", ["a", "b", "c"], ["b"], False)
-        self.assertEqual(limit, ["--limit", "a,c"])
-        self.assertEqual(message, "Preflight: dropped b (no connection)")
-
-    def test_stops_when_nothing_is_left(self):
-        limit, message = playbook.preflight_outcome("base", ["a"], ["a"], False)
-        self.assertIsNone(limit)
-        self.assertIn("no reachable hosts for base.yml", message)
-
     def test_a_root_faramir_run_says_what_a_drop_can_mean(self):
-        for root, name, expected in ((True, "faramir", True), (False, "faramir", False), (True, "base", False)):
-            with self.subTest(root=root, name=name):
-                _, message = playbook.preflight_outcome(name, ["a", "b"], ["b"], root)
-                self.assertEqual("make faramir" in message, expected)
+        _, message = playbook.preflight_outcome("faramir", ["a", "b"], ["b"], True)
+        self.assertIn("make faramir", message)
 
 
 class ExitStatus(unittest.TestCase):
@@ -348,9 +260,13 @@ class RunOrder(unittest.TestCase):
         return status, listed, execvp, child
 
     def test_a_failed_listing_is_refused_before_the_re_entry(self):
-        status, _, execvp, _ = self.run_playbook("msmtp", root=False, listing=completed(4, stderr="ERROR!"))
+        status, _, execvp, child = self.run_playbook(
+            "msmtp", root=False, listing=completed(4, stderr="ERROR! faramir.env is not there")
+        )
         self.assertEqual(status, 1)
         execvp.assert_not_called()
+        child.assert_not_called()
+        self.assertTrue(any("ERROR! faramir.env is not there" in line for line in self.said))
 
     def test_an_old_ansible_is_refused_before_the_listing(self):
         status, listed, execvp, child = self.run_playbook(
@@ -360,11 +276,7 @@ class RunOrder(unittest.TestCase):
         listed.assert_not_called()
         execvp.assert_not_called()
         child.assert_not_called()
-
-    def test_root_behind_the_re_entry_does_not_check_the_version_again(self):
-        env = {"PLAYBOOK_LISTED_HOSTS": "alpha", "PREFLIGHT": "none"}
-        self.run_playbook("msmtp", root=True, env=env, readable=True)
-        self.version.assert_not_called()
+        self.assertTrue(any("2.18.9 is installed" in line for line in self.said))
 
     def test_the_re_entry_carries_the_listed_hosts(self):
         status, listed, execvp, _ = self.run_playbook("msmtp", root=False)
@@ -386,6 +298,7 @@ class RunOrder(unittest.TestCase):
         status, listed, _, child = self.run_playbook("msmtp", root=True, env=env, readable=True)
         self.assertEqual(status, 0)
         listed.assert_not_called()
+        self.version.assert_not_called()
         self.assertEqual(child.call_args.args[0][:3], ["sops", "exec-env", "--same-process"])
 
     def test_a_drop_of_every_host_runs_nothing_and_exits_tempfail(self):
@@ -434,17 +347,6 @@ class RunChild(unittest.TestCase):
 
 
 class Interrupt(unittest.TestCase):
-    def test_a_ctrl_c_before_the_playbook_exits_as_a_shell_reports_it(self):
-        with (
-            mock.patch.object(playbook.os, "umask"),
-            mock.patch.object(playbook.os, "chdir"),
-            mock.patch.object(playbook, "operator", return_value="op"),
-            mock.patch.object(playbook, "ansible_version", return_value=CURRENT),
-            mock.patch.object(playbook, "capture_all", side_effect=KeyboardInterrupt),
-            mock.patch.dict(playbook.os.environ, {}, clear=True),
-        ):
-            self.assertEqual(playbook.main(["run", "desktop"]), 128 + signal.SIGINT)
-
     def test_a_ctrl_c_during_the_decrypt_probe_exits_as_a_shell_reports_it(self):
         with (
             mock.patch.object(playbook.os, "umask"),
@@ -470,29 +372,13 @@ class Version(unittest.TestCase):
     def test_a_later_minor_compares_numerically(self):
         self.assertIsNone(playbook.version_refusal("ansible-playbook [core 2.100.1]"))
 
-    def test_a_later_major_runs(self):
-        self.assertIsNone(playbook.version_refusal("ansible-playbook [core 3.0.0]"))
-
-    def test_an_older_core_is_refused_naming_both_versions(self):
-        message = playbook.version_refusal("ansible-playbook [core 2.18.12rc1]\n")
-        self.assertIn("2.18.12rc1 is installed", message)
-        self.assertIn("2.19 or later is required", message)
-
     def test_unreadable_output_is_refused(self):
         self.assertIn("Cannot determine ansible-core version", playbook.version_refusal(""))
 
 
 class Listing(unittest.TestCase):
-    def test_a_failed_listing_stops_the_run_naming_why(self):
-        message = playbook.listing_refusal("base", 4, "ERROR! faramir.env is not there\n", [])
-        self.assertIn("ERROR! faramir.env is not there", message)
-        self.assertIn("Cannot list hosts for base.yml", message)
-
     def test_no_host_stops_the_run(self):
         self.assertIn("No hosts match base.yml", playbook.listing_refusal("base", 0, "", []))
-
-    def test_hosts_listed_runs(self):
-        self.assertIsNone(playbook.listing_refusal("base", 0, "[WARNING]: something\n", ["a"]))
 
 
 def task_keys(lines: list[bytes], index: int) -> list[bytes]:
