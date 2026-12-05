@@ -123,6 +123,7 @@
   tags:
     - ai_attributions
     - ai_maintainer
+    - cron
 
 # Last: the overrides cover entries the tasks above install. A host with no desktop has no
 # launcher to read them.

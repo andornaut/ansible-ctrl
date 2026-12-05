@@ -14,7 +14,8 @@ make dev -- --tags rust
 | Tag                                                             | Description                                                                                                                                                                                               |
 | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [ai_attributions](https://github.com/andornaut/ai-attributions) | Daily cron job that rewrites every checkout's AI attributions and force-pushes them, gated on `dev_install_ai_attributions`. See [ai-attributions](#ai-attributions)                                      |
-| [ai_maintainer](https://github.com/andornaut/ai-maintainer)     | Weekly cron job that runs the ai-maintainer script, gated on `dev_install_ai_maintainer`                                                                                                                  |
+| [ai_maintainer](https://github.com/andornaut/ai-maintainer)     | Installs ai-maintainer and configures its weekly job when `dev_install_ai_maintainer` is enabled. See [Agent configuration](#ai-maintainer-agent).                                                        |
+| cron                                                            | Creates or removes the shared cron file according to both job flags.                                                                                                                                      |
 | [android_sdk](https://developer.android.com/tools)              | Android command line tools, platform and build-tools, gated on `dev_install_android_sdk`                                                                                                                  |
 | [antigravity](https://antigravity.google/)                      | Google Antigravity IDE, gated on `dev_install_antigravity`, and the `agy` CLI, gated on `dev_install_antigravity_cli`                                                                                     |
 | app-entries                                                     | Desktop entry overrides from `dev_app_entry_overrides`, the same mechanism as the [desktop](../desktop/README.md) role's. Only where `desktop_environment` is set                                         |
@@ -47,6 +48,15 @@ See [defaults/main.yml](./defaults/main.yml).
 | `dev_ai_maintainer_*`, `dev_ai_attributions_*` | Cron schedule, source directories and flags of the two cron jobs                                                            |
 | `dev_ai_maintainer_project_script_path`        | Local ai-maintainer checkout that is symlinked when present, instead of a download                                          |
 | `dev_llamacpp_mcp_*`                           | Network, URLs, versions, models, readable directories and uids of the [llama.cpp MCP](#llamacpp-mcp) servers                |
+
+## ai-maintainer agent
+
+The default cron invocation loads `dev_user`'s interactive Bash aliases and uses `claudeyoloapi`,
+which must select Anthropic API authentication and Claude's print mode. The job fails if that alias is missing.
+
+Set `dev_ai_maintainer_agent_command` and `dev_ai_maintainer_agent_flags` in inventory to override the launcher.
+ai-maintainer splits both values into arguments and appends the prompt as the last argument. The launcher
+must print the response to stdout. Cron includes `dev_user`'s `~/.local/bin` in its PATH.
 
 ## Playwright MCP
 
@@ -88,16 +98,16 @@ Gated on `dev_install_llamacpp_mcp` under the `claude` tag. Three servers are re
 
 ## ai-attributions
 
-The cron entry runs `apply --push` with `dev_ai_attributions_apply_flags` across every checkout, printing nothing
-when every repository is clean.
+The cron job runs `apply --push` across the checkouts with `dev_ai_attributions_apply_flags`. With the default
+`--quiet` flag, a clean sweep is silent.
 
-| Constraint      | Detail                                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------------------------ |
-| Signatures      | Re-emitted signed commits lose their signature                                                               |
-| Backups         | `refs/ai-attributions-backup/<timestamp>/` holds the pre-rewrite refs of the last four runs                  |
-| Dirty checkouts | A checkout with uncommitted tracked changes is reported and skipped                                          |
-| Atomic push     | A protected tag, or a rolling tag the remote has moved, rejects the branch push too, and nothing is reported |
-| Forks           | Skipped                                                                                                      |
+| Constraint      | Detail                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Signatures      | Re-emitted signed commits lose their signature                                                                      |
+| Backups         | `refs/ai-attributions-backup/<timestamp>/` holds the pre-rewrite refs of the last four runs                         |
+| Dirty checkouts | A checkout with uncommitted tracked changes is reported and skipped                                                 |
+| Atomic push     | A rejected ref blocks the entire push for that repository. The job reports the failure and keeps the local rewrite. |
+| Forks           | Skipped                                                                                                             |
 
 ## Notes
 
@@ -114,7 +124,8 @@ when every repository is clean.
 
 ```bash
 # Run ai-maintainer by hand
-~/.local/bin/ai-maintainer --dry-run --verbose
+~/.local/bin/ai-maintainer --dry-run --verbose \
+  --agent-command='bash -ic '\''claudeyoloapi "$@"'\'' --' --agent-flags=
 
 # Scan every repository, including output for clean ones that the cron entry's --quiet suppresses
 ~/.local/bin/ai-attributions scan --agents-files --emdashes ~/src/github.com/andornaut/*

@@ -1,11 +1,9 @@
 # Ansible managed - dev role cron entries
 
-# System PATH plus the directories the role's cron scripts live in. Not for cron, which
-# runs both by absolute path, but for what those scripts then invoke: the agent command
-# ai-maintainer is given by name resolves here. The two directories are the same wherever
-# neither path is overridden, hence the unique.
+# Resolve agent commands installed for dev_user, including when the cron scripts live elsewhere.
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:{{
-  [dev_ai_attributions_binary_path | dirname,
+  [dev_user_home ~ '/.local/bin',
+   dev_ai_attributions_binary_path | dirname,
    dev_ai_maintainer_script_path | dirname] | unique | join(':') }}
 
 {% if dev_install_ai_attributions | bool %}
@@ -19,6 +17,6 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:{{
 {% endif %}
 {% if dev_install_ai_maintainer | bool %}
 # ai-maintainer: weekly repo maintenance
-{{ dev_ai_maintainer_cron_minute }} {{ dev_ai_maintainer_cron_hour }} {{ dev_ai_maintainer_cron_day }} * {{ dev_ai_maintainer_cron_weekday }} {{ dev_user }} {{ dev_ai_maintainer_script_path }} {{ dev_ai_maintainer_script_args }} --base-dir {{ dev_ai_maintainer_src_dir | dirname }} --agent-command {{ dev_ai_maintainer_agent_command }} --agent-flags="{{ dev_ai_maintainer_agent_flags }}" --dependency-min-age-days {{ dev_ai_maintainer_dependency_min_age_days }}{% for repo in dev_ai_maintainer_exclude_repositories %} -e {{ repo }}{% endfor %}
+{{ dev_ai_maintainer_cron_minute }} {{ dev_ai_maintainer_cron_hour }} {{ dev_ai_maintainer_cron_day }} * {{ dev_ai_maintainer_cron_weekday }} {{ dev_user }} {{ dev_ai_maintainer_script_path }} {{ dev_ai_maintainer_script_args }} --base-dir {{ dev_ai_maintainer_src_dir | dirname }} --agent-command={{ dev_ai_maintainer_agent_command | quote | replace('%', '\\%') }} --agent-flags={{ dev_ai_maintainer_agent_flags | quote | replace('%', '\\%') }} --dependency-min-age-days {{ dev_ai_maintainer_dependency_min_age_days }}{% for repo in dev_ai_maintainer_exclude_repositories %} -e {{ repo }}{% endfor %}
 
 {% endif %}
