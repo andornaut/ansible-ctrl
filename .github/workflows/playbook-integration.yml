@@ -1,0 +1,115 @@
+name: Playbook integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      playbook:
+        description: Playbook to apply on a disposable runner
+        type: choice
+        default: all
+        required: true
+        options:
+          - all
+          - base
+          - desktop
+          - dev
+          - docker
+          - games
+          - hobbies
+          - homeautomation
+          - msmtp
+          - webservers
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    name: Select playbooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select the requested playbooks
+        id: select
+        shell: bash
+        env:
+          PLAYBOOK: ${{ inputs.playbook }}
+        run: |
+          set -euo pipefail
+          matrix=$(
+            tests/check_matrix.py '' "$GITHUB_SHA" |
+              sed -n 's/^matrix=//p' |
+              jq -ce --arg playbook "$PLAYBOOK" '
+                .include |= map(select($playbook == "all" or .playbook == $playbook)) |
+                select(.include | length > 0)
+              '
+          )
+          printf 'matrix=%s\n' "$matrix" >>"$GITHUB_OUTPUT"
+
+  apply:
+    name: Apply (${{ matrix.name }})
+    needs: select
+    # The runner doubles as the managed host, so pin its Ubuntu release.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+        with:
+          # Pass the read-only token only to the step that fetches release metadata.
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Compute collections cache month
+        id: month
+        run: echo "month=$(date -u +%Y-%m)" >>"${GITHUB_OUTPUT}"
+
+      - name: Cache Ansible collections
+        uses: actions/cache@v6.1.0
+        with:
+          path: .ansible/collections
+          key: collections-${{ steps.month.outputs.month }}-${{ hashFiles('requirements.yml') }}
+
+      # The ansible-core pinned there, so this job runs the playbooks under the version the
+      # lint gate checks them against.
+      - name: Install Ansible
+        run: pip install -r requirements-dev.txt
+
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install -r requirements.yml
+
+      # Declare the release lookup credential for the vars plugin. tests/check.sh disables
+      # the credential requirement for other services absent on the runner.
+      - name: Declare the GitHub token as the only credential
+        run: echo github_token >faramir.env
+
+      # What a real host would already have from another playbook or a mount.
+      - name: Prepare the runner
+        if: matrix.prepare
+        env:
+          PREPARE: ${{ matrix.prepare }}
+        run: bash -euo pipefail -c "${PREPARE}"
+
+      # The playbook runs as the runner account over the local connection, and become uses
+      # the runner's passwordless sudo.
+      - name: Apply the playbook
+        env:
+          PLAYBOOK: ${{ matrix.playbook }}
+          github_token: ${{ github.token }}
+        run: tests/check.sh "${PLAYBOOK}"
