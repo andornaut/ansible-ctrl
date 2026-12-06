@@ -27,6 +27,9 @@ jobs:
   select:
     name: Select playbooks
     runs-on: ubuntu-latest
+    # Five minutes covers checkout and matrix selection. Apply gets fifteen
+    # for dependency setup and provisioning. A job still running at its cap
+    # has hung rather than finished.
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}

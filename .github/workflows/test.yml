@@ -20,6 +20,8 @@ jobs:
   native:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    # Routine checks finish in a few minutes, so a job still running at ten
+    # minutes has hung rather than reported a result.
     timeout-minutes: 10
     strategy:
       # The ruleset requires both names, so run each even if the other fails.
