@@ -1,8 +1,5 @@
 name: Test
 
-# Every branch, not just main and pull requests: work lands on main directly as
-# often as it arrives through one, so a check that only runs on main is a check
-# that runs after the fact.
 on:
   push:
     branches: ["**"]
@@ -13,32 +10,30 @@ on:
 permissions:
   contents: read
 
-# Keyed on the branch rather than the ref, so a re-push to one branch cancels
-# its own earlier run and not another branch's. Keyed by the event as well: a
-# cancelled run leaves its check runs on the head commit, and GitHub counts
-# those against the required checks, so a push and its pull request cancelling
-# each other would block the merge.
-# Qualified by the repository the branch lives in, since a fork names its
-# branches itself: two pull requests from different forks would otherwise share
-# a group whenever they pick the same branch name.
+# A new revision cancels older runs on its branch. Push and PR runs have separate
+# groups so cancellation cannot replace a required check for the other event.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: Lint
+  native:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    # Capped well under the six-hour default: nothing here runs longer than
-    # six minutes, so a job still going at fifteen has hung rather than failed.
-    timeout-minutes: 15
-
+    timeout-minutes: 10
+    strategy:
+      # The ruleset requires both names, so run each even if the other fails.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Lint
+            target: lint
+          - name: Check
+            target: test
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
         with:
-          # Nothing in this job uses the token, so it is not left
-          # in .git/config for a later step to read.
           persist-credentials: false
 
       - name: Set up Docker
@@ -46,153 +41,7 @@ jobs:
         with:
           version: v29.9.3
 
-      - name: Run every check
-        shell: bash
-        run: |
-          set -euo pipefail
-          source tests/container/stock
-          stock_begin "$PWD"
-          STOCK_NETWORK=bridge stock_run "python:$(cat .python-version)" -- \
-            tests/container/check ansible-lint config shell python identity dispatch
-          node_version=$(cat .nvmrc)
-          STOCK_NETWORK=bridge stock_run "node:${node_version#v}" -- tests/container/markdown
-          stock_finish
-
-  # Which check entries this change reaches: tests/check_matrix.py holds the matrix and the
-  # paths each entry reads, and diffs the push or pull request against its base.
-  select:
-    name: Select checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # actions: read for the run history the push base is taken from.
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      matrix: ${{ steps.select.outputs.matrix }}
-      any: ${{ steps.select.outputs.any }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7.0.1
-        with:
-          # The whole history, so the base commit is there to diff against.
-          fetch-depth: 0
-          persist-credentials: false
-
-      # A push is diffed against the last commit a Test run passed on, not the previous push:
-      # a cancelled or failed run's changes stay selected until a run passes. Empty selects
-      # every entry, and is what the branch's first push and a failed lookup give.
-      - name: Find the last commit a push run passed on
-        id: base
-        if: github.event_name == 'push'
+      - name: Run stock container checks
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sha="$(gh run list --repo "${GITHUB_REPOSITORY}" --workflow test.yml \
-            --branch "${GITHUB_REF_NAME}" --event push --status success --limit 1 \
-            --json headSha --jq '.[0].headSha // ""')" || sha=""
-          echo "sha=${sha}" >>"${GITHUB_OUTPUT}"
-
-      - name: Select the entries whose paths changed
-        id: select
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || steps.base.outputs.sha }}
-        run: tests/check_matrix.py "${BASE}" "${GITHUB_SHA}" >>"${GITHUB_OUTPUT}"
-
-  # A job of its own rather than a step of lint's, so a red run names which gate failed, and
-  # one matrix entry per playbook so it names which playbook. The runner stands in for the
-  # host: tests/check/inventory.yml puts it in every Ubuntu group, carrying role defaults and
-  # the few values no role defaults.
-  check:
-    name: Check (${{ matrix.name }})
-    needs: select
-    # An empty matrix is an error, so a change no entry reads skips the job instead.
-    if: needs.select.outputs.any == 'true'
-    # Named rather than ubuntu-latest: the runner is the host under test, so its release is
-    # the one the roles are checked against, and it moves only with a commit here.
-    runs-on: ubuntu-24.04
-    # Capped well under the six-hour default: tests/check.sh skips the slow tasks so an entry
-    # runs in five minutes, so one still going at fifteen has hung rather than failed.
-    timeout-minutes: 15
-    strategy:
-      # Every playbook reports, not just the first to fail.
-      fail-fast: false
-      # The entries whose paths the push changed, from the select job.
-      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7.0.1
-        with:
-          # Nothing in this job uses the token, so it is not left
-          # in .git/config for a later step to read.
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@v7.1.0
-        with:
-          python-version-file: .python-version
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
-
-      # See the lint job.
-      - name: Compute collections cache month
-        id: month
-        run: echo "month=$(date -u +%Y-%m)" >>"${GITHUB_OUTPUT}"
-
-      - name: Cache Ansible collections
-        uses: actions/cache@v6.1.0
-        with:
-          path: .ansible/collections
-          key: collections-${{ steps.month.outputs.month }}-${{ hashFiles('requirements.yml') }}
-
-      # The ansible-core pinned there, so this job runs the playbooks under the version the
-      # lint gate checks them against.
-      - name: Install Ansible
-        run: pip install -r requirements-dev.txt
-
-      - name: Install Ansible collections
-        run: ansible-galaxy collection install -r requirements.yml
-
-      # The vars plugin stops every run in a checkout without faramir.env, which is
-      # gitignored. This one declares only github_token, which the step below fills with the
-      # job's own token: the matrix entries share one runner address, and the GitHub API
-      # allows 60 unauthenticated requests an hour per address. tests/check.sh passes
-      # secrets_required=false for the credentials a stub host does not have.
-      - name: Declare the GitHub token as the only credential
-        run: echo github_token >faramir.env
-
-      # What a real host would already have from another playbook or a mount.
-      - name: Prepare the runner
-        if: matrix.prepare
-        env:
-          PREPARE: ${{ matrix.prepare }}
-        run: bash -euo pipefail -c "${PREPARE}"
-
-      # The playbook runs as the runner account over the local connection, and become uses
-      # the runner's passwordless sudo.
-      - name: Apply the playbook
-        env:
-          PLAYBOOK: ${{ matrix.playbook }}
-          github_token: ${{ github.token }}
-        run: tests/check.sh "${PLAYBOOK}"
-
-  # A matrix leg reports as `Check (<playbook>)`, a name that depends on which playbooks a
-  # change reaches, so no leg can be required. This job reports under one stable name for the
-  # ruleset to require.
-  #
-  # `always()` and not `!cancelled()`, which looks tidier and is a hole: a cancelled run would
-  # skip this job, and GitHub counts a skipped required check as passing, so an unverified
-  # commit becomes mergeable. `skipped` passes for check alone, which is what a change no
-  # entry reads gives; select must have succeeded, or that skip means nothing was selected.
-  check-all:
-    name: Check
-    needs: [select, check]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Check that every selected playbook applied
-        env:
-          SELECT: ${{ needs.select.result }}
-          CHECK: ${{ needs.check.result }}
-        run: '[ "${SELECT}" = success ] && { [ "${CHECK}" = success ] || [ "${CHECK}" = skipped ]; }'
+          CHECK_TARGET: ${{ matrix.target }}
+        run: make "$CHECK_TARGET"

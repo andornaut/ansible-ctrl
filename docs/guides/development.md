@@ -34,10 +34,13 @@ WORKAROUND: the Markdown CLI dependency overrides select patched Markdownlint an
 [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7). Remove the overrides when the CLI
 requires patched versions itself.
 
-The [CI workflows](../../.github/workflows) also run these jobs.
+## Continuous integration
 
-- **`check`** applies each Ubuntu playbook whose paths changed to the runner from role defaults
-  ([tests/check/inventory.yml](../../tests/check/inventory.yml)), skipping the tasks tagged `slow` so each entry fits in
-  five minutes. `faramir`, `torrent`, `router`, `nas`, `rsnapshot` and `upgrade` are not covered, nor are the
-  `bspwm` and `niri` roles.
-- **`ai-attributions`** rejects commits carrying AI attribution or long dashes.
+On pushes and pull requests, **Lint** runs `make lint` and **Check** runs `make test` in parallel.
+**AI attributions** checks commit messages and tracked agent instruction files.
+
+The [Playbook integration workflow](../../.github/workflows/playbook-integration.yml) runs on demand.
+Choose a supported playbook or the full matrix. Each job applies the playbook to a disposable Ubuntu 24.04
+runner using the [check inventory](../../tests/check/inventory.yml) and skips tasks tagged `slow`.
+The matrix excludes `faramir`, `torrent`, `router`, `nas`, `rsnapshot` and `upgrade` and omits the
+`bspwm` and `niri` roles.

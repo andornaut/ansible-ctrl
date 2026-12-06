@@ -220,12 +220,9 @@ WORKAROUND: the Markdown CLI dependency overrides select patched Markdownlint an
 [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7). Remove the overrides when the CLI
 requires patched versions itself.
 
-CI ([.github/workflows](.github/workflows)) also runs:
-
-- **Check** applies playbooks selected by the [path matrix](tests/check_matrix.py) on Ubuntu 24.04 using the
-  [check inventory](tests/check/inventory.yml) and role defaults. It skips tasks tagged `slow`. Changes to shared
-  inputs or an unavailable diff base select the full matrix. The matrix excludes `faramir`, `torrent`, `router`,
-  `nas`, `rsnapshot` and `upgrade` and omits the `bspwm` and `niri` roles.
-- **`ai-attributions`**: rejects commits carrying AI attribution or long dashes, and agent instruction files.
+CI runs **Lint** (`make lint`), **Check** (`make test`), and **AI attributions** on routine pushes and pull
+requests. Run [Playbook integration](.github/workflows/playbook-integration.yml) on demand to apply a supported
+playbook to an Ubuntu 24.04 runner. See [Development](docs/guides/development.md#continuous-integration)
+for the available checks.
 
 > > > > > > > Stashed changes
