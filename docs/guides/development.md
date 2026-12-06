@@ -1,7 +1,8 @@
 # Development
 
 The development checks need Docker, Bash, Git and Make.
-Pinned stock Python 3.14 and Node 24.22.2 containers install the check dependencies in disposable scratch space.
+The [.python-version](../../.python-version) and [.nvmrc](../../.nvmrc) pins select the stock containers.
+The containers install check dependencies in disposable scratch space.
 
 ```bash
 make check                                     # Full local gate (also the default)
