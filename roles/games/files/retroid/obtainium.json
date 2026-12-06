@@ -1,0 +1,74 @@
+{
+  "apps": [
+    {
+      "id": "dev.imranr.obtainium",
+      "url": "https://github.com/ImranR98/Obtainium",
+      "author": "ImranR98",
+      "name": "Obtainium",
+      "additionalSettings": "{\"appName\":\"Obtainium\",\"includePrereleases\":false,\"versionDetection\":true,\"apkFilterRegEx\":\"^app-arm64-v8a-release\\\\.apk$\"}"
+    },
+    {
+      "id": "com.armsx2",
+      "url": "https://github.com/ARMSX2/ARMSX2",
+      "author": "ARMSX2",
+      "name": "ARMSX2",
+      "additionalSettings": "{\"appName\":\"ARMSX2\",\"includePrereleases\":false,\"versionDetection\":true,\"autoApkFilterByArch\":false,\"apkFilterRegEx\":\"^ARMSX2-.+-sdk[0-9]+\\\\.apk$\"}"
+    },
+    {
+      "id": "org.azahar_emu.azahar",
+      "url": "https://github.com/azahar-emu/azahar",
+      "author": "Azahar",
+      "name": "Azahar",
+      "additionalSettings": "{\"appName\":\"Azahar\",\"includePrereleases\":false,\"versionDetection\":true,\"apkFilterRegEx\":\"^azahar-android-vanilla-.+\\\\.apk$\",\"versionExtractionRegEx\":\"^(.+)$\",\"matchGroupToUse\":\"$1-vanilla\"}"
+    },
+    {
+      "id": "org.dolphinemu.dolphinemu",
+      "url": "https://dolphin-emu.org/download/?ref=btn",
+      "author": "Dolphin Emulator",
+      "name": "Dolphin Emulator",
+      "additionalSettings": "{\"appName\":\"Dolphin Emulator\",\"customLinkFilterRegex\":\"https://dl\\\\.dolphin-emu\\\\.org/releases/[^/]+/dolphin-[^/]+\\\\.apk$\",\"sortByLastLinkSegment\":true,\"defaultPseudoVersioningMethod\":\"partialAPKHash\",\"versionExtractionRegEx\":\"/releases/[^/]+/dolphin-([^/]+)\\\\.apk$\",\"matchGroupToUse\":\"$1\",\"versionDetection\":true}"
+    },
+    {
+      "id": "xyz.aethersx2.tturnip",
+      "url": "https://github.com/nckstwrt/NetherSX2-Turnip",
+      "author": "nckstwrt",
+      "name": "NetherSX2-Turnip",
+      "additionalSettings": "{\"appName\":\"NetherSX2-Turnip\",\"includePrereleases\":false,\"versionDetection\":false,\"apkFilterRegEx\":\"^NetherSX2-v.+-4248-Turnip-v.+\\\\.apk$\"}"
+    },
+    {
+      "id": "com.retroarch.aarch64",
+      "url": "https://buildbot.libretro.com/stable",
+      "author": "Libretro",
+      "name": "RetroArch (AArch64)",
+      "additionalSettings": "{\"appName\":\"RetroArch (AArch64)\",\"intermediateLink\":[{\"customLinkFilterRegex\":\"/stable/\\\\d+\\\\.\\\\d+\\\\.\\\\d+/\",\"filterByLinkText\":false,\"skipSort\":false,\"reverseSort\":false,\"sortByLastLinkSegment\":false},{\"customLinkFilterRegex\":\"/stable/\\\\d+\\\\.\\\\d+\\\\.\\\\d+/android/\",\"filterByLinkText\":false,\"skipSort\":false,\"reverseSort\":false,\"sortByLastLinkSegment\":false}],\"customLinkFilterRegex\":\"/stable/\\\\d+\\\\.\\\\d+\\\\.\\\\d+/android/RetroArch_aarch64\\\\.apk$\",\"skipSort\":true,\"defaultPseudoVersioningMethod\":\"APKLinkHash\",\"versionExtractionRegEx\":\"\\\\d+\\\\.\\\\d+\\\\.\\\\d+\",\"versionDetection\":true}"
+    },
+    {
+      "id": "org.videolan.vlc",
+      "url": "https://get.videolan.org/vlc-android/",
+      "author": "VideoLAN",
+      "name": "VLC",
+      "additionalSettings": "{\"appName\":\"VLC\",\"intermediateLink\":[{\"customLinkFilterRegex\":\"^[0-9]\",\"filterByLinkText\":true,\"skipSort\":false,\"reverseSort\":false,\"sortByLastLinkSegment\":false},{\"customLinkFilterRegex\":\"arm64-v8a\\\\.apk$\",\"filterByLinkText\":false,\"skipSort\":false,\"reverseSort\":false,\"sortByLastLinkSegment\":false}],\"reverseSort\":true,\"requestHeader\":[{\"requestHeader\":\"User-Agent: Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36\"}],\"defaultPseudoVersioningMethod\":\"partialAPKHash\",\"versionExtractionRegEx\":\"vlc-android/([^/]+)/\",\"matchGroupToUse\":\"1\",\"versionDetection\":true,\"refreshBeforeDownload\":true}"
+    },
+    {
+      "id": "org.primftpd",
+      "url": "https://github.com/wolpi/prim-ftpd",
+      "author": "wolpi",
+      "name": "Primitive FTPd",
+      "additionalSettings": "{\"appName\":\"Primitive FTPd\",\"includePrereleases\":false,\"versionDetection\":true,\"versionExtractionRegEx\":\"prim-ftpd-(.+)\",\"matchGroupToUse\":\"1\",\"apkFilterRegEx\":\"^primitiveFTPd-[0-9.]+\\\\.apk$\"}"
+    },
+    {
+      "id": "com.example.es_applauncher",
+      "url": "https://github.com/schattenphoenix/es_applauncher",
+      "author": "schattenphoenix",
+      "name": "ES Launcher",
+      "additionalSettings": "{\"appName\":\"ES Launcher\",\"trackOnly\":true,\"includePrereleases\":false,\"releaseTitleAsVersion\":true,\"versionDetection\":false}"
+    },
+    {
+      "id": "retroid.armsx2.turnip",
+      "url": "https://github.com/bmdhacks/armsx2-turnip",
+      "author": "bmdhacks",
+      "name": "ARMSX2 Turnip",
+      "additionalSettings": "{\"appName\":\"ARMSX2 Turnip\",\"trackOnly\":true,\"includePrereleases\":false,\"versionDetection\":false}"
+    }
+  ]
+}
