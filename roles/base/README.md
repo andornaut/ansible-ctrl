@@ -145,6 +145,8 @@ Stop writers before converting. Keep `<path>.old` until the reflink copy succeed
 | ssh client timeout     | Applies to ssh started outside Ansible (cron). Bounds the connect and banner exchange only                                                                                                                                                              |
 | rasdaemon              | Off by default: it needs an EDAC memory controller, which non-ECC hardware lacks. On 0.8.4 `ras-mc-ctl`'s machine-check section fails; read the records with `sqlite3`                                                                                  |
 
+The weekly Docker image prune skips images with the `keep` label.
+
 ## Operations
 
 ```bash

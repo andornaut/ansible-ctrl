@@ -67,12 +67,12 @@ echo "journal: $(numfmt --to=iec --suffix=B "${freed:-0}")"
 # time the disk pays for; the live files it is still writing are untouched.
 find /var/log -type f \( -name '*.gz' -o -name '*.[0-9]' -o -name '*.old' \) -delete || true
 
-# Unused images, networks and build cache. Containers and volumes are preserved: a stopped
-# container may be one taken down on purpose and still be wanted.
+# Unused images without the keep label, networks and build cache. Containers and volumes
+# are preserved because stopped containers can still be wanted.
 # The binary existing does not mean the daemon is up, and a prune against a stopped dockerd
 # fails: guarded so it cannot take the flatpak and thumbnail sweeps down with it.
 if command -v docker >/dev/null 2>&1; then
-    out=$(docker image prune --all --force) || true
+    out=$(docker image prune --all --force --filter 'label!=keep') || true
     echo "docker images: $(sed -n 's/^Total reclaimed space: //p' <<<"${out}")"
     out=$(docker builder prune --force) || true
     echo "docker build cache: $(sed -n 's/^Total:[[:space:]]*//p' <<<"${out}")"
