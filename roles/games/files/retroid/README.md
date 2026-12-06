@@ -5,6 +5,8 @@ which Ansible cannot reach. It reads [`../../vars/main.yml`](../../vars/main.yml
 differences in [`profile.yml`](profile.yml), whose comments give the reason for each. `syncretroid --help` lists the
 flags, and the module docstring of [`syncretroid.py`](syncretroid.py) what it owns on the device.
 
+Follow [Initialize Retroid Pocket](initialize.md) for a new or replacement handheld.
+
 ## Prerequisites
 
 Install RetroArch, ES-DE, and the standalone emulators on the device. Use Dolphin for GameCube and ARMSX2 for PS2,
