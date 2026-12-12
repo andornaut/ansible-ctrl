@@ -16,7 +16,7 @@ services:
     # Compose sees the new label when Ansible replaces the bind-mounted file.
     labels:
       com.homeautomation.librechat.config: {{ (homeautomation_librechat_configuration.checksum | default('')) | to_json }}
-    networks: [default, models, fetch, browser, github{% if ha_mcp %}, ha-tools{% endif %}]
+    networks: [default, models, fetch, browser{% if ha_mcp %}, ha-tools{% endif %}]
     env_file:
       - "{{ credentials }}api.env"
       - "{{ credentials }}sessions.env"
@@ -224,18 +224,6 @@ services:
       timeout: 5s
       retries: 6
 
-  librechat-github:
-    image: "{{ homeautomation_librechat_github_image }}"
-    container_name: librechat-github
-    user: "{{ user }}"
-    restart: unless-stopped
-    read_only: true
-    cap_drop: {{ homeautomation_unprivileged_cap_drop | to_json }}
-    security_opt: {{ homeautomation_no_new_privileges | to_json }}
-    logging: {{ homeautomation_default_logging | to_json }}
-    networks: [github, github-egress]
-    command: ["http", "--base-path", "/mcp", "--read-only", "--toolsets", "repos,issues,pull_requests,actions"]
-
 {% if ha_mcp %}
   librechat-ha-proxy:
     image: "{{ homeautomation_librechat_ha_proxy_image }}"
@@ -282,9 +270,6 @@ networks:
     internal: true
     driver_opts:
       com.docker.network.bridge.gateway_mode_ipv4: isolated
-  github:
-    internal: true
-  github-egress: {}
 {% if ha_mcp %}
   ha-tools:
     internal: true

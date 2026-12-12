@@ -349,8 +349,6 @@ homeautomation_librechat_brave_image: docker.io/brave/brave-search-mcp-server:v2
 # Same Playwright MCP release as the harness registrations.
 homeautomation_librechat_playwright_image: >-
   mcr.microsoft.com/playwright/mcp:v0.0.83@sha256:690763cbb437ee7233f538a953bb5390bf03791eb5c965b471e59d17a6132fcb
-homeautomation_librechat_github_image: >-
-  ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6
 homeautomation_librechat_ha_proxy_image: >-
   docker.io/library/nginx:stable@sha256:088bc2f2861b61e57216d337d36b6efc308f17946fb3fcbe547e0e809e562e03
 

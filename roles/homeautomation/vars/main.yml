@@ -127,7 +127,6 @@ homeautomation_teardown:
         librechat-brave,
         librechat-fetch,
         librechat-playwright,
-        librechat-github,
       ]
   - install: >-
       {{ homeautomation_install_librechat | bool and homeautomation_install_llm | bool

@@ -106,6 +106,7 @@
 - name: Start the LibreChat stack
   community.docker.docker_compose_v2:
     project_name: homeautomation-librechat
+    remove_orphans: true
     wait: true
     wait_timeout: 120
     definition: "{{ lookup('ansible.builtin.template', 'librechat-compose.yml.j2') | from_yaml }}"
