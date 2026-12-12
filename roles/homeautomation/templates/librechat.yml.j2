@@ -55,6 +55,8 @@ mcpServers:
   fetch:
     type: streamable-http
     url: http://librechat-fetch:8080/mcp
+    # A saved chat picker selection otherwise replaces the model spec's list.
+    chatMenu: false
   playwright:
     type: streamable-http
     url: http://librechat-playwright:8931/mcp
