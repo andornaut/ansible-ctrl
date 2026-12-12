@@ -209,9 +209,8 @@ homeautomation_llamacpp_model_presets:
     top-p: 0.8
     top-k: 20
     min-p: 0.0
-  # The faster Qwen4 preset on the 16GB Radeon. Keep the n-gram table in RAM
-  # only as needed and keep 22 layers of experts on the CPU.
-  Qwen4-35B-A3B-UD-IQ4_XS:
+  # Read BF16 engram rows on demand and keep 22 expert layers on the CPU.
+  Qwen4-35B-A3B-abliterated-UD-IQ4_XS:
     c: 204800
     device: Vulkan0
     cache-type-k: q8_0
@@ -222,6 +221,7 @@ homeautomation_llamacpp_model_presets:
     load-mode: mmap
     lazy-mode: "on"
     override-tensor: per_layer_token_embd=CPU
+    ple: /models/Qwen4-35B-A3B-engram-BF16.gguf_file
     spec-type: draft-mtp
     spec-draft-n-max: 2
     temp: 1.0
@@ -229,13 +229,13 @@ homeautomation_llamacpp_model_presets:
     top-k: 20
     min-p: 0.0
     no-mmproj-offload: true
-# A file per entry. A split model lists every shard: see homeautomation_llamacpp_model_files
-# in vars/main.yml for where each one goes.
+# A file per entry. The SC117 preset supplies its second shard through ple.
+# The .gguf_file suffix keeps the standalone table out of router discovery.
 homeautomation_llamacpp_models:
   - https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q8_0.gguf
   - https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/Qwen3-VL-8B-Instruct-Q6_K.gguf
-  - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
-  - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
+  - https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/4506910f25535c114bb2139213518677e6c1335e/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf
+  - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/engram/Qwen4-35B-A3B-engram-BF16.gguf_file
 # Vision projectors, keyed by model id. Each downloads to <model id>.mmproj.gguf beside
 # the models, which the router skips as a model of its own, and is named in that model's
 # preset section. Upstream names every projector mmproj-F16.gguf, so the file takes the
@@ -243,7 +243,7 @@ homeautomation_llamacpp_models:
 homeautomation_llamacpp_mmprojs:
   gemma-4-E4B-it-Q8_0: https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/mmproj-F16.gguf
   Qwen3-VL-8B-Instruct-Q6_K: https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/mmproj-F16.gguf
-  Qwen4-35B-A3B-UD-IQ4_XS: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-F16.gguf
+  Qwen4-35B-A3B-abliterated-UD-IQ4_XS: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-F16.gguf
 homeautomation_llamacpp_required_volumes:
   models: /var/docker-volumes/homeautomation/llamacpp/models
   # The model presets, mounted read-only. Its own directory rather than a file, which
@@ -335,7 +335,7 @@ homeautomation_librechat_port: 3080
 homeautomation_librechat_url: "http://localhost:{{ homeautomation_librechat_port }}"
 homeautomation_librechat_uid: "10012"
 homeautomation_librechat_root: /var/docker-volumes/homeautomation/librechat
-homeautomation_librechat_default_model: Qwen4-35B-A3B-UD-IQ4_XS
+homeautomation_librechat_default_model: Qwen4-35B-A3B-abliterated-UD-IQ4_XS
 homeautomation_librechat_context: >-
   {{ homeautomation_llamacpp_model_presets.get(homeautomation_librechat_default_model, {})
      .get('c', homeautomation_llamacpp_env.LLAMA_ARG_CTX_SIZE) | int }}

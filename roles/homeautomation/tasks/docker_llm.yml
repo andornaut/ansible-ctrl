@@ -126,6 +126,11 @@
   become: true
   vars:
     homeautomation_llamacpp_retired_models:
+      # CLEANUP (added 2026-12-12): Remove after all LLM hosts use the SC117 model.
+      - id: Qwen4-35B-A3B-UD-IQ4_XS
+        paths:
+          - Qwen4-35B-A3B-UD-IQ4_XS
+          - Qwen4-35B-A3B-UD-IQ4_XS.mmproj.gguf
       - id: Qwen4-35B-A3B-UD-Q4_K_XL
         paths:
           - Qwen4-35B-A3B-UD-Q4_K_XL
