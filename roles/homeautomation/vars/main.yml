@@ -125,6 +125,7 @@ homeautomation_teardown:
         librechat-vector,
         librechat-rag,
         librechat-brave,
+        librechat-fetch,
       ]
   - install: "{{ homeautomation_install_llm | bool }}"
     containers: [llamacpp, llamacpp-embed, openwebui]

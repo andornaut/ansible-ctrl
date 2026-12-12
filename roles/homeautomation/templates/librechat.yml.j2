@@ -34,13 +34,18 @@ endpoints:
 mcpSettings:
   allowedDomains:
     - http://librechat-brave:8080
+    - http://librechat-fetch:8080
   allowedAddresses:
     - librechat-brave:8080
+    - librechat-fetch:8080
 
 mcpServers:
   brave:
     type: streamable-http
     url: http://librechat-brave:8080/mcp
+  fetch:
+    type: streamable-http
+    url: http://librechat-fetch:8080/mcp
 
 modelSpecs:
   list:
@@ -49,6 +54,7 @@ modelSpecs:
       softDefault: true
       mcpServers:
         - brave
+        - fetch
       preset:
         endpoint: llamacpp
         model: {{ homeautomation_librechat_default_model | to_json }}

@@ -167,7 +167,9 @@ has its own data and keeps port 3000. Point the same proxy back to port 3000 to 
 
 LibreChat uses the local llama.cpp model catalog and its separate embedding service for document search.
 The default model is `homeautomation_librechat_default_model`. Brave Search runs as an MCP tool with the
-existing `brave_search_api_key` reference. The three local databases have no published ports.
+existing `brave_search_api_key` reference. The default model also uses the `fetch_url` MCP tool to read public
+HTTP(S) pages directly. The fetch service uses a separate network, accepts public IPv4 destinations, and
+limits downloads to 2 MiB and extracted text to 16,000 characters. The three local databases have no published ports.
 
 Email registration is closed. Create the first administrator account in a private terminal with
 `docker exec -it librechat npm run create-user` and enter a nonblank password at the prompt. Open WebUI

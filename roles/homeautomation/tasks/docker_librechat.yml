@@ -70,6 +70,16 @@
   become: true
   no_log: true
 
+- name: Install the LibreChat public fetch server
+  ansible.builtin.copy:
+    src: librechat-fetch.cjs
+    dest: "{{ homeautomation_librechat_root }}/librechat-fetch.cjs"
+    owner: root
+    group: root
+    mode: "0644"
+  register: homeautomation_librechat_fetch
+  become: true
+
 - name: Install the LibreChat configuration
   ansible.builtin.template:
     src: librechat.yml.j2

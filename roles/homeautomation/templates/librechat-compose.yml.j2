@@ -15,7 +15,7 @@ services:
     # Compose sees the new label when Ansible replaces the bind-mounted file.
     labels:
       com.homeautomation.librechat.config: {{ (homeautomation_librechat_configuration.checksum | default('')) | to_json }}
-    networks: [default, models]
+    networks: [default, models, fetch]
     env_file:
       - "{{ credentials }}api.env"
       - "{{ credentials }}sessions.env"
@@ -49,6 +49,8 @@ services:
       librechat-rag:
         condition: service_healthy
       librechat-brave:
+        condition: service_healthy
+      librechat-fetch:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -152,6 +154,28 @@ services:
       timeout: 5s
       retries: 6
 
+  librechat-fetch:
+    # Use the pinned LibreChat image for its MCP SDK and HTML parser.
+    image: "{{ homeautomation_librechat_image }}"
+    container_name: librechat-fetch
+    user: "{{ user }}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: {{ homeautomation_unprivileged_cap_drop | to_json }}
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    entrypoint: ["node", "/app/librechat-fetch.cjs"]
+    labels:
+      com.homeautomation.librechat.fetch: {{ homeautomation_librechat_fetch.checksum | default('') | to_json }}
+    networks: [fetch, fetch-egress]
+    volumes:
+      - "{{ root }}/librechat-fetch.cjs:/app/librechat-fetch.cjs:ro"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
 networks:
   default:
     internal: true
@@ -159,6 +183,9 @@ networks:
     external: true
     name: {{ homeautomation_external_network.default.name | to_json }}
   egress: {}
+  fetch:
+    internal: true
+  fetch-egress: {}
 
 volumes:
   mongo: {}
