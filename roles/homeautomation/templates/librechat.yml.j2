@@ -1,4 +1,5 @@
 # {{ ansible_managed }}
+{% set ha_mcp = homeautomation_install_hamcp | bool and homeautomation_hamcp_instances | length > 0 %}
 version: 1.3.19
 
 interface:
@@ -36,10 +37,18 @@ mcpSettings:
     - http://librechat-brave:8080
     - http://librechat-fetch:8080
     - http://librechat-playwright:8931
+    - http://librechat-github:8082
+{% if ha_mcp %}
+    - http://librechat-ha-proxy:8080
+{% endif %}
   allowedAddresses:
     - librechat-brave:8080
     - librechat-fetch:8080
     - librechat-playwright:8931
+    - librechat-github:8082
+{% if ha_mcp %}
+    - librechat-ha-proxy:8080
+{% endif %}
 
 mcpServers:
   brave:
@@ -51,6 +60,21 @@ mcpServers:
   playwright:
     type: streamable-http
     url: http://librechat-playwright:8931/mcp
+  github:
+    type: streamable-http
+    url: http://librechat-github:8082/mcp
+    startup: false
+    requiresOAuth: false
+    apiKey:
+      source: user
+      authorization_type: bearer
+{% if ha_mcp %}
+{% for instance in homeautomation_hamcp_instances %}
+  {{ ('home-assistant' ~ (instance.name | regex_replace('^hamcp', ''))) | to_json }}:
+    type: streamable-http
+    url: {{ ('http://librechat-ha-proxy:8080/' ~ instance.name ~ '/mcp') | to_json }}
+{% endfor %}
+{% endif %}
 
 modelSpecs:
   list:

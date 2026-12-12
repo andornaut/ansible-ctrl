@@ -175,6 +175,11 @@ Select Playwright in LibreChat's MCP tool picker when a page needs a browser. It
 Playwright image with an isolated profile. Its browser network reaches public HTTPS through the fetch
 service's egress proxy.
 
+GitHub and Home Assistant are available in the MCP tool picker. GitHub uses a per-user GitHub token
+entered through LibreChat and exposes repository, issue, pull request and Actions reads. Home
+Assistant uses a private proxy to the existing servers' read-only endpoints, with a separate tool
+entry for each configured instance. Enable the ha-mcp containers before deploying the proxy.
+
 Email registration is closed. Create the first administrator account in a private terminal with
 `docker exec -it librechat npm run create-user` and enter a nonblank password at the prompt. Open WebUI
 accounts, conversations and saved settings remain in Open WebUI.

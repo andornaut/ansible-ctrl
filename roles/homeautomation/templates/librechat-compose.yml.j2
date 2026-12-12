@@ -1,6 +1,7 @@
 {% set root = homeautomation_librechat_root %}
 {% set credentials = root ~ '/credentials/' %}
 {% set user = homeautomation_librechat_uid ~ ':' ~ homeautomation_librechat_uid %}
+{% set ha_mcp = homeautomation_install_hamcp | bool and homeautomation_hamcp_instances | length > 0 %}
 services:
   librechat:
     image: "{{ homeautomation_librechat_image }}"
@@ -15,7 +16,7 @@ services:
     # Compose sees the new label when Ansible replaces the bind-mounted file.
     labels:
       com.homeautomation.librechat.config: {{ (homeautomation_librechat_configuration.checksum | default('')) | to_json }}
-    networks: [default, models, fetch, browser]
+    networks: [default, models, fetch, browser, github{% if ha_mcp %}, ha-tools{% endif %}]
     env_file:
       - "{{ credentials }}api.env"
       - "{{ credentials }}sessions.env"
@@ -52,6 +53,10 @@ services:
         condition: service_healthy
       librechat-fetch:
         condition: service_healthy
+{% if ha_mcp %}
+      librechat-ha-proxy:
+        condition: service_healthy
+{% endif %}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
@@ -219,6 +224,46 @@ services:
       timeout: 5s
       retries: 6
 
+  librechat-github:
+    image: "{{ homeautomation_librechat_github_image }}"
+    container_name: librechat-github
+    user: "{{ user }}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: {{ homeautomation_unprivileged_cap_drop | to_json }}
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    networks: [github, github-egress]
+    command: ["http", "--base-path", "/mcp", "--read-only", "--toolsets", "repos,issues,pull_requests,actions"]
+
+{% if ha_mcp %}
+  librechat-ha-proxy:
+    image: "{{ homeautomation_librechat_ha_proxy_image }}"
+    container_name: librechat-ha-proxy
+    user: "{{ user }}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: {{ homeautomation_unprivileged_cap_drop | to_json }}
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    entrypoint: ["nginx", "-c", "/etc/nginx/ha-proxy.conf", "-g", "daemon off;"]
+    labels:
+      com.homeautomation.librechat.ha-proxy: {{ homeautomation_librechat_ha_proxy.checksum | default('') | to_json }}
+    tmpfs: ["/tmp:rw,nosuid,noexec,size=32m,mode=1777"]
+    networks:
+      - ha-tools
+{% for instance in homeautomation_hamcp_instances %}
+      - ha-upstream-{{ loop.index }}
+{% endfor %}
+    volumes:
+      - "{{ root }}/ha-proxy.conf:/etc/nginx/ha-proxy.conf:ro"
+    healthcheck:
+      test: ["CMD", "nginx", "-t", "-c", "/etc/nginx/ha-proxy.conf"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+{% endif %}
 networks:
   default:
     internal: true
@@ -237,6 +282,18 @@ networks:
     internal: true
     driver_opts:
       com.docker.network.bridge.gateway_mode_ipv4: isolated
+  github:
+    internal: true
+  github-egress: {}
+{% if ha_mcp %}
+  ha-tools:
+    internal: true
+{% for instance in homeautomation_hamcp_instances %}
+  ha-upstream-{{ loop.index }}:
+    external: true
+    name: {{ ('homeautomation-' ~ instance.name ~ '_default') | to_json }}
+{% endfor %}
+{% endif %}
 
 volumes:
   mongo: {}
