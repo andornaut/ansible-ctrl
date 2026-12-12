@@ -28,7 +28,7 @@ Git metadata and ignored private files are not mounted.
 | `python`       | `ruff check` and `ruff format --check`                                                                                                         |
 | `identity`     | Every task that can change a host declares the account it runs as; read-only modules are exempt ([tests/identity.py](../../tests/identity.py)) |
 | `dispatch`     | Every `tests/test_*.py` but `test_identity.py`                                                                                                 |
-| `markdown`     | markdownlint on every `.md` file git does not ignore                                                                                           |
+| `markdown`     | Markdown lint using the scope and exclusions in [.markdownlint-cli2.yaml](../../.markdownlint-cli2.yaml)                                       |
 
 WORKAROUND: the Markdown CLI dependency overrides select patched Markdownlint and KaTeX versions for
 [GHSA-gg6h-894w-4m9c](https://github.com/advisories/GHSA-gg6h-894w-4m9c) and
