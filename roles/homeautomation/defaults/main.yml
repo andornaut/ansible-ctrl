@@ -346,6 +346,9 @@ homeautomation_librechat_vector_image: docker.io/pgvector/pgvector:0.8.0-pg15-tr
 homeautomation_librechat_rag_image: >-
   registry.librechat.ai/librechat-ai/librechat-rag-api-dev-lite:latest@sha256:31944d50e1e4dc5ad8ff38efcfadc022bac8e3dbd108c802db646a534f5236e9
 homeautomation_librechat_brave_image: docker.io/brave/brave-search-mcp-server:v2.2.0@sha256:1889ac96bab515cff17c02b2801477057adf0b14f7aea5db89f529c5915fac41
+# Same Playwright MCP release as the harness registrations.
+homeautomation_librechat_playwright_image: >-
+  mcr.microsoft.com/playwright/mcp:v0.0.83@sha256:690763cbb437ee7233f538a953bb5390bf03791eb5c965b471e59d17a6132fcb
 
 # OpenWebUI
 # The proxy reaches it over loopback, in front of its trusted_networks and basic auth.

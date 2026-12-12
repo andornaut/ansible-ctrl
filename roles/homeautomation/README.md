@@ -171,6 +171,10 @@ existing `brave_search_api_key` reference. The default model also uses the `fetc
 HTTP(S) pages directly. The fetch service uses a separate network, accepts public IPv4 destinations, and
 limits downloads to 2 MiB and extracted text to 16,000 characters. The three local databases have no published ports.
 
+Select Playwright in LibreChat's MCP tool picker when a page needs a browser. It reuses the harness
+Playwright image with an isolated profile. Its browser network reaches public HTTPS through the fetch
+service's egress proxy.
+
 Email registration is closed. Create the first administrator account in a private terminal with
 `docker exec -it librechat npm run create-user` and enter a nonblank password at the prompt. Open WebUI
 accounts, conversations and saved settings remain in Open WebUI.

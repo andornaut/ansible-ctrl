@@ -3,6 +3,7 @@
 const { Resolver } = require("node:dns/promises");
 const http = require("node:http");
 const https = require("node:https");
+const net = require("node:net");
 const cheerio = require("cheerio");
 const express = require("express");
 const ipaddr = require("ipaddr.js");
@@ -204,3 +205,37 @@ app.post("/mcp", express.json({ limit: "16kb" }), async (request, response) => {
 });
 app.all("/mcp", (_request, response) => response.sendStatus(405));
 app.listen(8080, "0.0.0.0");
+
+if (process.env.PLAYWRIGHT_EGRESS === "true") {
+  // The browser has no internet route. Tunnel only to validated HTTPS hosts.
+  // Chromium verifies the destination certificate through the tunnel.
+  const proxy = http.createServer((_request, response) => {
+    response.writeHead(403).end("Use a public HTTPS URL.");
+  });
+  proxy.on("connect", async (request, client, head) => {
+    client.on("error", () => client.destroy());
+    try {
+      if (!/^[\w.-]+:443$/.test(request.url)) {
+        throw new Error("Use a public HTTPS URL on port 443.");
+      }
+      const address = await resolveAddress(
+        new URL(`https://${request.url}`),
+        AbortSignal.timeout(3000),
+      );
+      if (client.destroyed) return;
+      const upstream = net.connect({ host: address, port: 443, family: 4 });
+      client.once("close", () => upstream.destroy());
+      upstream.once("close", () => client.destroy());
+      upstream.setTimeout(30000, () => upstream.destroy());
+      upstream.on("error", () => client.destroy());
+      upstream.once("connect", () => {
+        client.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+        if (head.length) upstream.write(head);
+        client.pipe(upstream).pipe(client);
+      });
+    } catch {
+      client.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+    }
+  });
+  proxy.listen(3128, "0.0.0.0");
+}

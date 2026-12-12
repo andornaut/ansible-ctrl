@@ -35,9 +35,11 @@ mcpSettings:
   allowedDomains:
     - http://librechat-brave:8080
     - http://librechat-fetch:8080
+    - http://librechat-playwright:8931
   allowedAddresses:
     - librechat-brave:8080
     - librechat-fetch:8080
+    - librechat-playwright:8931
 
 mcpServers:
   brave:
@@ -46,6 +48,9 @@ mcpServers:
   fetch:
     type: streamable-http
     url: http://librechat-fetch:8080/mcp
+  playwright:
+    type: streamable-http
+    url: http://librechat-playwright:8931/mcp
 
 modelSpecs:
   list:

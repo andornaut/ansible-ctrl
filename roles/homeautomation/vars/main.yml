@@ -126,6 +126,7 @@ homeautomation_teardown:
         librechat-rag,
         librechat-brave,
         librechat-fetch,
+        librechat-playwright,
       ]
   - install: "{{ homeautomation_install_llm | bool }}"
     containers: [llamacpp, llamacpp-embed, openwebui]

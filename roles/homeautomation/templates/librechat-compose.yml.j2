@@ -15,7 +15,7 @@ services:
     # Compose sees the new label when Ansible replaces the bind-mounted file.
     labels:
       com.homeautomation.librechat.config: {{ (homeautomation_librechat_configuration.checksum | default('')) | to_json }}
-    networks: [default, models, fetch]
+    networks: [default, models, fetch, browser]
     env_file:
       - "{{ credentials }}api.env"
       - "{{ credentials }}sessions.env"
@@ -167,11 +167,54 @@ services:
     entrypoint: ["node", "/app/librechat-fetch.cjs"]
     labels:
       com.homeautomation.librechat.fetch: {{ homeautomation_librechat_fetch.checksum | default('') | to_json }}
-    networks: [fetch, fetch-egress]
+    networks: [fetch, fetch-egress, browser-egress]
+    environment:
+      PLAYWRIGHT_EGRESS: "true"
     volumes:
       - "{{ root }}/librechat-fetch.cjs:/app/librechat-fetch.cjs:ro"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  librechat-playwright:
+    image: "{{ homeautomation_librechat_playwright_image }}"
+    container_name: librechat-playwright
+    restart: unless-stopped
+    cap_drop: {{ homeautomation_unprivileged_cap_drop | to_json }}
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    read_only: true
+    cpus: 4
+    mem_limit: 2g
+    shm_size: 256m
+    tmpfs: ["/tmp:rw,exec,nosuid,size=512m,mode=1777"]
+    environment:
+      HOME: /tmp
+    networks: [browser, browser-egress]
+    command:
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8931"
+      - --allowed-hosts
+      - librechat-playwright:8931
+      - --isolated
+      - --no-webmcp
+      - --block-service-workers
+      - --idle-timeout
+      - "300000"
+      - --output-dir
+      - /tmp/playwright-output
+      - --proxy-server
+      - http://librechat-fetch:3128
+      - --proxy-bypass=<-loopback>
+    depends_on:
+      librechat-fetch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "const s=require('node:net').connect(8931,'127.0.0.1',()=>s.end());s.on('error',()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -186,6 +229,14 @@ networks:
   fetch:
     internal: true
   fetch-egress: {}
+  browser:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  browser-egress:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
 
 volumes:
   mongo: {}
