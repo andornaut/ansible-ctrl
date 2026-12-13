@@ -209,7 +209,7 @@ homeautomation_llamacpp_model_presets:
     top-p: 0.8
     top-k: 20
     min-p: 0.0
-  # Read BF16 engram rows on demand and keep 22 expert layers on the CPU.
+  # Read Q8_0 engram rows on demand and keep 22 expert layers on the CPU.
   Qwen4-35B-A3B-abliterated-UD-IQ4_XS:
     c: 204800
     device: Vulkan0
@@ -221,7 +221,7 @@ homeautomation_llamacpp_model_presets:
     load-mode: mmap
     lazy-mode: "on"
     override-tensor: per_layer_token_embd=CPU
-    ple: /models/Qwen4-35B-A3B-engram-BF16.gguf_file
+    ple: /models/Qwen4-35B-A3B-engram-Q8_0.gguf_file
     spec-type: draft-mtp
     spec-draft-n-max: 2
     temp: 1.0

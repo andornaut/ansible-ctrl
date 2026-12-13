@@ -19,17 +19,6 @@
     mode: "0755"
   become: true
 
-# The router reads this once, at startup, so a change to it needs the container back.
-- name: Install the llama.cpp model presets
-  ansible.builtin.template:
-    src: llamacpp-models.ini.j2
-    dest: "{{ homeautomation_llamacpp_required_volumes.config }}/models.ini"
-    owner: root
-    group: root
-    mode: "0644"
-  become: true
-  notify: Restart llamacpp
-
 - name: Create the llama.cpp service account
   ansible.builtin.include_tasks: service_account.yml
   vars:
@@ -116,6 +105,17 @@
   become: true
   loop: "{{ homeautomation_llamacpp_mmproj_stats.results }}"
   when: not item.stat.exists
+
+# Publish the preset after its files are available. The router reads it at startup.
+- name: Install the llama.cpp model presets
+  ansible.builtin.template:
+    src: llamacpp-models.ini.j2
+    dest: "{{ homeautomation_llamacpp_required_volumes.config }}/models.ini"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: Restart llamacpp
 
 # CLEANUP (added 2026-12-05): Remove each entry after all LLM hosts have dropped that model.
 # The files remain visible to the router after the presets and downloads are removed.

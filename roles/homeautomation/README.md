@@ -129,7 +129,7 @@ Each model runs in its own `llama-server` child, which defaults to a 4096-token 
 
 | Variable                                | Scope       | Holds                                                                                                                                        |
 | --------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `homeautomation_llamacpp_models`        | one file    | A URL per file. Named shards download to `<model id>/`. SC117 downloads BF16 and Q8_0 engrams and selects BF16 with `ple`                    |
+| `homeautomation_llamacpp_models`        | one file    | A URL per file. Named shards download to `<model id>/`. SC117 downloads BF16 and Q8_0 engrams and selects Q8_0 with `ple`                    |
 | `homeautomation_llamacpp_env`           | every model | `LLAMA_ARG_CTX_SIZE` (per-request context), `LLAMA_ARG_N_PARALLEL: "1"` (one slot) and `LLAMA_ARG_MODELS_MAX: "1"` (models resident at once) |
 | `homeautomation_llamacpp_model_presets` | one model   | Any `llama-server` long option. A section name must match the model id: the file name without `.gguf`, or a split model's directory          |
 | `homeautomation_llamacpp_mmprojs`       | one model   | A vision projector URL per model id, downloaded as `<model id>.mmproj.gguf` and named as that model's `mmproj`                               |
