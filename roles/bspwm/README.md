@@ -41,14 +41,15 @@ The session activates systemd's `xdg-desktop-autostart.target`. Add or remove ap
 entries. Insync and the Polkit agent restart after they exit. Read their logs with
 `journalctl --user -u app-insync@autostart.service` or by selecting the matching user unit.
 
-On the next login, the dotfiles' `~/.config/bspwm/applications` skips dex when the target
-is active. The session passes its logind ID to the user manager for xss-lock.
+The role retires the legacy dex call in `~/.config/bspwm/applications`. The new
+autostart path takes effect at the next login. The session passes its logind ID to the
+user manager so xss-lock can receive lock events.
 
 ## Notes
 
-| Constraint            | Detail                                                                                                                                                                                        |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| X11-only              | This role owns the X11 tools that [niri](../niri/) replaces (`scrot`, `xsecurelock`, `xss-lock`, `xbacklight`), plus `dex`, `dbus-x11` and `xorg`. Shared tools are in [desktop](../desktop/) |
-| Locking               | [desktop](../desktop/README.md#idle-locking-and-suspend) sets the timeouts                                                                                                                    |
-| Locked encrypted home | This role stops if `bspwm_user`'s encrypted home is unmounted. Log in as that user or run `ecryptfs-mount-private`, then rerun.                                                               |
-| Rebuilt on every run  | No installed-version check: every run clones and builds each of `bspwm_projects`                                                                                                              |
+| Constraint            | Detail                                                                                                                                                                                 |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| X11-only              | This role owns the X11 tools that [niri](../niri/) replaces (`scrot`, `xsecurelock`, `xss-lock`, `xbacklight`), plus `dbus-x11` and `xorg`. Shared tools are in [desktop](../desktop/) |
+| Locking               | [desktop](../desktop/README.md#idle-locking-and-suspend) sets the timeouts                                                                                                             |
+| Locked encrypted home | This role stops if `bspwm_user`'s encrypted home is unmounted. Log in as that user or run `ecryptfs-mount-private`, then rerun.                                                        |
+| Rebuilt on every run  | No installed-version check: every run clones and builds each of `bspwm_projects`                                                                                                       |

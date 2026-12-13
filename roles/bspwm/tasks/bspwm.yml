@@ -105,16 +105,6 @@
   become: true
   tags: autostart
 
-- name: Install the bspwm session target
-  ansible.builtin.copy:
-    src: bspwm-session.target
-    dest: /usr/local/lib/systemd/user/bspwm-session.target
-    owner: root
-    group: root
-    mode: "0644"
-  become: true
-  tags: autostart
-
 - name: Install the bspwm session wrapper
   ansible.builtin.copy:
     src: bspwm-session
@@ -127,6 +117,16 @@
 
 - name: Configure XDG autostart recovery
   ansible.builtin.import_tasks: autostart.yml
+  tags: autostart
+
+- name: Install the bspwm session target
+  ansible.builtin.copy:
+    src: bspwm-session.target
+    dest: /usr/local/lib/systemd/user/bspwm-session.target
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
   tags: autostart
 
 # systemctl --user reaches this socket, which exists only while the account's manager runs, so

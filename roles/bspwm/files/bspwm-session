@@ -19,9 +19,9 @@ trap 'release; exit 143' TERM
 
 export XDG_CURRENT_DESKTOP=bspwm
 # xss-lock needs the logind session ID when its generated unit runs outside the login scope.
-export XDG_SESSION_ID="${XDG_SESSION_ID:-}"
-systemctl --user import-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_ID XDG_SESSION_TYPE
-systemctl --user start bspwm-session.target
+: "${XDG_SESSION_ID:?bspwm requires a logind session}"
+systemctl --user import-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_ID XDG_SESSION_TYPE || exit "$?"
+systemctl --user start bspwm-session.target || exit "$?"
 /usr/local/bin/bspwm
 status=$?
 release

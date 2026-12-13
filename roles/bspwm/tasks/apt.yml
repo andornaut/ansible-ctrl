@@ -7,7 +7,6 @@
       # Xsession.d hook that imports XDG_SESSION_TYPE into systemd --user.
       # Without it eww hides the bspwm workspace switcher until the next login.
       - dbus-x11
-      - dex
       - scrot
       - xbacklight
       - xorg
