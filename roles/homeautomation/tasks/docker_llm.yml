@@ -126,7 +126,7 @@
   become: true
   vars:
     homeautomation_llamacpp_retired_models:
-      # CLEANUP (added 2026-12-12): Remove after all LLM hosts use the SC117 model.
+      # CLEANUP (added 2026-12-12): Remove after all LLM hosts have dropped the stock variants.
       - id: Qwen4-35B-A3B-UD-IQ4_XS
         paths:
           - Qwen4-35B-A3B-UD-IQ4_XS
@@ -135,6 +135,14 @@
         paths:
           - Qwen4-35B-A3B-UD-Q4_K_XL
           - Qwen4-35B-A3B-UD-Q4_K_XL.mmproj.gguf
+      # CLEANUP (added 2026-12-13): Remove after all LLM hosts have dropped SC117 and the Q8_0 table.
+      - id: Qwen4-35B-A3B-abliterated-UD-IQ4_XS
+        paths:
+          - Qwen4-35B-A3B-abliterated-UD-IQ4_XS
+          - Qwen4-35B-A3B-abliterated-UD-IQ4_XS.mmproj.gguf
+      - id: Qwen4-35B-A3B-engram-Q8_0.gguf_file
+        paths:
+          - Qwen4-35B-A3B-engram-Q8_0.gguf_file
       - id: Qwen3.8-27B-UD-IQ3_XXS
         paths:
           - Qwen3.8-27B-UD-IQ3_XXS.gguf
@@ -144,6 +152,9 @@
     - item.0.id not in homeautomation_llamacpp_model_presets
     - item.0.id not in homeautomation_llamacpp_mmprojs
     - homeautomation_llamacpp_model_files | select('search', item.0.id | regex_escape) | list | length == 0
+    - >-
+      '/models/' ~ item.1 not in
+      (homeautomation_llamacpp_model_presets.values() | selectattr('ple', 'defined') | map(attribute='ple') | list)
   notify: Restart llamacpp
 
 - name: Create the llama.cpp embeddings models directory
