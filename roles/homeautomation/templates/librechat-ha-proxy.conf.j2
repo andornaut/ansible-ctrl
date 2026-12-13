@@ -16,7 +16,7 @@ http {
 {% for instance in homeautomation_hamcp_instances %}
         location = /{{ instance.name }}/mcp {
             set $ha_upstream {{ instance.name }}:8086;
-            proxy_pass http://$ha_upstream/mcp/readonly/catalog/search;
+            proxy_pass http://$ha_upstream/mcp{{ '' if instance.librechat_write | default(false) | bool else '/readonly' }}/catalog/search;
             proxy_http_version 1.1;
             proxy_set_header Connection "";
             proxy_buffering off;

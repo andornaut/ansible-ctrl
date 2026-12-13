@@ -80,7 +80,7 @@
   register: homeautomation_librechat_fetch
   become: true
 
-- name: Install the LibreChat Home Assistant read-only proxy configuration
+- name: Install the LibreChat Home Assistant proxy configuration
   ansible.builtin.template:
     src: librechat-ha-proxy.conf.j2
     dest: "{{ homeautomation_librechat_root }}/ha-proxy.conf"
