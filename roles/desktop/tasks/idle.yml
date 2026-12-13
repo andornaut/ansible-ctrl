@@ -69,8 +69,8 @@
         mode: "0755"
       become: true
 
-    # An autostart entry, not a --user unit: user@.service is outside the logind
-    # session scope, and xss-lock there ignores the session's Lock signal.
+    # The graphical session imports XDG_SESSION_ID before starting XDG autostart.
+    # xss-lock uses it to receive logind's Lock signal from its generated user unit.
     - name: Configure the xss-lock autostart entry
       become: true
       become_user: "{{ desktop_user }}"

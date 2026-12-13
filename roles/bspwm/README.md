@@ -16,6 +16,7 @@ make desktop -- --tags bspwm
 | Tag         | Description                                                                                                                                                     |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | app-entries | Desktop entry overrides for the applications this role installs, from `bspwm_app_entry_overrides`; same mechanism as the [desktop](../desktop/README.md) role's |
+| autostart   | XDG session startup and restart policy for Insync and the Polkit agent.                                                                                         |
 | bspwm       | Everything in this role                                                                                                                                         |
 | x11         | X11 packages and build dependencies, but not the source builds                                                                                                  |
 
@@ -32,6 +33,16 @@ See [defaults/main.yml](./defaults/main.yml). Each `bspwm_projects` entry takes 
 | `/usr/local/bin/bspwm-session`                     | The X session command that `bspwm.desktop` names                                                                           |
 | `/usr/local/share/xsessions/bspwm.desktop`         | Session entry for the display manager                                                                                      |
 | `/usr/local/lib/systemd/user/bspwm-session.target` | Held by `bspwm-session` while bspwm runs. Binds `graphical-session.target`, so the session units start and stop with bspwm |
+
+## Autostart
+
+The session activates systemd's `xdg-desktop-autostart.target`. Add or remove apps in
+`~/.config/autostart`. systemd generates the user services from those and the system XDG
+entries. Insync and the Polkit agent restart after they exit. Read their logs with
+`journalctl --user -u app-insync@autostart.service` or by selecting the matching user unit.
+
+On the next login, the dotfiles' `~/.config/bspwm/applications` skips dex when the target
+is active. The session passes its logind ID to the user manager for xss-lock.
 
 ## Notes
 

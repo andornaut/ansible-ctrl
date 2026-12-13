@@ -1,0 +1,53 @@
+---
+- name: Configure restart policy for generated XDG autostart services
+  become: true
+  vars:
+    bspwm_autostart_restart_units:
+      - app-insync@autostart.service
+      - 'app-polkit\x2dgnome\x2dauthentication\x2dagent@autostart.service'
+  block:
+    - name: Create the autostart service drop-in directories
+      ansible.builtin.file:
+        path: "/usr/local/lib/systemd/user/{{ item }}.d"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop: "{{ bspwm_autostart_restart_units }}"
+
+    # The Insync package terminates the client before upgrading it, including clean exits.
+    - name: Restart Insync and the Polkit agent after exit
+      ansible.builtin.copy:
+        content: |
+          [Service]
+          ExitType=main
+          Restart=always
+          RestartSec=10s
+        dest: "/usr/local/lib/systemd/user/{{ item }}.d/restart.conf"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: "{{ bspwm_autostart_restart_units }}"
+
+# CLEANUP (added 2026-12-13) Remove once bspwm hosts have the dotfiles with the XDG target guard.
+- name: Guard the legacy dex launch while older dotfiles are installed
+  become: true
+  become_user: "{{ bspwm_user }}"
+  vars:
+    bspwm_applications_path: "{{ bspwm_user_home }}/.config/bspwm/applications"
+  block:
+    - name: Check whether the applications script exists
+      ansible.builtin.stat:
+        path: "{{ bspwm_applications_path }}"
+        follow: true
+      register: bspwm_applications
+
+    - name: Skip dex when systemd is starting XDG apps
+      ansible.builtin.replace:
+        path: "{{ bspwm_applications_path }}"
+        regexp: "^nice_bg dex --autostart --environment bspwm$"
+        replace: |-
+          if ! systemctl --user --quiet is-active xdg-desktop-autostart.target; then
+              nice_bg dex --autostart --environment bspwm
+          fi
+      when: bspwm_applications.stat.isreg | default(false)

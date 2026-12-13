@@ -103,6 +103,7 @@
     group: root
     mode: "0755"
   become: true
+  tags: autostart
 
 - name: Install the bspwm session target
   ansible.builtin.copy:
@@ -112,6 +113,7 @@
     group: root
     mode: "0644"
   become: true
+  tags: autostart
 
 - name: Install the bspwm session wrapper
   ansible.builtin.copy:
@@ -121,6 +123,11 @@
     group: root
     mode: "0755"
   become: true
+  tags: autostart
+
+- name: Configure XDG autostart recovery
+  ansible.builtin.import_tasks: autostart.yml
+  tags: autostart
 
 # systemctl --user reaches this socket, which exists only while the account's manager runs, so
 # only while it is logged in.
@@ -131,9 +138,10 @@
   changed_when: false
   become: true
   become_user: "{{ bspwm_user }}"
+  tags: autostart
 
-# A running manager reads /usr/local/lib/systemd/user only on reload, so without this a
-# session logged in before the target existed could not start it until the next login.
+# Reload the definitions now. Only bspwm-session starts the target, after importing
+# the login environment and before any XDG applications have been launched.
 - name: Reload the systemd user manager
   ansible.builtin.systemd_service:
     daemon_reload: true
@@ -143,27 +151,4 @@
   when: bspwm_user_systemd.stat.exists
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ bspwm_user_uid }}"
-
-- name: Check for a running bspwm session
-  ansible.builtin.command:
-    argv: [pgrep, -u, "{{ bspwm_user }}", -x, bspwm]
-  register: bspwm_session_running
-  changed_when: false
-  failed_when: bspwm_session_running.rc not in [0, 1]
-  # A --check run needs the register below, and pgrep changes nothing.
-  check_mode: false
-  become: false
-
-# A session logged in before the target existed gets it now, as a fresh login would. One
-# that is not running gets nothing: the target has no session to hold for, and raising it
-# would start every unit wanted by a session that does not exist.
-- name: Hold the session target for the running session
-  when: bspwm_session_running.rc == 0
-  ansible.builtin.systemd_service:
-    name: bspwm-session.target
-    scope: user
-    state: started
-  become: true
-  become_user: "{{ bspwm_user }}"
-  environment:
-    XDG_RUNTIME_DIR: "/run/user/{{ bspwm_user_uid }}"
+  tags: autostart

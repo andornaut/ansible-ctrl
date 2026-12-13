@@ -6,5 +6,5 @@ Documentation=man:systemd.special(7)
 # while bspwm runs and stops it after. BindsTo rather than Requires so this also goes down
 # with it, the two rising and falling as one.
 BindsTo=graphical-session.target
-Wants=graphical-session-pre.target
+Wants=graphical-session-pre.target xdg-desktop-autostart.target
 After=graphical-session-pre.target
