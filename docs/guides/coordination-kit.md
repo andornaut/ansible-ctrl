@@ -1,6 +1,6 @@
 # Coordination Kit
 
-Install the standalone Coordination Kit 11.2.0 CLI from the verified release archive.
+Install the standalone Coordination Kit 14.1.0 CLI from the verified release archive.
 Run it from the primary checkout. From a linked worktree, pass the primary checkout
 path with `--root`. [Installation guide][install]
 
@@ -10,7 +10,7 @@ checkout.
 ```sh
 primary="$(pwd -P)"
 ck() {
-    node "$HOME/.local/share/coordination-kit/11.2.0/package/dist/cli.js" --root "$primary" "$@"
+    node "$HOME/.local/share/coordination-kit/14.1.0/package/dist/cli.js" --root "$primary" "$@"
 }
 ck --version
 ck init --project ansible-ctrl --role maintainer --review off
@@ -26,7 +26,8 @@ and the [filesystem journal][store] in the primary checkout under the ignored
 `.coordination-kit/registry.json` and `.coordination-kit/coordination/` paths.
 
 The bundled skills let you ask to start, resume, or check the status of a task by
-description. Codex uses `task find` to look up the task ID.
+description. Codex uses `task find` to look up the task ID. Run `ck msg inbox` to collect queued
+messages, including notices that show the older `ck inbox` syntax.
 
 With `review: off`, the maintainer reviews the candidate and integrates it
 through the repository's existing fast-forward workflow on `origin/main`.
@@ -39,7 +40,7 @@ Record the checked candidate's exact head and evidence with `task ready`.
 Once CI passes for the integrated commit, record its evidence with
 `ck task verify TASK_ID --evidence REF`. [Standalone workflow][workflow]
 
-[install]: https://github.com/andornaut/coordination-kit/blob/v11.2.0/docs/guides/getting-started.md#get-the-cli
-[store]: https://github.com/andornaut/coordination-kit/blob/v11.2.0/docs/reference/store.md#location-and-settings
-[work-file]: https://github.com/andornaut/coordination-kit/blob/v11.2.0/docs/reference/work-files.md
-[workflow]: https://github.com/andornaut/coordination-kit/blob/v11.2.0/docs/guides/standalone.md
+[install]: https://github.com/andornaut/coordination-kit/blob/v14.1.0/docs/guides/getting-started.md#get-the-cli
+[store]: https://github.com/andornaut/coordination-kit/blob/v14.1.0/docs/reference/store.md#location-and-settings
+[work-file]: https://github.com/andornaut/coordination-kit/blob/v14.1.0/docs/reference/work-files.md
+[workflow]: https://github.com/andornaut/coordination-kit/blob/v14.1.0/docs/guides/standalone.md
