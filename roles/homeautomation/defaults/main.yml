@@ -385,7 +385,7 @@ homeautomation_piper_gid: "10007"
 # Whisper
 # As homeautomation_piper_bind.
 homeautomation_whisper_bind: "127.0.0.1"
-homeautomation_whisper_command: "--data-dir /data --language en --model tiny-int8"
+homeautomation_whisper_command: "--data-dir /data --language en --stt-library auto"
 homeautomation_whisper_docker_image: rhasspy/wyoming-whisper
 homeautomation_whisper_required_volumes:
   data: /var/docker-volumes/homeautomation/whisper/data
