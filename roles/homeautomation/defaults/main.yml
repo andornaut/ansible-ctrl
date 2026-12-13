@@ -236,6 +236,7 @@ homeautomation_llamacpp_models:
   - https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/Qwen3-VL-8B-Instruct-Q6_K.gguf
   - https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/4506910f25535c114bb2139213518677e6c1335e/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf
   - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/engram/Qwen4-35B-A3B-engram-BF16.gguf_file
+  - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file
 # Vision projectors, keyed by model id. Each downloads to <model id>.mmproj.gguf beside
 # the models, which the router skips as a model of its own, and is named in that model's
 # preset section. Upstream names every projector mmproj-F16.gguf, so the file takes the
