@@ -16,6 +16,10 @@ services:
     # Compose sees the new label when Ansible replaces the bind-mounted file.
     labels:
       com.homeautomation.librechat.config: {{ (homeautomation_librechat_configuration.checksum | default('')) | to_json }}
+{% if ha_mcp %}
+      # Reconnect to the MCP servers when their upstream access changes.
+      com.homeautomation.librechat.ha-proxy: {{ homeautomation_librechat_ha_proxy.checksum | default('') | to_json }}
+{% endif %}
     networks: [default, models, fetch, browser{% if ha_mcp %}, ha-tools{% endif %}]
     env_file:
       - "{{ credentials }}api.env"
