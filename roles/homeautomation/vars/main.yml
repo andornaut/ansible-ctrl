@@ -132,6 +132,10 @@ homeautomation_teardown:
       {{ homeautomation_install_librechat | bool and homeautomation_install_llm | bool
          and homeautomation_install_hamcp | bool and homeautomation_hamcp_instances | length > 0 }}
     containers: [librechat-ha-proxy]
+  - install: >-
+      {{ homeautomation_install_librechat | bool and homeautomation_install_llm | bool
+         and homeautomation_install_librechat_image_generation | bool }}
+    containers: [librechat-images, librechat-diffusion]
   - install: "{{ homeautomation_install_llm | bool }}"
     containers: [llamacpp, llamacpp-embed, openwebui]
   - install: "{{ homeautomation_install_matterjs | bool }}"

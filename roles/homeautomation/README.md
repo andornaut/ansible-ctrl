@@ -165,6 +165,10 @@ Enable `homeautomation_install_librechat` on an LLM host. Set `homeautomation_li
 HTTPS chat address and proxy to LibreChat's loopback port 3080 after creating the first account. Open WebUI
 has its own data and keeps port 3000. Point the same proxy back to port 3000 to switch back.
 
+Set `homeautomation_install_librechat_image_generation: true` to add the local Images MCP tool to the default
+model preset. Stable Diffusion XL generates on the CPU over a private Docker network. Attach a photo to the
+Unbound chat for vision, or ask the model to generate an image to invoke the Images tool.
+
 LibreChat uses the local llama.cpp model catalog and its separate embedding service for document search.
 The default model is `homeautomation_librechat_default_model`. Brave Search runs as an MCP tool with the
 existing `brave_search_api_key` reference. The default model preset always includes the `fetch_url` MCP tool to read public

@@ -1,5 +1,6 @@
 # {{ ansible_managed }}
 {% set ha_mcp = homeautomation_install_hamcp | bool and homeautomation_hamcp_instances | length > 0 %}
+{% set image_generation = homeautomation_install_librechat_image_generation | bool %}
 version: 1.3.19
 
 interface:
@@ -36,6 +37,9 @@ mcpSettings:
   allowedDomains:
     - http://librechat-brave:8080
     - http://librechat-fetch:8080
+{% if image_generation %}
+    - http://librechat-images:8080
+{% endif %}
     - http://librechat-playwright:8931
 {% if ha_mcp %}
     - http://librechat-ha-proxy:8080
@@ -43,6 +47,9 @@ mcpSettings:
   allowedAddresses:
     - librechat-brave:8080
     - librechat-fetch:8080
+{% if image_generation %}
+    - librechat-images:8080
+{% endif %}
     - librechat-playwright:8931
 {% if ha_mcp %}
     - librechat-ha-proxy:8080
@@ -57,6 +64,13 @@ mcpServers:
     url: http://librechat-fetch:8080/mcp
     # A saved chat picker selection otherwise replaces the model spec's list.
     chatMenu: false
+{% if image_generation %}
+  images:
+    type: streamable-http
+    url: http://librechat-images:8080/mcp
+    timeout: 600000
+    serverInstructions: Use generate_image when the user asks to create an image.
+{% endif %}
   playwright:
     type: streamable-http
     url: http://librechat-playwright:8931/mcp
@@ -76,6 +90,9 @@ modelSpecs:
       mcpServers:
         - brave
         - fetch
+{% if image_generation %}
+        - images
+{% endif %}
       preset:
         endpoint: llamacpp
         model: {{ homeautomation_librechat_default_model | to_json }}

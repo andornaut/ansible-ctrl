@@ -93,6 +93,28 @@
     - homeautomation_hamcp_instances | length > 0
   become: true
 
+- name: Install the local image generator
+  when: homeautomation_install_librechat_image_generation | bool
+  become: true
+  block:
+    - name: Download the LibreChat diffusion model
+      ansible.builtin.get_url:
+        url: "{{ homeautomation_librechat_diffusion_model_url }}"
+        checksum: "{{ homeautomation_librechat_diffusion_model_checksum }}"
+        dest: "{{ homeautomation_librechat_root }}/diffusion.safetensors"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Install the LibreChat image MCP server
+      ansible.builtin.copy:
+        src: librechat-images.cjs
+        dest: "{{ homeautomation_librechat_root }}/librechat-images.cjs"
+        owner: root
+        group: root
+        mode: "0644"
+      register: homeautomation_librechat_images
+
 - name: Install the LibreChat configuration
   ansible.builtin.template:
     src: librechat.yml.j2

@@ -2,6 +2,7 @@
 {% set credentials = root ~ '/credentials/' %}
 {% set user = homeautomation_librechat_uid ~ ':' ~ homeautomation_librechat_uid %}
 {% set ha_mcp = homeautomation_install_hamcp | bool and homeautomation_hamcp_instances | length > 0 %}
+{% set image_generation = homeautomation_install_librechat_image_generation | bool %}
 services:
   librechat:
     image: "{{ homeautomation_librechat_image }}"
@@ -20,7 +21,7 @@ services:
       # Reconnect to the MCP servers when their upstream access changes.
       com.homeautomation.librechat.ha-proxy: {{ homeautomation_librechat_ha_proxy.checksum | default('') | to_json }}
 {% endif %}
-    networks: [default, models, fetch, browser{% if ha_mcp %}, ha-tools{% endif %}]
+    networks: [default, models, fetch, browser{% if ha_mcp %}, ha-tools{% endif %}{% if image_generation %}, images{% endif %}]
     env_file:
       - "{{ credentials }}api.env"
       - "{{ credentials }}sessions.env"
@@ -59,6 +60,10 @@ services:
         condition: service_healthy
 {% if ha_mcp %}
       librechat-ha-proxy:
+        condition: service_healthy
+{% endif %}
+{% if image_generation %}
+      librechat-images:
         condition: service_healthy
 {% endif %}
     healthcheck:
@@ -187,6 +192,64 @@ services:
       timeout: 5s
       retries: 6
 
+{% if image_generation %}
+  librechat-diffusion:
+    image: "{{ homeautomation_librechat_diffusion_image }}"
+    container_name: librechat-diffusion
+    user: "{{ user }}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: {{ homeautomation_unprivileged_cap_drop | to_json }}
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    networks:
+      images:
+        aliases: [librechat-images]
+    entrypoint: ["/sd-server"]
+    command:
+      - --listen-ip
+      - "127.0.0.1"
+      - --model
+      - /diffusion.safetensors
+      - --backend
+      - cpu
+      - --threads
+      - "8"
+      - --weight-residency-ttl
+      - "60"
+      - --output-dir
+      - /tmp
+    tmpfs: [/tmp]
+    volumes:
+      - "{{ root }}/diffusion.safetensors:/diffusion.safetensors:ro"
+
+  librechat-images:
+    image: "{{ homeautomation_librechat_image }}"
+    container_name: librechat-images
+    user: "{{ user }}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: {{ homeautomation_unprivileged_cap_drop | to_json }}
+    security_opt: {{ homeautomation_no_new_privileges | to_json }}
+    logging: {{ homeautomation_default_logging | to_json }}
+    # Keep the raw diffusion API on loopback. LibreChat reaches only the MCP listener.
+    network_mode: service:librechat-diffusion
+    entrypoint: ["node", "/app/librechat-images.cjs"]
+    labels:
+      com.homeautomation.librechat.images: {{ homeautomation_librechat_images.checksum | default('') | to_json }}
+    volumes:
+      - "{{ root }}/librechat-images.cjs:/app/librechat-images.cjs:ro"
+    depends_on:
+      librechat-diffusion:
+        condition: service_started
+        restart: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+{% endif %}
   librechat-playwright:
     image: "{{ homeautomation_librechat_playwright_image }}"
     container_name: librechat-playwright
@@ -257,6 +320,10 @@ services:
 
 {% endif %}
 networks:
+{% if image_generation %}
+  images:
+    internal: true
+{% endif %}
   default:
     internal: true
   models:
