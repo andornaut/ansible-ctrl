@@ -68,6 +68,8 @@ mcpServers:
   images:
     type: streamable-http
     url: http://librechat-images:8080/mcp
+    # Keep Images on the model spec when a chat sends its saved tool selection.
+    chatMenu: false
     timeout: 600000
     serverInstructions: Use generate_image when the user asks to create an image.
 {% endif %}
