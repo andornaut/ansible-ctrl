@@ -1,7 +1,6 @@
 ---
-# The account whose running session tasks/bspwm.yml reaches: its user manager is reloaded so
-# the session target is known before the next login, and the target is held for a session
-# already logged in. Never derived from who ansible connects as, which is root under cron.
+# The account whose user manager tasks/session.yml reloads before the next graphical login.
+# The login wrapper starts the session target. The connection account can be root under cron.
 bspwm_user: "{{ primary_user }}"
 
 bspwm_projects:

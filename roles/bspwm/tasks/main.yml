@@ -56,6 +56,12 @@
   ansible.builtin.import_tasks: bspwm.yml
   tags: bspwm
 
+- name: Configure the bspwm graphical session
+  ansible.builtin.import_tasks: session.yml
+  tags:
+    - bspwm
+    - autostart
+
 # Last: the overrides cover entries the packages above install.
 - name: Configure the desktop entry overrides
   ansible.builtin.import_tasks: app_entries.yml

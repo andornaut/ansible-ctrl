@@ -1,0 +1,60 @@
+---
+# The session target and the wrapper that holds it: README.md's Notes. graphical-session.target
+# ships StopWhenUnneeded=yes, so it stays up only while an active unit requires it, and the
+# wrapper's bspwm-session.target is that unit for the length of the session. Nothing else may
+# stand in for it: a bar that Requires= the target takes every unit wanted by the session
+# down with it when it crashes.
+- name: Create the local systemd user unit directory
+  ansible.builtin.file:
+    path: /usr/local/lib/systemd/user
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Install the bspwm session wrapper
+  ansible.builtin.copy:
+    src: bspwm-session
+    dest: /usr/local/bin/bspwm-session
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Configure XDG autostart recovery
+  ansible.builtin.import_tasks: autostart.yml
+
+- name: Retire the legacy dex launcher
+  ansible.builtin.import_tasks: migrate_dex.yml
+
+- name: Install the bspwm session target
+  ansible.builtin.copy:
+    src: bspwm-session.target
+    dest: /usr/local/lib/systemd/user/bspwm-session.target
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+
+# systemctl --user reaches this socket, which exists only while the account's manager runs, so
+# only while it is logged in.
+- name: Check for a running user manager for {{ bspwm_user }}
+  ansible.builtin.stat:
+    path: "/run/user/{{ bspwm_user_uid }}/systemd/private"
+  register: bspwm_user_systemd
+  changed_when: false
+  become: true
+  become_user: "{{ bspwm_user }}"
+
+# Reload the definitions now. Only bspwm-session starts the target, after importing
+# the login environment and before any XDG applications have been launched.
+- name: Reload the systemd user manager
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    scope: user
+  become: true
+  become_user: "{{ bspwm_user }}"
+  when: bspwm_user_systemd.stat.exists
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ bspwm_user_uid }}"

@@ -1,0 +1,26 @@
+---
+# CLEANUP (added 2026-12-13) Remove after all bspwm dotfiles have retired the dex launch.
+- name: Retire dex autostart from the old applications script
+  become: true
+  become_user: "{{ bspwm_user }}"
+  vars:
+    bspwm_applications_path: "{{ bspwm_user_home }}/.config/bspwm/applications"
+  block:
+    - name: Check whether the applications script exists
+      ansible.builtin.stat:
+        path: "{{ bspwm_applications_path }}"
+        follow: true
+      register: bspwm_applications
+
+    - name: Remove the old dex invocation
+      ansible.builtin.replace:
+        path: "{{ bspwm_applications_path }}"
+        regexp: "{{ item }}"
+        replace: ""
+      loop:
+        - '^nice_bg dex --autostart --environment bspwm(?:\n|$)'
+        - |-
+          ^if ! systemctl --user --quiet is-active xdg-desktop-autostart\.target; then
+              nice_bg dex --autostart --environment bspwm
+          fi(?:\n|$)
+      when: bspwm_applications.stat.isreg | default(false)
