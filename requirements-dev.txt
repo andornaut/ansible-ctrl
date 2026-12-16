@@ -14,4 +14,4 @@ ruff==0.17.6
 # the action's version input, which Dependabot cannot read; the wheel carries
 # the binary, so pinning it here puts the version under the same manifest as the
 # rest and leaves a local run checking against what the gate checks against.
-shellcheck-py==0.11.0.1
+shellcheck-py==0.12.0.1

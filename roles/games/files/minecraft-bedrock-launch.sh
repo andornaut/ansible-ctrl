@@ -148,7 +148,7 @@ nested_window() {
         height=${geometry#*x}
         height=${height%%[+-]*}
         [ "$width" -ge "$WINDOW_MIN_PIXELS" ] && [ "$height" -ge "$WINDOW_MIN_PIXELS" ] || continue
-        if xwininfo -display "$display" -id "$id" 2>/dev/null | grep -q IsViewable; then
+        if xwininfo -display "$display" -id "$id" 2>/dev/null | grep -F IsViewable >/dev/null; then
             echo "$id ${line#* }"
             return 0
         fi
