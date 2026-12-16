@@ -65,6 +65,7 @@ See [defaults/main.yml](./defaults/main.yml). The ones that need a decision per 
 | Path                                                                                                  | Purpose                                                                                          |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `/usr/local/bin/docker_etc_hosts`, `/etc/systemd/system/docker-etc-hosts.service`                     | [docker_etc_hosts](https://github.com/andornaut/docker_etc_hosts). See [Networking](#networking) |
+| `/var/docker-volumes/homeautomation/homeassistant/media`                                              | Writable `/media` bind mount for Home Assistant.                                                 |
 | `/etc/apparmor.d/docker-ble-policy`                                                                   | The AppArmor profile the Home Assistant container runs under, for BLE                            |
 | `/etc/sysctl.d/60-esphome-ping.conf`                                                                  | With ESPHome: `ping_group_range` scoped to the ESPHome gid, for the dashboard's ping             |
 | `/etc/sysctl.conf`                                                                                    | With either Matter flag: the OTBR forwarding and router-advertisement sysctls                    |

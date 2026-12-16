@@ -10,6 +10,15 @@
     service_account_mode: "0700"
   when: homeautomation_install_govee2mqtt | bool
 
+- name: Create the persistent Home Assistant media directory
+  ansible.builtin.file:
+    path: "{{ homeautomation_homeassistant_required_volumes.media }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  become: true
+
 - name: Start Home Assistant, Govee2MQTT, and Mosquitto Docker containers
   become: true
   vars:
@@ -17,6 +26,7 @@
       - /etc/hosts:/etc/hosts:ro
       - "{{ homeautomation_homeassistant_required_volumes.config }}:/config"
       - "{{ homeautomation_homeassistant_required_volumes.dbus }}:/run/dbus:ro"
+      - "{{ homeautomation_homeassistant_required_volumes.media }}:/media"
       - "{{ homeautomation_homeassistant_required_volumes.udev }}:/run/udev:ro"
     homeassistant_volumes: >-
       {{ homeautomation_common_volumes + homeassistant_base_volumes + homeautomation_homeassistant_extra_volumes }}
