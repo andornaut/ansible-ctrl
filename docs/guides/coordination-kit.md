@@ -20,8 +20,8 @@ ck session start
 
 Supply `--native-project-id` if Codex reports a separate project ID. Registration
 syncs the lifecycle, status, handoff, and recovery skills for Codex. For an existing
-registration, run `ck skills sync --harness codex --scope project` to update the managed
-skills. Review any conflicts before approving replacements. Keep the registry
+registration, run `ck skills sync --harness codex` to update the managed skills.
+Review any conflicts before approving replacements. Keep the registry
 and the [filesystem journal][store] in the primary checkout under the ignored
 `.coordination-kit/registry.json` and `.coordination-kit/coordination/` paths.
 
