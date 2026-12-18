@@ -71,6 +71,15 @@
         cmd: mv -T {{ dev_android_sdk_tempdir.path }}/cmdline-tools {{ dev_android_sdk_cmdline_tools_dir }}/latest
         creates: "{{ dev_android_sdk_cli }}"
 
+    # The Android CLI reads ~/.androidrc as extra flags on every invocation, the only
+    # opt-out that also covers its sdkmanager wrapper, which rejects --no-metrics.
+    - name: Disable Android CLI metrics
+      ansible.builtin.lineinfile:
+        path: "{{ dev_user_home }}/.androidrc"
+        line: --no-metrics
+        create: true
+        mode: "0644"
+
     # The launcher downloads the newest Android CLI into ~/.android on its first run.
     # Installing a package records its license in licenses/, and sdkmanager is now a
     # deprecated wrapper around this command.
