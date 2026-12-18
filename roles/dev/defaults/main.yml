@@ -3,7 +3,7 @@
 dev_user: "{{ primary_user }}"
 
 dev_playwright_mcp_cpus: 4
-dev_playwright_mcp_docker_image: mcr.microsoft.com/playwright/mcp:v0.0.83
+dev_playwright_mcp_docker_image: mcr.microsoft.com/playwright/mcp:v0.0.88
 
 # The Ruby mdtoc and til name in .ruby-version, installed under ~/.rubies where
 # chruby's auto.sh looks. The role installs chruby and ruby-install either way;
@@ -14,7 +14,7 @@ dev_playwright_mcp_docker_image: mcr.microsoft.com/playwright/mcp:v0.0.83
 #
 # Both are copies of a pin held elsewhere, so both have to be raised by hand
 # when those repositories raise theirs.
-dev_ruby_version: "3.4.10"
+dev_ruby_version: "3.4.13"
 dev_bundler_version: "4.0.13"
 
 # The Node the JavaScript repositories name in .nvmrc, installed under
@@ -26,7 +26,7 @@ dev_bundler_version: "4.0.13"
 # Go needs no equivalent. It has no per-project version manager here: one
 # toolchain in /usr/local serves every go.mod, and the language downloads a
 # newer one itself when a module asks for one it does not have.
-dev_node_version: "v24.21.0"
+dev_node_version: "v26.15.1"
 
 # Claude Code MCP servers for the homeautomation role's llama.cpp containers, each run per
 # session as a container of its own: local-llm and local-embed (mcp-ollama-vllm) and
@@ -38,7 +38,7 @@ dev_llamacpp_mcp_url: http://llamacpp:8080
 dev_llamacpp_mcp_embed_url: http://llamacpp-embed:8080
 # llamacpp-embed's model id: homeautomation_llamacpp_embed_model's file name without .gguf.
 dev_llamacpp_mcp_embed_model: Qwen3-Embedding-0.6B-Q8_0
-dev_llamacpp_mcp_llm_version: "1.0.3"
+dev_llamacpp_mcp_llm_version: "1.1.1"
 # Seconds, for every server. A request naming an unloaded model waits for the router to load it.
 dev_llamacpp_mcp_timeout: "600"
 # Upstream publishes no tags or npm package, so it is built at a commit raised by hand.
@@ -71,12 +71,14 @@ dev_install_antigravity_cli: false
 # Several GB of SDK, useful only where Android apps are built.
 dev_install_android_sdk: false
 # Google names the command line tools archive after a build number, and offers no
-# stable alias for the newest one.
-dev_android_sdk_cmdline_tools_build: "13114758"
+# stable alias for the newest one. Later builds than this one (21.0) replace sdkmanager
+# with a shim for the Android CLI, whose --licenses writes nothing and which collects
+# usage metrics by default.
+dev_android_sdk_cmdline_tools_build: "15641748"
 # The API level and build-tools an Android project compiles against. Both are
 # what its Gradle files name, so raise them when a project does.
-dev_android_sdk_platform_version: "35"
-dev_android_sdk_build_tools_version: "35.0.0"
+dev_android_sdk_platform_version: "37.2"
+dev_android_sdk_build_tools_version: "37.0.0"
 # Where Android Studio also looks, so a later IDE install finds this one.
 dev_android_sdk_root: "{{ dev_user_home }}/Android/Sdk"
 
