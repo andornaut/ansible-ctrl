@@ -1,8 +1,8 @@
 {
-  "project": {
-    "id": "ansible-ctrl",
-    "roles": ["maintainer"]
-  },
-  "review": "off",
-  "schema": 1
+  "schema": 2,
+  "apps": {
+    "ansible-ctrl": {
+      "path": "."
+    }
+  }
 }

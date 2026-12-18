@@ -1,50 +1,45 @@
 # Coordination Kit
 
-Install the standalone Coordination Kit 17.0.3 CLI from the verified release archive.
-Run it from the primary checkout. From a linked worktree, pass the primary checkout
-path with `--root`. [Installation guide][install]
+`package.json` pins Coordination Kit 20.5.0 as a devDependency on its release tarball, and
+`package-lock.json` records the tarball's integrity hash. `npm ci` installs it under the ignored
+`node_modules/`. To upgrade, change the tarball version in `package.json` and run `npm install`.
+Run the CLI with the primary checkout as `--root`, including from a linked worktree.
 
-In the Codex session that will own the maintainer role, start from the primary
-checkout.
+In the agent session that will own the role, start from the primary checkout.
 
 ```sh
 primary="$(pwd -P)"
+npm ci
 ck() {
-    node "$HOME/.local/share/coordination-kit/17.0.3/package/dist/cli.js" --root "$primary" "$@"
+    node "$primary/node_modules/@andornaut/coordination-kit/dist/cli.js" --root "$primary" "$@"
 }
 ck --version
-ck init --project ansible-ctrl --role maintainer --review off
-ck project register --role maintainer --harness codex --native-id "${CODEX_THREAD_ID:?}"
-ck session start
+ck init --project ansible-ctrl
+ck join ansible-ctrl
 ```
 
-Supply `--native-project-id` if Codex reports a separate project ID. Registration
-syncs the lifecycle, status, handoff, and recovery skills for Codex. For an existing
-registration, run `ck skills sync --harness codex` to update the managed skills.
-Review any conflicts before approving replacements. Keep the registry
-and the [filesystem journal][store] in the primary checkout under the ignored
+The project is a single-role app at `.`, addressed as `ansible-ctrl`, with review off.
+`join ansible-ctrl` binds the session; `join` alone resumes the binding and syncs the
+managed skills after an upgrade. Review any skill conflicts it reports before replacing
+local copies. To move the role between Claude Code and Codex, use `handoff open`, then
+`join` from the target session and `handoff complete`. Keep the registry and the
+[filesystem journal][store] in the primary checkout under the ignored
 `.coordination-kit/registry.json` and `.coordination-kit/coordination/` paths.
 
-The bundled skills let you ask to start, resume, or check the status of a task by
-description. Codex uses `task find` to look up the task ID. Run `ck msg inbox` to collect queued
-messages, including notices that show the older `ck inbox` syntax.
+The bundled skills let you ask to start, resume, or check the status of an item by
+description. `work list TEXT` finds the item ID. Run `ck msg inbox` to collect queued
+messages.
 
-For a wake targeting an archived Codex conversation, the kit can move the maintainer
-binding to the single live conversation with the same title and project checkout.
-With several live matches, the kit reports the ambiguity and keeps the message queued.
-
-With `review: off`, the maintainer reviews the candidate and integrates it
-through the repository's existing fast-forward workflow on `origin/main`.
+With review off, the role reviews the candidate and integrates it through the
+repository's existing fast-forward workflow on `origin/main`.
 Run `make lint` and `make test` before pushing.
 
-Record the user's build approval before starting a task. Generate its
-[work file][work-file] with `ck task work-file TASK_ID > docs/work/TASK_ID.md`.
-Fill in Verification before implementing and commit the file with the implementation.
-Record the checked candidate's exact head and evidence with `task ready`.
-Once CI passes for the integrated commit, record its evidence with
-`ck task verify TASK_ID --evidence REF`. [Standalone workflow][workflow]
+Record the user's build approval with `ck work start ID` before implementing. Then run
+`ck work file ID --write`, which writes the [work file][work-file] and its index row in the
+item's worktree. Fill in Verification before implementing and commit the file with the
+implementation. Record the checked candidate with `ck work ready ID`. Once CI passes for
+the integrated commit, record its evidence with `ck work verify ID`. [Standalone workflow][workflow]
 
-[install]: https://github.com/andornaut/coordination-kit/blob/v17.0.3/docs/guides/getting-started.md#get-the-cli
-[store]: https://github.com/andornaut/coordination-kit/blob/v17.0.3/docs/reference/store.md#location-and-settings
-[work-file]: https://github.com/andornaut/coordination-kit/blob/v17.0.3/docs/reference/work-files.md
-[workflow]: https://github.com/andornaut/coordination-kit/blob/v17.0.3/docs/guides/standalone.md
+[store]: https://github.com/andornaut/coordination-kit/blob/v20.5.0/docs/reference/store.md#location
+[work-file]: https://github.com/andornaut/coordination-kit/blob/v20.5.0/docs/reference/work-files.md
+[workflow]: https://github.com/andornaut/coordination-kit/blob/v20.5.0/docs/guides/standalone.md
