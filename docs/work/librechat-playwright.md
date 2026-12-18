@@ -6,7 +6,7 @@ Approved: 2026-12-12
 
 ## Approved scope
 
-Reuse the existing Playwright MCP image for an opt-in LibreChat browser on Tron. Verify public navigation and isolation from private destinations.
+Reuse the existing Playwright MCP image for an opt-in LibreChat browser on the controller. Verify public navigation and isolation from private destinations.
 
 ## Verification
 
