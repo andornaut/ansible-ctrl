@@ -50,3 +50,4 @@
 | ac-0044 | Omit the redundant skills sync scope                          | [ac-0044.md](../work/ac-0044.md) |
 | ac-0045 | Restore Let’s Encrypt DNS renewal                             | [ac-0045.md](../work/ac-0045.md) |
 | ac-0046 | Update the two Node 24 pins to the security release           | [ac-0046.md](../work/ac-0046.md) |
+| ac-0047 | Upgrade all dependencies                                      | [ac-0047.md](../work/ac-0047.md) |
