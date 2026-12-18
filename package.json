@@ -5,19 +5,18 @@
   "devDependencies": {
     "@andornaut/coordination-kit": "https://github.com/andornaut/coordination-kit/releases/download/v21.1.0/coordination-kit-21.1.0.tgz",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
-    "markdownlint-cli2": "0.24.2",
-    "prettier": "^3.10.1"
+    "lint-staged": "^17.7.0",
+    "markdownlint-cli2": "0.25.0",
+    "prettier": "^3.10.3"
   },
   "engines": {
-    "node": ">=24.21.0"
+    "node": ">=26.15.1"
   },
   "scripts": {
     "prepare": "husky"
   },
   "overrides": {
-    "markdownlint-cli2@0.24.2": {
-      "markdownlint": "0.42.1",
+    "markdownlint-cli2@0.25.0": {
       "katex": "0.19.1"
     }
   }

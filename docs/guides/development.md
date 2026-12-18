@@ -30,10 +30,9 @@ Git metadata and ignored private files are not mounted.
 | `dispatch`     | Every `tests/test_*.py` but `test_identity.py`                                                                                                 |
 | `markdown`     | Markdown lint using the scope and exclusions in [.markdownlint-cli2.yaml](../../.markdownlint-cli2.yaml)                                       |
 
-WORKAROUND: the Markdown CLI dependency overrides select patched Markdownlint and KaTeX versions for
-[GHSA-gg6h-894w-4m9c](https://github.com/advisories/GHSA-gg6h-894w-4m9c) and
-[GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7). Remove the overrides when the CLI
-requires patched versions itself.
+WORKAROUND: the Markdown CLI dependency override selects a patched KaTeX for
+[GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7), since `micromark-extension-math` still
+accepts only the vulnerable 0.16 line. Remove the override when the CLI requires a patched version itself.
 
 ## Continuous integration
 
