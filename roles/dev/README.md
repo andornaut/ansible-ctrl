@@ -39,15 +39,15 @@ make dev -- --tags rust
 
 See [defaults/main.yml](./defaults/main.yml).
 
-| Variable                                       | Purpose                                                                                                                     |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `dev_install_*`                                | One flag per optional tool, default `false`                                                                                 |
-| `dev_node_version`                             | Copies the `.nvmrc` pin of the JavaScript repositories                                                                      |
-| `dev_ruby_version`, `dev_bundler_version`      | Copy the pins in mdtoc and til (`.ruby-version`, `Gemfile.lock`'s `BUNDLED WITH`). Raising one there does not raise it here |
-| `dev_android_sdk_cmdline_tools_build`          | Build number of the Android command line tools archive, raised by hand: Google publishes no alias for the newest            |
-| `dev_ai_maintainer_*`, `dev_ai_attributions_*` | Cron schedule, source directories and flags of the two cron jobs                                                            |
-| `dev_ai_maintainer_project_script_path`        | Local ai-maintainer checkout that is symlinked when present, instead of a download                                          |
-| `dev_llamacpp_mcp_*`                           | Network, URLs, versions, models, readable directories and uids of the [llama.cpp MCP](#llamacpp-mcp) servers                |
+| Variable                                       | Purpose                                                                                                                                                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dev_install_*`                                | One flag per optional tool, default `false`                                                                                                                                          |
+| `dev_node_version`                             | Copies the `.nvmrc` pin of the JavaScript repositories                                                                                                                               |
+| `dev_ruby_version`, `dev_bundler_version`      | Copy the pins in mdtoc and til (`.ruby-version`, `Gemfile.lock`'s `BUNDLED WITH`). Raising one there does not raise it here                                                          |
+| `dev_android_sdk_cmdline_tools_build`          | Build number of the Android command line tools archive, raised by hand: Google publishes no alias for the newest. Installed only where `cmdline-tools/latest/bin/android` is missing |
+| `dev_ai_maintainer_*`, `dev_ai_attributions_*` | Cron schedule, source directories and flags of the two cron jobs                                                                                                                     |
+| `dev_ai_maintainer_project_script_path`        | Local ai-maintainer checkout that is symlinked when present, instead of a download                                                                                                   |
+| `dev_llamacpp_mcp_*`                           | Network, URLs, versions, models, readable directories and uids of the [llama.cpp MCP](#llamacpp-mcp) servers                                                                         |
 
 ## ai-maintainer agent
 
@@ -111,14 +111,16 @@ The cron job runs `apply --push` across the checkouts with `dev_ai_attributions_
 
 ## Notes
 
-| Constraint           | Detail                                                                                                                     |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Android SDK location | `dev_android_sdk_root` (`~/Android/Sdk`), where Android Studio also looks. x86_64 only                                     |
-| Two JDKs             | 21 answers a plain `java`. `android_sdk` sets `JAVA_HOME` to 17, which Gradle's Android plugin needs                       |
-| chruby auto-switch   | A host without the exact Ruby `.ruby-version` names has nothing to switch to                                               |
-| apt `nodejs`         | Kept alongside nvm for other users and the Ansible tasks, which do not source nvm                                          |
-| VirtualBox off       | Clearing `dev_install_virtualbox` removes the KVM blacklist. The VirtualBox packages and modules stay; remove them by hand |
-| VirtualBox on        | `dev_user` joins `vboxusers`, which USB passthrough requires, from its next login                                          |
+| Constraint           | Detail                                                                                                                                                                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Android SDK location | `dev_android_sdk_root` (`~/Android/Sdk`), where Android Studio also looks. x86_64 only                                                                                                                                                                                                     |
+| Two JDKs             | 21 answers a plain `java`. `android_sdk` sets `JAVA_HOME` to 17, which Gradle's Android plugin needs                                                                                                                                                                                       |
+| Android CLI          | `cmdline-tools/latest/bin/android` installs the newest [Android CLI](https://developer.android.com/tools/agents/android-cli) under `~/.android` on first run and installs the SDK packages. `android update` upgrades it. It collects usage metrics unless a command passes `--no-metrics` |
+| SDK licenses         | `android sdk install` records the license of each package it installs. Gradle can only download packages whose license is already in `licenses/`                                                                                                                                           |
+| chruby auto-switch   | A host without the exact Ruby `.ruby-version` names has nothing to switch to                                                                                                                                                                                                               |
+| apt `nodejs`         | Kept alongside nvm for other users and the Ansible tasks, which do not source nvm                                                                                                                                                                                                          |
+| VirtualBox off       | Clearing `dev_install_virtualbox` removes the KVM blacklist. The VirtualBox packages and modules stay; remove them by hand                                                                                                                                                                 |
+| VirtualBox on        | `dev_user` joins `vboxusers`, which USB passthrough requires, from its next login                                                                                                                                                                                                          |
 
 ## Operations
 

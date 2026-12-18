@@ -27,6 +27,20 @@
         state: directory
         mode: "0755"
 
+    # CLEANUP (added 2026-12-18): remove once every dev_install_android_sdk host has
+    # cmdline-tools/latest/bin/android. Tools before 22.0 have no Android CLI launcher,
+    # and the move below cannot replace an occupied latest/.
+    - name: Check for the Android CLI launcher
+      ansible.builtin.stat:
+        path: "{{ dev_android_sdk_cli }}"
+      register: dev_android_sdk_cli_stat
+
+    - name: Remove command line tools that predate the Android CLI
+      ansible.builtin.file:
+        path: "{{ dev_android_sdk_cmdline_tools_dir }}/latest"
+        state: absent
+      when: not dev_android_sdk_cli_stat.stat.exists
+
     - name: Create a temporary directory for the Android command line tools
       ansible.builtin.tempfile:
         state: directory
@@ -34,9 +48,9 @@
       register: dev_android_sdk_tempdir
       check_mode: false
 
-    # The archive expands to a directory named cmdline-tools, which sdkmanager
-    # requires be installed as cmdline-tools/<channel>, so it is unpacked aside
-    # and moved into place rather than extracted over the target.
+    # The archive expands to a directory named cmdline-tools, which the SDK
+    # expects as cmdline-tools/<channel>, so it is unpacked aside and moved into
+    # place rather than extracted over the target.
     - name: Download and unpack the Android command line tools
       ansible.builtin.unarchive:
         src: >-
@@ -44,43 +58,38 @@
           dev_android_sdk_cmdline_tools_build }}_latest.zip
         dest: "{{ dev_android_sdk_tempdir.path }}"
         remote_src: true
-        creates: "{{ dev_android_sdk_sdkmanager }}"
+        creates: "{{ dev_android_sdk_cli }}"
       register: dev_android_sdk_cmdline_tools_download
       retries: 3
       delay: 5
       until: dev_android_sdk_cmdline_tools_download is succeeded
 
-    # -T: a latest/ left without sdkmanager fails here rather than getting the tools nested
+    # -T: a latest/ left without the launcher fails here rather than getting the tools nested
     # inside it.
     - name: Install the Android command line tools
       ansible.builtin.command:
         cmd: mv -T {{ dev_android_sdk_tempdir.path }}/cmdline-tools {{ dev_android_sdk_cmdline_tools_dir }}/latest
-        creates: "{{ dev_android_sdk_sdkmanager }}"
+        creates: "{{ dev_android_sdk_cli }}"
 
-    # sdkmanager writes one hash file per accepted license and installs nothing
-    # until they exist, and it only offers the prompt on a terminal. Redirected
-    # from a process substitution rather than piped from `yes`, whose SIGPIPE
-    # exit status would fail the task under pipefail.
-    - name: Accept the Android SDK licenses
-      ansible.builtin.shell:
-        executable: /bin/bash
-        cmd: "{{ dev_android_sdk_sdkmanager }} --licenses < <(yes)"
-        creates: "{{ dev_android_sdk_root }}/licenses/android-sdk-license"
-      environment: "{{ dev_android_sdk_environment }}"
-
+    # The launcher downloads the newest Android CLI into ~/.android on its first run.
+    # Installing a package records its license in licenses/, and sdkmanager is now a
+    # deprecated wrapper around this command.
     - name: Install the Android SDK packages
       ansible.builtin.command:
         argv:
-          - "{{ dev_android_sdk_sdkmanager }}"
+          - "{{ dev_android_sdk_cli }}"
+          - --sdk={{ dev_android_sdk_root }}
+          - sdk
+          - install
           - "{{ item.package }}"
         creates: "{{ dev_android_sdk_root }}/{{ item.creates }}"
       environment: "{{ dev_android_sdk_environment }}"
       loop:
         - package: platform-tools
           creates: platform-tools/adb
-        - package: "platforms;android-{{ dev_android_sdk_platform_version }}"
+        - package: "platforms/android-{{ dev_android_sdk_platform_version }}"
           creates: "platforms/android-{{ dev_android_sdk_platform_version }}/android.jar"
-        - package: "build-tools;{{ dev_android_sdk_build_tools_version }}"
+        - package: "build-tools/{{ dev_android_sdk_build_tools_version }}"
           creates: "build-tools/{{ dev_android_sdk_build_tools_version }}/aapt2"
       loop_control:
         label: "{{ item.package }}"

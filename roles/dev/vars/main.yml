@@ -32,7 +32,7 @@ dev_oh_my_pi_repository: can1357/oh-my-pi
 dev_cron_scheduled: "{{ dev_install_ai_attributions | bool or dev_install_ai_maintainer | bool }}"
 
 dev_android_sdk_cmdline_tools_dir: "{{ dev_android_sdk_root }}/cmdline-tools"
-dev_android_sdk_sdkmanager: "{{ dev_android_sdk_cmdline_tools_dir }}/latest/bin/sdkmanager"
+dev_android_sdk_cli: "{{ dev_android_sdk_cmdline_tools_dir }}/latest/bin/android"
 
 # JAVA_HOME names 17 rather than letting the default JDK answer: Gradle's Android
 # plugin is built against 17, and Ubuntu's default is 21.

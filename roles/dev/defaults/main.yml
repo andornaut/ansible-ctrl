@@ -70,11 +70,10 @@ dev_install_antigravity_cli: false
 
 # Several GB of SDK, useful only where Android apps are built.
 dev_install_android_sdk: false
-# Google names the command line tools archive after a build number, and offers no
-# stable alias for the newest one. Later builds than this one (21.0) replace sdkmanager
-# with a shim for the Android CLI, whose --licenses writes nothing and which collects
-# usage metrics by default.
-dev_android_sdk_cmdline_tools_build: "15641748"
+# Google names the command line tools archive after a build number (24.0 here), and
+# offers no stable alias for the newest one. Its launcher fetches the newest Android
+# CLI on first run, which this build does not pin.
+dev_android_sdk_cmdline_tools_build: "17093898"
 # The API level and build-tools an Android project compiles against. Both are
 # what its Gradle files name, so raise them when a project does.
 dev_android_sdk_platform_version: "37.2"
