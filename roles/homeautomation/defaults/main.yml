@@ -348,9 +348,9 @@ homeautomation_librechat_diffusion_model_url: >-
      ~ '462165984030d82259a11f4367a4eed129e94a7b/sd_xl_base_1.0.safetensors' }}
 homeautomation_librechat_diffusion_model_checksum: sha256:31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b
 homeautomation_librechat_mongo_image: docker.io/library/mongo:8.0.40
-# Meilisearch opens only a database written by its own minor release. A newer minor
-# needs MEILI_UPGRADE_DB or a dump and import.
-homeautomation_librechat_meili_image: docker.io/getmeili/meilisearch:v1.35.1
+# Meilisearch opens only a database written by its own minor release: the compose file
+# sets MEILI_UPGRADE_DB so a newer minor upgrades the index in place at startup.
+homeautomation_librechat_meili_image: docker.io/getmeili/meilisearch:v1.60.2
 homeautomation_librechat_vector_image: docker.io/pgvector/pgvector:1.0.0-pg15-trixie
 homeautomation_librechat_rag_image: >-
   registry.librechat.ai/librechat-ai/librechat-rag-api-dev-lite:latest@sha256:c9d23bc3ae380676d6c502e4a8357b55b6fb10f17d580c165084982e68f5d040
