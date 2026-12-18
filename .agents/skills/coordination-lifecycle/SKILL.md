@@ -30,7 +30,7 @@ scope and ask the user for their decisions.
    owner, scope and milestone. Narrow an `ambiguous` result by scope and owner, and ask the user when
    the candidates differ in substance or approval is missing. `unavailable` leaves it unknown. For
    a confirmed `no-match` that needs new work, run `ck work new WORK --title TEXT --scope TEXT`
-   and commit the work file and index row to the default branch.
+   and commit the work file to the default branch.
 2. Before starting or resuming, read `ck work show WORK` and `ck status ADDRESS`. On resume, reuse
    the item's worker branch and worktree with their uncommitted and unpushed work. Push only
    through the project's authorized push owner, and follow the exact revision to verification.
