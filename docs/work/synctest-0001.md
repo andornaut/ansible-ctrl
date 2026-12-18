@@ -1,7 +1,7 @@
 ---
 id: synctest-0001
 title: Sync test item A
-status: approved
+status: cancelled
 approved: user, 2026-12-18
 design: ansible-ctrl
 ---
