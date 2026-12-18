@@ -1,10 +1,9 @@
 # Project work
 
-Coordination Kit generates one `<task-id>.md` work file here for each approved
-standalone task. Each file records the task ID, owner, approval date, and
-approved scope. Fill in Verification before implementation and commit the file with
-the implementation. Outcome records results when available.
+Each approved task has one work file here, `ac-NNNN.md`, written by Coordination Kit's
+`work new`. Front matter records the ID, title, status and approval; the Scope, Decisions,
+References, Verification and Outcome sections record the agreed scope and its results. Fill in
+Verification before implementation and commit the work file with the implementation.
 
-The local task record tracks the candidate, decisions, and landing evidence.
-Use the registered project session to find tasks and check their current state.
-See the [Coordination Kit setup](../guides/coordination-kit.md).
+`work list` finds items and `work show` reports their recorded state. See the
+[Coordination Kit setup](../guides/coordination-kit.md).

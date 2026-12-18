@@ -1,6 +1,6 @@
 # Coordination Kit
 
-`package.json` pins Coordination Kit 22.0.0 as a devDependency on its release tarball, and
+`package.json` pins Coordination Kit 23.0.0 as a devDependency on its release tarball, and
 `package-lock.json` records the tarball's integrity hash. `npm ci` installs it under the ignored
 `node_modules/`. To upgrade, change the tarball version in `package.json` and run `npm install`.
 Run the CLI with the primary checkout as `--root`, including from a linked worktree.
@@ -34,15 +34,15 @@ With review off, the role reviews the candidate and integrates it through the
 repository's existing fast-forward workflow on `origin/main`.
 Run `make lint` and `make test` before pushing.
 
-`ck work new ac-NNNN` writes a [work file][work-file] and its index row; commit both to
-`main`. Record the user's build approval with `ck work start ID` before implementing, fill in
-Verification before running checks, and commit the work file with the implementation.
+`ck work new ac-NNNN` writes a [work file][work-file]; commit it to `main`. Record the user's
+build approval with `ck work start ID` before implementing, fill in Verification before running
+checks, and commit the work file with the implementation.
 Record the checked candidate with `ck work ready ID --summary TEXT --evidence REF`. Once
 the work file on `main` says `done` and CI passes for that commit, close the item with
 `ck work verify ID`. `workSync` is on in `coordination-kit.json`, so each work transition
 publishes the journal to the `coordination-kit-work` branch; resolve a conflict with
 `ck work sync --resolve ID=local|published`. [Standalone workflow][workflow]
 
-[store]: https://github.com/andornaut/coordination-kit/blob/v22.0.0/docs/reference/store.md#location
-[work-file]: https://github.com/andornaut/coordination-kit/blob/v22.0.0/docs/reference/work-files.md
-[workflow]: https://github.com/andornaut/coordination-kit/blob/v22.0.0/docs/guides/standalone.md
+[store]: https://github.com/andornaut/coordination-kit/blob/v23.0.0/docs/reference/store.md#location
+[work-file]: https://github.com/andornaut/coordination-kit/blob/v23.0.0/docs/reference/work-files.md
+[workflow]: https://github.com/andornaut/coordination-kit/blob/v23.0.0/docs/guides/standalone.md
