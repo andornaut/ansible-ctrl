@@ -36,7 +36,7 @@ See [defaults/main.yml](./defaults/main.yml).
 
 | Constraint                 | Detail                                                                                                                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Pinned hypr stack          | `niri_hypr_versions` in [vars/main.yml](./vars/main.yml) pins the Hyprland stack for Ubuntu 24.04's GCC 14 and available build dependencies. Unpinned components use their latest release. |
+| Pinned hypr stack          | `niri_hypr_versions` in [vars/main.yml](./vars/main.yml) pins the Hyprland stack for GCC 14, Ubuntu 24.04's CMake and the role's build deps. Unpinned components use their latest release. |
 | gcc-14 for the builds only | The host's default compiler is unchanged, so DKMS modules keep building with the kernel's                                                                                                  |
 | Rust                       | niri and xwayland-satellite build with `niri_user`'s `cargo`, from the [dev](../dev/README.md) role's `rust` tag                                                                           |
 | Rebuilt on every run       | `hyprpaper` and `xwayland-satellite` rebuild whenever their tasks run. Other source builds skip when the installed version matches the selected release.                                   |

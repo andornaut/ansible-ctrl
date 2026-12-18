@@ -5,9 +5,9 @@ hobbies_user: "{{ primary_user }}"
 # KiCad major version. Selects the release PPA and the per-user plugin directory.
 hobbies_kicad_version: "10.0"
 
-# Pinned rather than resolved at run time: recent releases are PWA-only, and this is
-# the last shipping a Linux portable build. Only raise it to a release whose assets
-# include linux64-portable.zip.
+# Pinned rather than resolved at run time: this is the last release shipping the
+# linux64-portable.zip this role unpacks. Releases from 2026.6 ship a .deb and an
+# AppImage instead. Only raise it to a release whose assets include linux64-portable.zip.
 hobbies_betaflight_version: "10.10.0"
 
 # Desktop entry overrides for hobbies_user, {<id>.desktop: {hidden: true} or {categories: [..]}}:

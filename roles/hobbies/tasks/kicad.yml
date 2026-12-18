@@ -49,9 +49,8 @@
       delay: 5
       until: hobbies_kicad_jlcpcb_tools_clone is succeeded
 
-# PCB panelizer. KiCad 10 support is git-master only, so far from PyPI; the venv
-# isolates that pin, and --system-site-packages exposes KiCad's own pcbnew, a C
-# extension from the apt package.
+# PCB panelizer. The venv isolates KiKit's dependencies, and --system-site-packages
+# exposes KiCad's own pcbnew, a C extension from the apt package.
 - name: Install KiKit panelizer into a dedicated venv
   tags: kicad
   become: true
@@ -61,14 +60,10 @@
         name: python3-venv
         state: present
 
-    - name: Install KiKit and pcbnewTransition into /opt/kikit
-      # state: latest tracks master HEAD; use plain 'kikit' once upstream ships a
-      # KiCad 10 PyPI release. --ignore-installed keeps the venv from borrowing any
-      # system site-package but pcbnew.
+    - name: Install KiKit into /opt/kikit
+      # --ignore-installed keeps the venv from borrowing any system site-package but pcbnew.
       ansible.builtin.pip:
-        name:
-          - git+https://github.com/yaqwsx/pcbnewTransition.git
-          - git+https://github.com/yaqwsx/KiKit.git
+        name: kikit
         state: latest
         extra_args: --ignore-installed
         virtualenv: /opt/kikit

@@ -36,7 +36,7 @@ See [defaults/main.yml](./defaults/main.yml).
 
 | Constraint            | Detail                                                                                                                                                                            |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| betaflight is pinned  | Upstream ships only a PWA; the pinned release is the last with a Linux portable build                                                                                             |
+| betaflight is pinned  | The pinned release is the last with a Linux portable build; releases from 2026.6 ship a .deb and an AppImage instead                                                              |
 | FreeCAD packages      | Installs `freecad` and `freecad-python3` from `ppa:freecad-maintainers/freecad-stable`. The PPA must support the host's Ubuntu release. Use `freecadcmd` to run scripts headless. |
 | freerouting analytics | `/usr/local/bin/freerouting` passes `-da` to disable them                                                                                                                         |
 | Architectures         | freerouting and betaflight are x86_64 only; the role asserts a release exists for the host                                                                                        |

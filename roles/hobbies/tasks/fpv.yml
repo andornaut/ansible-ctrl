@@ -1,6 +1,6 @@
 ---
-# Pinned in defaults/main.yml rather than resolved from the releases API: recent
-# releases are PWA-only and ship no Linux portable build.
+# Pinned in defaults/main.yml rather than resolved from the releases API: later
+# releases ship no Linux portable build.
 - name: Install Betaflight Configurator
   tags: betaflight
   block:
