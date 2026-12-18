@@ -1,114 +1,50 @@
 ---
-# Pinned in defaults/main.yml rather than resolved from the releases API: later
-# releases ship no Linux portable build.
-- name: Install Betaflight Configurator
+- name: Download and install Betaflight
   tags: betaflight
   block:
-    # The linux64 portable build is the only Linux one.
-    - name: Validate architecture for Betaflight Configurator
+    - name: Get latest Betaflight release
+      ansible.builtin.include_tasks: ../../base/tasks/get_latest_release.yml
+      vars:
+        release_repo: betaflight/betaflight-app
+        release_fact: hobbies_betaflight_release
+
+    # The asset names' capitalisation varies between releases; the suffix does not.
+    - name: Set Betaflight download URLs fact
+      ansible.builtin.set_fact:
+        hobbies_betaflight_download_urls: >-
+          {{ hobbies_betaflight_release.assets
+          | selectattr('name', 'search', '-' ~ hobbies_arch ~ '[.]deb$')
+          | map(attribute='browser_download_url') | list }}
+
+    - name: Require a Betaflight package for this architecture
       ansible.builtin.assert:
-        that:
-          - ansible_facts["architecture"] == "x86_64"
+        that: hobbies_betaflight_download_urls | length > 0
         fail_msg: >-
-          Betaflight Configurator publishes its Linux portable build for x86_64 only, and
-          this host reports {{ ansible_facts["architecture"] }}.
+          Betaflight {{ hobbies_betaflight_release.tag_name }} publishes no
+          -{{ hobbies_arch }}.deb asset.
         quiet: true
 
-    # The zip's top-level directory has a space in it, so each release goes in a
-    # version-stamped directory exposed as /opt/betaflight/current.
-    - name: Set Betaflight Configurator install path facts
+    - name: Set Betaflight download URL fact
       ansible.builtin.set_fact:
-        hobbies_betaflight_release_dir: "/opt/betaflight/{{ hobbies_betaflight_version }}"
-        hobbies_betaflight_app_dir: "/opt/betaflight/{{ hobbies_betaflight_version }}/Betaflight Configurator"
+        hobbies_betaflight_download_url: "{{ hobbies_betaflight_download_urls | first }}"
 
-    - name: Create Betaflight release directory
+    - name: Install Betaflight
+      ansible.builtin.apt:
+        deb: "{{ hobbies_betaflight_download_url }}"
+      become: true
+
+    # CLEANUP (added 2026-12-18): the Betaflight Configurator portable build this role unpacked
+    # under /opt, with its launcher and desktop entries. Remove once every hobbies host has
+    # converged.
+    - name: Remove the Betaflight Configurator portable install
       ansible.builtin.file:
-        path: "{{ hobbies_betaflight_release_dir }}"
-        state: directory
-        mode: "0755"
-      become: true
-
-    # creates is evaluated before the download, so an installed release skips it.
-    - name: Download and extract Betaflight Configurator
-      ansible.builtin.unarchive:
-        src:
-          "https://github.com/betaflight/betaflight-configurator/releases/download/\
-          {{ hobbies_betaflight_version }}/\
-          betaflight-configurator_{{ hobbies_betaflight_version }}_linux64-portable.zip"
-        dest: "{{ hobbies_betaflight_release_dir }}"
-        remote_src: true
-        creates: "{{ hobbies_betaflight_app_dir }}"
-        # Named, not left to the archive: extraction keeps the uid and gid the
-        # archive records, which lands on whichever local account holds that id.
-        owner: root
-        group: root
-      become: true
-      register: hobbies_betaflight_unarchive
-      retries: 3
-      delay: 5
-      until: hobbies_betaflight_unarchive is succeeded
-
-    # The zip ships files 0600/0700, unreadable by the launching user. Capital X
-    # grants execute only where already set. Every run, not on the extraction's change:
-    # a run interrupted between the two is never extracted again, creates skipping it.
-    - name: Set Betaflight Configurator permissions
-      ansible.builtin.file:
-        path: "{{ hobbies_betaflight_app_dir }}"
-        state: directory
-        mode: u=rwX,go=rX
-        recurse: true
-      become: true
-
-    - name: Symlink stable Betaflight path to the installed version
-      ansible.builtin.file:
-        src: "{{ hobbies_betaflight_app_dir }}"
-        dest: /opt/betaflight/current
-        state: link
-        force: true
-      become: true
-
-    # A wrapper, not a symlink: the app needs its bundled libraries on
-    # LD_LIBRARY_PATH and its own directory as the working directory.
-    - name: Install Betaflight Configurator launcher wrapper onto PATH
-      ansible.builtin.copy:
-        dest: /usr/local/bin/betaflight-configurator
-        mode: "0755"
-        follow: false
-        content: |
-          #!/bin/bash
-          cd /opt/betaflight/current
-          LD_LIBRARY_PATH=/opt/betaflight/current/lib exec ./betaflight-configurator "$@"
-      become: true
-
-    - name: Create the local applications directory
-      ansible.builtin.file:
-        path: /usr/local/share/applications
-        state: directory
-        mode: "0755"
-      become: true
-
-    # /usr/local/share, not /usr/share: the latter is dpkg's, and XDG_DATA_DIRS reads both.
-    - name: Install Betaflight Configurator desktop file
-      ansible.builtin.copy:
-        dest: /usr/local/share/applications/betaflight-configurator.desktop
-        mode: "0644"
-        content: |
-          [Desktop Entry]
-          Name=Betaflight Configurator
-          Comment=Crossplatform configuration tool for the Betaflight flight control system
-          Exec=/usr/local/bin/betaflight-configurator
-          Icon=/opt/betaflight/current/icon/bf_icon_128.png
-          Terminal=false
-          Type=Application
-          Categories=Electronics
-      become: true
-
-    # CLEANUP (added 2026-09-25): the entry this role wrote under /usr/share, which no package
-    # owns. Remove once every hobbies host has converged.
-    - name: Remove the Betaflight Configurator desktop file from /usr/share
-      ansible.builtin.file:
-        path: /usr/share/applications/betaflight-configurator.desktop
+        path: "{{ item }}"
         state: absent
+      loop:
+        - /opt/betaflight
+        - /usr/local/bin/betaflight-configurator
+        - /usr/local/share/applications/betaflight-configurator.desktop
+        - /usr/share/applications/betaflight-configurator.desktop
       become: true
 
 - name: Download and install ExpressLRS Configurator

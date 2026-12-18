@@ -14,7 +14,7 @@ make hobbies -- --tags kicad
 | Tag                                                                 | Description                                                                                                                                               |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | app-entries                                                         | Desktop entry overrides from `hobbies_app_entry_overrides`, where `desktop_environment` is set                                                            |
-| [betaflight](https://github.com/betaflight/betaflight-configurator) | FPV flight controller configurator                                                                                                                        |
+| [betaflight](https://github.com/betaflight/betaflight-app)          | FPV flight controller configurator                                                                                                                        |
 | [expresslrs](https://github.com/ExpressLRS/ExpressLRS-Configurator) | ExpressLRS radio firmware flashing tool                                                                                                                   |
 | fpv                                                                 | betaflight and expresslrs                                                                                                                                 |
 | [freecad](https://www.freecad.org/)                                 | Parametric CAD                                                                                                                                            |
@@ -26,18 +26,16 @@ make hobbies -- --tags kicad
 
 See [defaults/main.yml](./defaults/main.yml).
 
-| Variable                     | Purpose                                                                          |
-| ---------------------------- | -------------------------------------------------------------------------------- |
-| `hobbies_betaflight_version` | Pinned release; only raise it to one whose assets include `linux64-portable.zip` |
-| `hobbies_kicad_version`      | Selects both the release PPA and the plugin directory                            |
-| `hobbies_user`               | Account that user-scoped installs (flatpaks, KiCad plugins) apply to             |
+| Variable                | Purpose                                                              |
+| ----------------------- | -------------------------------------------------------------------- |
+| `hobbies_kicad_version` | Selects both the release PPA and the plugin directory                |
+| `hobbies_user`          | Account that user-scoped installs (flatpaks, KiCad plugins) apply to |
 
 ## Notes
 
 | Constraint            | Detail                                                                                                                                                                            |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| betaflight is pinned  | The pinned release is the last with a Linux portable build; releases from 2026.6 ship a .deb and an AppImage instead                                                              |
 | FreeCAD packages      | Installs `freecad` and `freecad-python3` from `ppa:freecad-maintainers/freecad-stable`. The PPA must support the host's Ubuntu release. Use `freecadcmd` to run scripts headless. |
 | freerouting analytics | `/usr/local/bin/freerouting` passes `-da` to disable them                                                                                                                         |
-| Architectures         | freerouting and betaflight are x86_64 only; the role asserts a release exists for the host                                                                                        |
+| Architectures         | freerouting is x86_64 only and Betaflight publishes amd64 packages only; the role asserts a release exists for the host                                                           |
 | Locked encrypted home | The role fails before any change when `hobbies_user`'s ecryptfs home is not mounted. Log in as that user or run `ecryptfs-mount-private`, then re-run                             |

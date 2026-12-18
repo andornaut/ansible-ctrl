@@ -5,11 +5,6 @@ hobbies_user: "{{ primary_user }}"
 # KiCad major version. Selects the release PPA and the per-user plugin directory.
 hobbies_kicad_version: "10.0"
 
-# Pinned rather than resolved at run time: this is the last release shipping the
-# linux64-portable.zip this role unpacks. Releases from 2026.6 ship a .deb and an
-# AppImage instead. Only raise it to a release whose assets include linux64-portable.zip.
-hobbies_betaflight_version: "10.10.0"
-
 # Desktop entry overrides for hobbies_user, {<id>.desktop: {hidden: true} or {categories: [..]}}:
 # a copy in ~/.local/share/applications with one field changed, for the applications this role
 # installs. The map is the whole set for this role: an override it wrote that is not named
@@ -17,6 +12,7 @@ hobbies_betaflight_version: "10.10.0"
 # category names are the desktop role's (roles/desktop/defaults/main.yml): Electronics and
 # Engineering land under the app grid's Hobbies button, beside the entries this role writes.
 hobbies_app_entry_overrides:
+  Betaflight.desktop: { categories: [Electronics] }
   expresslrs-configurator.desktop: { categories: [Electronics] }
   org.kicad.kicad.desktop: { categories: [Electronics] }
   org.freecadweb.FreeCAD.desktop: { categories: [Engineering] }
