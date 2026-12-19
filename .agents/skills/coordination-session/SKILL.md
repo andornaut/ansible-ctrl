@@ -59,9 +59,9 @@ separately.
    `ck work block WORK --reason TEXT`, sends one message to its own address with its next action
    and the inbox IDs that matter, leaves it open, then parks with `ck handoff ready` (for an ended
    source, `ck handoff ready ADDRESS` from another session). Preparing activates nothing.
-2. **Send.** Once every role is ready, `ck handoff send ID` starts the targets. Each target session
-   runs `ck role join ADDRESS` and stays idle. Native presence or a delivered notice is not
-   acceptance.
+2. **Send.** Once every role is ready, `ck handoff send ID` marks the handoff sent; it starts no
+   session. Each target session, started with the session launcher, runs `ck role join ADDRESS`
+   and stays idle. Native presence or a delivered notice is not acceptance.
 3. **Complete.** Recheck scope, bindings and acceptance, then `ck handoff complete ID`. Each target
    runs `ck role join`, collects its handoff message with `ck msg inbox`, rebuilds the role's state
    and resumes only approved work.

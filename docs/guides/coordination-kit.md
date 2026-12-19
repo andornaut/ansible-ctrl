@@ -1,6 +1,6 @@
 # Coordination Kit
 
-`package.json` pins Coordination Kit 23.0.1 as a devDependency on its release tarball, and
+`package.json` pins Coordination Kit 23.2.0 as a devDependency on its release tarball, and
 `package-lock.json` records the tarball's integrity hash. `npm ci` installs it under the ignored
 `node_modules/`. To upgrade, change the tarball version in `package.json` and run `npm install`.
 Run the CLI with the primary checkout as `--root`, including from a linked worktree.
@@ -43,6 +43,6 @@ the work file on `main` says `done` and CI passes for that commit, close the ite
 publishes the journal to the `coordination-kit-work` branch; resolve a conflict with
 `ck work sync --resolve ID=local|published`. [Standalone workflow][workflow]
 
-[store]: https://github.com/andornaut/coordination-kit/blob/v23.0.1/docs/reference/store.md#location
-[work-file]: https://github.com/andornaut/coordination-kit/blob/v23.0.1/docs/reference/work-files.md
-[workflow]: https://github.com/andornaut/coordination-kit/blob/v23.0.1/docs/guides/standalone.md
+[store]: https://github.com/andornaut/coordination-kit/blob/v23.2.0/docs/reference/store.md#location
+[work-file]: https://github.com/andornaut/coordination-kit/blob/v23.2.0/docs/reference/work-files.md
+[workflow]: https://github.com/andornaut/coordination-kit/blob/v23.2.0/docs/guides/standalone.md
