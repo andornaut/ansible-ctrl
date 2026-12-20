@@ -3,7 +3,7 @@
   "private": true,
   "description": "Lint and Coordination Kit tooling only. Nothing here is installed on a host: the playbooks reach Node through the roles.",
   "devDependencies": {
-    "@andornaut/coordination-kit": "https://github.com/andornaut/coordination-kit/releases/download/v23.2.0/coordination-kit-23.2.0.tgz",
+    "@andornaut/coordination-kit": "https://github.com/andornaut/coordination-kit/releases/download/v24.2.1/coordination-kit-24.2.1.tgz",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "markdownlint-cli2": "0.25.0",
