@@ -403,6 +403,8 @@ homeautomation_librechat_ha_proxy_image: >-
 homeautomation_sillytavern_docker_image: ghcr.io/sillytavern/sillytavern:1.19.1@sha256:660d1a23c70517fa6d5b9b76f4456ee11f002cd911007d838569e4a771a096bc
 homeautomation_sillytavern_port: 8000
 homeautomation_sillytavern_check_forwarded_client: true
+# Optional native HTTP Basic Auth: a username/password mapping set in private inventory.
+homeautomation_sillytavern_basic_auth: {}
 homeautomation_sillytavern_uid: "10013"
 homeautomation_sillytavern_default_model: "{{ homeautomation_librechat_default_model }}"
 homeautomation_sillytavern_speech_extension_version: 7812b1df5304634571237e91bd69be2c357fad95

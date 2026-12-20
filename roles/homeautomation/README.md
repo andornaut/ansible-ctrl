@@ -173,6 +173,13 @@ and the application whitelists the Docker gateways and loopback addresses. Set
 published through a local NGINX proxy that enforces trusted-network access. The application
 continues to check the direct Docker peer.
 
+Set `homeautomation_sillytavern_basic_auth` to a `username` and `password` mapping in private
+inventory to enable SillyTavern's native shared HTTP Basic Auth. An empty mapping lets the
+application use its existing authentication settings. The HTTPS proxy forwards the Authorization
+header, and SillyTavern checks the credentials for every request, including static assets.
+Existing user accounts and the direct-peer whitelist still apply. The credentials are passed as
+container environment variables, with Ansible output suppressed for the authenticated container task.
+
 The initial per-user settings select Chat Completion, the Custom (OpenAI-compatible)
 endpoint `http://llamacpp:8080/v1`, and `homeautomation_sillytavern_default_model`, which
 defaults to the LibreChat model. The shared server provides model discovery, inference and

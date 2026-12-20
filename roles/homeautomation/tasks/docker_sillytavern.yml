@@ -7,6 +7,22 @@
     quiet: true
   become: false
 
+- name: Require an empty SillyTavern Basic Auth mapping or a complete username and password
+  ansible.builtin.assert:
+    that:
+      - homeautomation_sillytavern_basic_auth is mapping
+      - >-
+        homeautomation_sillytavern_basic_auth | length == 0
+        or (homeautomation_sillytavern_basic_auth.keys() | sort == ['password', 'username']
+            and homeautomation_sillytavern_basic_auth.username is string
+            and homeautomation_sillytavern_basic_auth.username | length > 0
+            and ':' not in homeautomation_sillytavern_basic_auth.username
+            and homeautomation_sillytavern_basic_auth.password is string
+            and homeautomation_sillytavern_basic_auth.password | length > 0)
+    quiet: true
+  become: false
+  no_log: true
+
 - name: Create the SillyTavern service account and data directories
   ansible.builtin.include_tasks:
     file: service_account.yml
@@ -172,6 +188,13 @@
       SILLYTAVERN_WHITELISTDOCKERHOSTS: "false"
       SILLYTAVERN_WHITELIST: "{{ (['127.0.0.1', '::1'] + sillytavern_gateways) | to_json }}"
       SILLYTAVERN_EXTENSIONS_MODELS_AUTODOWNLOAD: "false"
+    # Compose interpolates dollar signs in environment strings. The shared pair uses
+    # SillyTavern's direct string comparison even if user accounts are enabled.
+    sillytavern_auth_environment:
+      SILLYTAVERN_BASICAUTHMODE: "true"
+      SILLYTAVERN_PERUSERBASICAUTH: "false"
+      SILLYTAVERN_BASICAUTHUSER_USERNAME: "{{ homeautomation_sillytavern_basic_auth.username | replace('$', '$$') }}"
+      SILLYTAVERN_BASICAUTHUSER_PASSWORD: "{{ homeautomation_sillytavern_basic_auth.password | replace('$', '$$') }}"
   community.docker.docker_compose_v2:
     project_name: homeautomation-sillytavern
     pull: always
@@ -188,7 +211,8 @@
           environment: >-
             {{ sillytavern_base_environment | combine(
                  {'SILLYTAVERN_LOGGING_MINLOGLEVEL': homeautomation_sillytavern_speech_log_level | string}
-                 if homeautomation_install_wyoming_stt_bridge | bool else {}) }}
+                 if homeautomation_install_wyoming_stt_bridge | bool else {})
+               | combine(sillytavern_auth_environment if homeautomation_sillytavern_basic_auth | length > 0 else {}) }}
           healthcheck:
             test: ["CMD", "node", "src/healthcheck.js"]
             interval: 30s
@@ -202,3 +226,4 @@
           security_opt: "{{ homeautomation_no_new_privileges }}"
           volumes: "{{ homeautomation_common_volumes + sillytavern_base_volumes }}"
   notify: Update /etc/hosts
+  no_log: "{{ homeautomation_sillytavern_basic_auth | length > 0 }}"
