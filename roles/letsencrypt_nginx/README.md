@@ -24,6 +24,9 @@ make webservers -- --tags nginx
 
 See [defaults/main.yml](./defaults/main.yml).
 
+`letsencrypt_nginx_client_max_body_size` sets the default maximum HTTP request body size for all sites.
+It defaults to `50m` (50 MiB).
+
 ### Sites
 
 Keys of each `letsencrypt_nginx_websites` entry. Only `domain` is required.
@@ -31,6 +34,7 @@ Keys of each `letsencrypt_nginx_websites` entry. Only `domain` is required.
 | Key                                           | Value                                                                                                                                                                                                                                                                                                                                                           |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `domain`                                      | The site's name. Also names its web root `/var/www/<domain>` and its `.htpasswd`                                                                                                                                                                                                                                                                                |
+| `client_max_body_size`                        | Override the default maximum request body size on this site in NGINX size syntax                                                                                                                                                                                                                                                                                |
 | `csr_common_name`                             | Certificate common name, default `domain`. Sites sharing one share a certificate                                                                                                                                                                                                                                                                                |
 | `use_selfsigned_certificate`                  | Serve the self-signed certificate and place no order                                                                                                                                                                                                                                                                                                            |
 | `cloudflare_api_token`, `cloudflare_api_zone` | Validate by DNS-01 in that zone instead of HTTP-01                                                                                                                                                                                                                                                                                                              |

@@ -69,6 +69,7 @@ server {
     listen [::]:443 ssl;
     http2 on;
     server_name {{ item.item.domain }};
+    client_max_body_size {{ item.item.client_max_body_size | default(letsencrypt_nginx_client_max_body_size) }};
 
     # Access control
 {% if item.item.permit_untrusted_networks | default(False) %}

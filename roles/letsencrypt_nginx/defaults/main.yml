@@ -1,5 +1,6 @@
 ---
 letsencrypt_nginx_acme_directory_url: https://acme-staging-v02.api.letsencrypt.org/directory
+letsencrypt_nginx_client_max_body_size: 50m
 letsencrypt_nginx_csr_country: CA
 letsencrypt_nginx_docker_extra_volumes: []
 letsencrypt_nginx_docker_image: nginx:stable
