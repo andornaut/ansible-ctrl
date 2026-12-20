@@ -184,7 +184,7 @@ extension model downloads are disabled.
 
 Enable `homeautomation_install_wyoming_stt_bridge` alongside
 `homeautomation_install_voice` and `homeautomation_install_wyoming_openai_gateway`.
-Supply the reviewed local adapter image in `homeautomation_wyoming_stt_bridge_docker_image`.
+The role pulls the latest published [Wyoming STT Bridge](https://github.com/andornaut/wyoming-stt-bridge) container image on each run.
 The bridge normalizes browser recordings and exposes both the OpenAI and KoboldCpp
 transcription APIs privately on the shared Docker network. Home Assistant, LibreChat and
 SillyTavern use the same Wyoming speech recognizer.

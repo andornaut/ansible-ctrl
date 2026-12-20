@@ -455,7 +455,6 @@ homeautomation_wyoming_openai_gateway_docker_image: >-
   ghcr.io/archmonger/wyoming-openai-gateway:v0.2.1@sha256:a97476ae6eff2535542b8cc3c89726e4433df09a2abe9f8dd8e0eea149d7c6f7
 homeautomation_wyoming_openai_gateway_uid: "10014"
 
-# Wyoming STT Bridge: the locally built adapter forwards both chat clients to
-# the Wyoming OpenAI Gateway. Supply the reviewed local Docker image on the host.
-homeautomation_wyoming_stt_bridge_docker_image: ""
+# Wyoming STT Bridge forwards both chat clients to the Wyoming OpenAI Gateway.
+homeautomation_wyoming_stt_bridge_docker_image: ghcr.io/andornaut/wyoming-stt-bridge:latest
 homeautomation_wyoming_stt_bridge_port: 8080

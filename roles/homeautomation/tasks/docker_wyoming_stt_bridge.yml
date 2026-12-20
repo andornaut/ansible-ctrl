@@ -7,15 +7,14 @@
       - homeautomation_wyoming_stt_bridge_docker_image | length > 0
       - homeautomation_wyoming_stt_bridge_port | int > 0
       - homeautomation_wyoming_stt_bridge_port | int < 65536
-    fail_msg: Enable the voice stack and gateway, and provide the reviewed local STT Bridge image.
+    fail_msg: Enable the voice stack and gateway, and provide the STT Bridge image.
     quiet: true
   become: false
 
 - name: Start the Wyoming STT Bridge Docker container
   community.docker.docker_compose_v2:
     project_name: homeautomation-wyoming-stt-bridge
-    # The image is built and verified separately from this role.
-    pull: never
+    pull: always
     remove_orphans: true
     definition:
       networks: "{{ homeautomation_external_network }}"
