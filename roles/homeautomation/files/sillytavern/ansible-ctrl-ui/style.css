@@ -1,0 +1,17 @@
+#chat .mes[type="assistant_message"],
+#chat .mes_reasoning_details {
+  display: none;
+}
+
+/* Keep the mobile chat composer visible below side panels. */
+@media screen and (max-width: 1000px) {
+  #right-nav-panel.openDrawer,
+  #left-nav-panel.openDrawer {
+    height: calc(
+      100dvh - var(--topBarBlockSize) - 64px - env(safe-area-inset-bottom, 0px)
+    );
+  }
+  #sheld {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

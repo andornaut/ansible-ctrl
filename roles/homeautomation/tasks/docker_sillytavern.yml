@@ -34,6 +34,15 @@
     service_account_paths: "{{ homeautomation_sillytavern_required_volumes.values() | list }}"
     service_account_mode: "0700"
 
+- name: Install the shared SillyTavern UI stylesheet
+  ansible.builtin.copy:
+    src: sillytavern/ansible-ctrl-ui/
+    dest: "{{ homeautomation_sillytavern_required_volumes.extensions }}/ansible-ctrl-ui/"
+    mode: "0644"
+    directory_mode: "0755"
+  become: true
+  become_user: sillytavern
+
 - name: Configure the SillyTavern speech recognition extension
   when: homeautomation_install_wyoming_stt_bridge | bool
   block:

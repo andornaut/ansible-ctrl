@@ -1,0 +1,6 @@
+{
+  "display_name": "General UI adjustments",
+  "loading_order": 100,
+  "version": "1.0.0",
+  "css": "style.css"
+}
