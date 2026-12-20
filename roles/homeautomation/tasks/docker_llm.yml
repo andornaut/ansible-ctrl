@@ -147,6 +147,11 @@
         paths:
           - Qwen3.8-27B-UD-IQ3_XXS.gguf
           - Qwen3.8-27B-UD-IQ3_XXS.mmproj.gguf
+      # CLEANUP (added 2026-12-19): Remove after all LLM hosts have dropped Gemma E4B.
+      - id: gemma-4-E4B-it-Q8_0
+        paths:
+          - gemma-4-E4B-it-Q8_0.gguf
+          - gemma-4-E4B-it-Q8_0.mmproj.gguf
   loop: "{{ homeautomation_llamacpp_retired_models | subelements('paths') }}"
   when:
     - item.0.id not in homeautomation_llamacpp_model_presets

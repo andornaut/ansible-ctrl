@@ -266,7 +266,6 @@ homeautomation_llamacpp_model_presets:
 # A file per entry. The Unbound preset supplies its second shard through ple.
 # The .gguf_file suffix keeps the standalone table out of router discovery.
 homeautomation_llamacpp_models:
-  - https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q8_0.gguf
   - https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/Qwen3-VL-8B-Instruct-Q6_K.gguf
   - https://huggingface.co/Ozili/Gemma-4-Vain-26B-A4B-GGUF/resolve/4983daf2e3fc6b0e9bf2ca273ecfbe32855b2973/Gemma-4-Vain-26B-A4B-IQ4_XS.gguf
   - https://huggingface.co/llmfan46/MS3.2-PaintedFantasy-v4.1-24B-ultra-uncensored-heretic-v2-GGUF/resolve/a7a6fca9d749adcdd25d26c9122df8d52e55fbd3/MS3.2-PaintedFantasy-v4.1-24B-ultra-uncensored-heretic-v2-Q4_K_M.gguf
@@ -277,7 +276,6 @@ homeautomation_llamacpp_models:
 # preset section. Upstream names every projector mmproj-F16.gguf, so the file takes the
 # model id instead.
 homeautomation_llamacpp_mmprojs:
-  gemma-4-E4B-it-Q8_0: https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/mmproj-F16.gguf
   Qwen3-VL-8B-Instruct-Q6_K: https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/mmproj-F16.gguf
   Qwen4-35B-A3B-Unbound-IQ4_XS: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-F16.gguf
 homeautomation_llamacpp_required_volumes:

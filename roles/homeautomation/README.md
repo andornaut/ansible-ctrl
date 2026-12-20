@@ -177,16 +177,17 @@ extension model downloads are disabled.
 Assist talks to llama.cpp through the built-in
 [llama.cpp integration](https://www.home-assistant.io/integrations/llama_cpp) (Home Assistant 2026.8 and later):
 Settings > Devices & services, URL `http://llamacpp.internal:8080/v1`, the trailing `/v1` required. Every model in
-the models directory is listed, so several agents can run different models. The role deletes no model: one dropped
-from `homeautomation_llamacpp_models` stays listed until its file, or a split model's directory, is removed by hand.
+the models directory is listed, so several agents can run different models. Models stay listed until their files
+are removed. The role deletes only explicitly retired models absent from its model lists and presets.
 An agent sees only entities exposed to Assist, and does not fire
 [sentence triggers](https://www.home-assistant.io/docs/automation/trigger/#sentence-trigger).
 
 ### Frigate descriptions
 
-Frigate's [GenAI](https://docs.frigate.video/configuration/genai/genai_config) is set in Frigate's own config, not by this
-role: provider `llamacpp`, base URL `http://llamacpp.internal:8080`, model `gemma-4-E4B-it-Q8_0`. The model needs its
-projector in `homeautomation_llamacpp_mmprojs`; without one, llama.cpp rejects every image.
+In Frigate's [GenAI configuration](https://docs.frigate.video/configuration/genai/genai_config), assign the `descriptions`
+role to an `openai` provider using GPT-6 Luna (`gpt-6-luna`) and `runtime_options: {reasoning_effort: none}`. Preserve the
+existing chat and other role assignments. Set the provider's `api_key` to `"{FRIGATE_OPENAI_API_KEY}"`, and supply
+`FRIGATE_OPENAI_API_KEY` in `homeautomation_frigate_env` from the broker's `openai_api_key` reference.
 
 ### LibreChat
 
