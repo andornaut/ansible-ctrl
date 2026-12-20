@@ -111,7 +111,7 @@ published host port. A loopback bind in the table describes that host publicatio
 | llamacpp           | bridge  | 8080  | HTTP     | Web UI and OpenAI-compatible API                                                   |
 | llamacpp-embed     | bridge  | 8080  | HTTP     | OpenAI-compatible `/v1/embeddings`, CPU only                                       |
 | openwebui          | bridge  | 8080  | HTTP     | Web UI, published on host loopback port 3000                                       |
-| sillytavern        | bridge  | 8000  | HTTP     | Role-playing UI, published on host loopback port 8000                              |
+| sillytavern        | bridge  | 8000  | HTTP     | Chat UI, published on host loopback port 8000                                      |
 | hamcp              | bridge  | 8086  | HTTP     | MCP server                                                                         |
 | piper              | bridge  | 10200 | Wyoming  | Text-to-speech, also on host loopback                                              |
 | whisper            | bridge  | 10300 | Wyoming  | Speech-to-text, also on host loopback                                              |
@@ -140,7 +140,7 @@ Each model runs in its own `llama-server` child, which defaults to a 4096-token 
 
 | Variable                                | Scope       | Holds                                                                                                                                        |
 | --------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `homeautomation_llamacpp_models`        | one file    | A URL per file. Named shards download to `<model id>/`. Unbound v1.4 loads its IQ4_XS backbone with the BF16 engram through `ple`            |
+| `homeautomation_llamacpp_models`        | one file    | A URL per file. Named shards download to `<model id>/`. Supplementary `.gguf_file` tables can be referenced from the `ple` preset option    |
 | `homeautomation_llamacpp_env`           | every model | `LLAMA_ARG_CTX_SIZE` (per-request context), `LLAMA_ARG_N_PARALLEL: "1"` (one slot) and `LLAMA_ARG_MODELS_MAX: "1"` (models resident at once) |
 | `homeautomation_llamacpp_model_presets` | one model   | Any `llama-server` long option. A section name must match the model id: the file name without `.gguf`, or a split model's directory          |
 | `homeautomation_llamacpp_mmprojs`       | one model   | A vision projector URL per model id, downloaded as `<model id>.mmproj.gguf` and named as that model's `mmproj`                               |
@@ -150,19 +150,12 @@ Each model runs in its own `llama-server` child, which defaults to a 4096-token 
 | Context ceiling        | `LLAMA_ARG_CTX_SIZE` must not exceed the smallest model's native training context. A model that cannot fit it in VRAM sets a lower `c` in its own preset                                                             |
 | KV cache sizing        | Only full-attention layers hold KV cache, so a hybrid model needs far less per token than its parameter count suggests. Size a model as weights + KV, plus its projector unless `no-mmproj-offload`, against the GPU |
 | Cache quantization     | Quantize the cache (`cache-type-k`, `cache-type-v`, which need `flash-attn = on`) before reducing context. Keep `cache-type-k` the higher precision of the two                                                       |
-| `LLAMA_ARG_MODELS_MAX` | `1` because Qwen4 plus its cache leaves little room on a 16GB GPU. At 1 a request naming a different model costs an unload and reload                                                                                |
+| `LLAMA_ARG_MODELS_MAX` | `1` to limit resident GPU memory. At 1 a request naming a different model costs an unload and reload                                                                                                                 |
 | Preset keys            | Some command-line options are rejected in a preset, `reasoning-effort` and `n-parallel` among them. A rejected key stops the container from starting                                                                 |
 | Split models           | The router lists a subdirectory as one model, its id the directory name, loaded from the first shard; at the top level each shard would be listed alone. The projector stays at the top level, named in the preset   |
 
-### Roleplay models
-
-The model router also serves these text models with Q8_0 key and value caches and Flash Attention.
-The presets account for GPU memory on a 16 GiB GPU and leave room for the desktop.
-
-| Model                                                                                                                                        | Context       | GPU offload                                                                                       | Sampler guidance                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [Gemma 4 Vain 26B A4B IQ4_XS](https://huggingface.co/Ozili/Gemma-4-Vain-26B-A4B-GGUF)                                                        | 65,536 tokens | All layers, experts of the first 6 on CPU. Sliding-window attention bounds most cache allocation. | Temperature 0.7, min-p 0.05, top-p 0.95, repetition penalty 1.05, DRY multiplier 0.8 |
-| [Painted Fantasy v4.1 24B Heretic v2 Q4_K_M](https://huggingface.co/llmfan46/MS3.2-PaintedFantasy-v4.1-24B-ultra-uncensored-heretic-v2-GGUF) | 32,768 tokens | 30 of 40 layers. The full-attention cache needs about 2.7 GiB.                                    | Temperature 0.8, min-p 0.05, top-p 0.95                                              |
+The role defaults to a general-purpose model with vision support. To serve additional models, configure the
+complete model URL list, preset mapping, projector mapping and default chat model in host inventory.
 
 ### SillyTavern
 
@@ -219,7 +212,7 @@ Assist talks to llama.cpp through the built-in
 [llama.cpp integration](https://www.home-assistant.io/integrations/llama_cpp) (Home Assistant 2026.8 and later):
 Settings > Devices & services, URL `http://llamacpp.internal:8080/v1`, the trailing `/v1` required. Every model in
 the models directory is listed, so several agents can run different models. Models stay listed until their files
-are removed. The role deletes only explicitly retired models absent from its model lists and presets.
+are removed from the models directory.
 An agent sees only entities exposed to Assist, and does not fire
 [sentence triggers](https://www.home-assistant.io/docs/automation/trigger/#sentence-trigger).
 
@@ -237,8 +230,8 @@ HTTPS chat address and proxy to LibreChat's loopback port 3080 after creating th
 has its own data and keeps port 3000. Point the same proxy back to port 3000 to switch back.
 
 Set `homeautomation_install_librechat_image_generation: true` to add the local Images MCP tool to the default
-model preset. Stable Diffusion XL generates on the CPU over a private Docker network. Attach a photo to the
-Unbound chat for vision, or ask the model to generate an image to invoke the Images tool.
+model preset. Stable Diffusion XL generates on the CPU over a private Docker network. Attach a photo to a chat
+using a vision-capable model, or ask the model to generate an image to invoke the Images tool.
 
 LibreChat uses the local llama.cpp model catalog and its separate embedding service for document search.
 The default model is `homeautomation_librechat_default_model`. Brave Search runs as an MCP tool with the
