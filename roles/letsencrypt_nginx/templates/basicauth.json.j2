@@ -1,0 +1,10 @@
+{% set entries = [] -%}
+{% for site in letsencrypt_nginx_websites if site.credentials is defined -%}
+{% set _ = entries.append({'basename': site.domain, 'credentials': site.credentials}) -%}
+{% endfor -%}
+{% for site in letsencrypt_nginx_websites -%}
+{% for alias in site.aliases | default([]) if alias.file_basename is defined -%}
+{% set _ = entries.append({'basename': alias.file_basename, 'credentials': alias.credentials | default([])}) -%}
+{% endfor -%}
+{% endfor -%}
+{{ entries | to_json }}

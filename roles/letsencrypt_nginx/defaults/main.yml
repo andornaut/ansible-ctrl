@@ -1,5 +1,7 @@
 ---
 letsencrypt_nginx_acme_directory_url: https://acme-staging-v02.api.letsencrypt.org/directory
+# NGINX verifies the salted SHA-512 crypt hash on every authenticated request.
+letsencrypt_nginx_basicauth_rounds: 1000
 letsencrypt_nginx_client_max_body_size: 50m
 letsencrypt_nginx_csr_country: CA
 letsencrypt_nginx_docker_extra_volumes: []

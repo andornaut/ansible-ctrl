@@ -27,6 +27,10 @@ See [defaults/main.yml](./defaults/main.yml).
 `letsencrypt_nginx_client_max_body_size` sets the default maximum HTTP request body size for all sites.
 It defaults to `50m` (50 MiB).
 
+`letsencrypt_nginx_basicauth_rounds` sets the salted SHA-512 crypt cost for all site and alias credentials.
+It defaults to 1,000 rounds, the minimum supported by SHA-512 crypt, because NGINX verifies a hash for every authenticated request, including static assets.
+Role runs migrate configured users' existing hashes to this policy while preserving current salts when already compliant.
+
 ### Sites
 
 Keys of each `letsencrypt_nginx_websites` entry. Only `domain` is required.
