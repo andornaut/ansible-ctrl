@@ -146,6 +146,16 @@ Each model runs in its own `llama-server` child, which defaults to a 4096-token 
 | Preset keys            | Some command-line options are rejected in a preset, `reasoning-effort` and `n-parallel` among them. A rejected key stops the container from starting                                                                 |
 | Split models           | The router lists a subdirectory as one model, its id the directory name, loaded from the first shard; at the top level each shard would be listed alone. The projector stays at the top level, named in the preset   |
 
+### Roleplay models
+
+The model router also serves these text models with Q8_0 key and value caches and Flash Attention.
+The presets account for GPU memory on a 16 GiB GPU and leave room for the desktop.
+
+| Model                                                                                                                                        | Context       | GPU offload                                                                                       | Sampler guidance                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [Gemma 4 Vain 26B A4B IQ4_XS](https://huggingface.co/Ozili/Gemma-4-Vain-26B-A4B-GGUF)                                                        | 65,536 tokens | All layers, experts of the first 6 on CPU. Sliding-window attention bounds most cache allocation. | Temperature 0.7, min-p 0.05, top-p 0.95, repetition penalty 1.05, DRY multiplier 0.8 |
+| [Painted Fantasy v4.1 24B Heretic v2 Q4_K_M](https://huggingface.co/llmfan46/MS3.2-PaintedFantasy-v4.1-24B-ultra-uncensored-heretic-v2-GGUF) | 32,768 tokens | 30 of 40 layers. The full-attention cache needs about 2.7 GiB.                                    | Temperature 0.8, min-p 0.05, top-p 0.95                                              |
+
 ### SillyTavern
 
 Enable `homeautomation_install_sillytavern` alongside `homeautomation_install_llm`.

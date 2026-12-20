@@ -212,6 +212,37 @@ homeautomation_llamacpp_model_presets:
     top-p: 0.8
     top-k: 20
     min-p: 0.0
+  # Sliding-window attention limits most of Gemma's cache growth. Keep the
+  # experts of six layers in RAM to leave GPU space for the 64k cache and compute.
+  Gemma-4-Vain-26B-A4B-IQ4_XS:
+    c: 65536
+    device: Vulkan0
+    cache-type-k: q8_0
+    cache-type-v: q8_0
+    flash-attn: "on"
+    n-gpu-layers: all
+    n-cpu-moe: 6
+    # The model author's roleplay sampler settings.
+    temp: 0.7
+    min-p: 0.05
+    top-p: 0.95
+    repeat-penalty: 1.05
+    dry-multiplier: 0.8
+    dry-base: 1.75
+    dry-allowed-length: 2
+  # The dense model has 40 full-attention layers. Its 32k q8_0 cache takes
+  # about 2.7 GiB. Offload 30 layers to reserve space for compute and the desktop.
+  MS3.2-PaintedFantasy-v4.1-24B-ultra-uncensored-heretic-v2-Q4_K_M:
+    c: 32768
+    device: Vulkan0
+    cache-type-k: q8_0
+    cache-type-v: q8_0
+    flash-attn: "on"
+    n-gpu-layers: 30
+    # The model author's roleplay sampler settings.
+    temp: 0.8
+    min-p: 0.05
+    top-p: 0.95
   # Read BF16 engram rows on demand and keep 22 expert layers on the CPU.
   Qwen4-35B-A3B-Unbound-IQ4_XS:
     c: 204800
@@ -237,6 +268,8 @@ homeautomation_llamacpp_model_presets:
 homeautomation_llamacpp_models:
   - https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q8_0.gguf
   - https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/Qwen3-VL-8B-Instruct-Q6_K.gguf
+  - https://huggingface.co/Ozili/Gemma-4-Vain-26B-A4B-GGUF/resolve/4983daf2e3fc6b0e9bf2ca273ecfbe32855b2973/Gemma-4-Vain-26B-A4B-IQ4_XS.gguf
+  - https://huggingface.co/llmfan46/MS3.2-PaintedFantasy-v4.1-24B-ultra-uncensored-heretic-v2-GGUF/resolve/a7a6fca9d749adcdd25d26c9122df8d52e55fbd3/MS3.2-PaintedFantasy-v4.1-24B-ultra-uncensored-heretic-v2-Q4_K_M.gguf
   - https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF/resolve/5602bf05badf05ff423cefbda65ce652deeab713/IQ4_XS/Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.gguf
   - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/engram/Qwen4-35B-A3B-engram-BF16.gguf_file
 # Vision projectors, keyed by model id. Each downloads to <model id>.mmproj.gguf beside
