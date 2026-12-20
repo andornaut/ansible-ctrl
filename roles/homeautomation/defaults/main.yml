@@ -372,6 +372,10 @@ homeautomation_librechat_url: "http://localhost:{{ homeautomation_librechat_port
 homeautomation_librechat_uid: "10012"
 homeautomation_librechat_root: /var/docker-volumes/homeautomation/librechat
 homeautomation_librechat_default_model: Qwen4-35B-A3B-Unbound-IQ4_XS
+homeautomation_librechat_tts_voices:
+  - "{{ homeautomation_piper_voice }}"
+  - en_GB-cori-high
+  - en_US-ryan-medium
 homeautomation_librechat_context: >-
   {{ homeautomation_llamacpp_model_presets.get(homeautomation_librechat_default_model, {})
      .get('c', homeautomation_llamacpp_env.LLAMA_ARG_CTX_SIZE) | int }}
@@ -426,7 +430,8 @@ homeautomation_openwebui_gid: "10006"
 # Piper
 # Wyoming authenticates nobody. Home Assistant reaches it over the bridge or loopback.
 homeautomation_piper_bind: "127.0.0.1"
-homeautomation_piper_command: "--data-dir /data --voice en_US-amy-medium"
+homeautomation_piper_voice: en_US-amy-medium
+homeautomation_piper_command: "--data-dir /data --voice {{ homeautomation_piper_voice }}"
 homeautomation_piper_docker_image: rhasspy/wyoming-piper
 homeautomation_piper_required_volumes:
   data: /var/docker-volumes/homeautomation/piper/data
@@ -449,7 +454,7 @@ homeautomation_whisper_uid: "10008"
 homeautomation_whisper_gid: "10008"
 
 # Wyoming OpenAI Gateway
-# The released image supports linux/amd64. It exposes an unauthenticated API on
+# The released image supports linux/amd64. It exposes an unauthenticated speech API on
 # the shared Docker network, so it has no published host port.
 homeautomation_wyoming_openai_gateway_docker_image: >-
   ghcr.io/archmonger/wyoming-openai-gateway:v0.2.1@sha256:a97476ae6eff2535542b8cc3c89726e4433df09a2abe9f8dd8e0eea149d7c6f7

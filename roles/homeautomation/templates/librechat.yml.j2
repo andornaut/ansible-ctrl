@@ -1,6 +1,8 @@
 # {{ ansible_managed }}
 {% set ha_mcp = homeautomation_install_hamcp | bool and homeautomation_hamcp_instances | length > 0 %}
 {% set image_generation = homeautomation_install_librechat_image_generation | bool %}
+{% set stt = homeautomation_install_wyoming_stt_bridge | bool %}
+{% set tts = stt and homeautomation_install_voice | bool and homeautomation_install_wyoming_openai_gateway | bool %}
 version: 1.3.19
 
 interface:
@@ -33,8 +35,9 @@ endpoints:
       titleConvo: true
       titleModel: current_model
 
-{% if homeautomation_install_wyoming_stt_bridge | bool %}
+{% if stt or tts %}
 speech:
+{% if stt %}
   stt:
     allowedAddresses:
       - {{ homeautomation_wyoming_stt_bridge_address | to_json }}
@@ -42,9 +45,27 @@ speech:
       url: {{ (homeautomation_wyoming_stt_bridge_url ~ '/v1/audio/transcriptions') | to_json }}
       apiKey: local-placeholder
       model: auto
+{% endif %}
+{% if tts %}
+  tts:
+    allowedAddresses:
+      - {{ homeautomation_wyoming_stt_bridge_address | to_json }}
+    openai:
+      url: {{ (homeautomation_wyoming_stt_bridge_url ~ '/v1/audio/speech') | to_json }}
+      apiKey: local-placeholder
+      model: wyoming
+      voices: {{ homeautomation_librechat_tts_voices | unique | list | to_json }}
+{% endif %}
   speechTab:
+{% if stt %}
     speechToText:
       engineSTT: external
+{% endif %}
+{% if tts %}
+    textToSpeech:
+      engineTTS: external
+      voice: {{ homeautomation_librechat_tts_voices | first | to_json }}
+{% endif %}
 
 {% endif %}
 mcpSettings:

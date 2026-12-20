@@ -8,6 +8,18 @@
     quiet: true
   become: false
 
+- name: Require at least one LibreChat Piper voice
+  ansible.builtin.assert:
+    that:
+      - homeautomation_librechat_tts_voices | length > 0
+    fail_msg: Configure at least one voice in homeautomation_librechat_tts_voices.
+    quiet: true
+  when:
+    - homeautomation_install_voice | bool
+    - homeautomation_install_wyoming_openai_gateway | bool
+    - homeautomation_install_wyoming_stt_bridge | bool
+  become: false
+
 - name: Create the LibreChat service account and data directories
   ansible.builtin.include_tasks:
     file: service_account.yml

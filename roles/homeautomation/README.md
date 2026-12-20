@@ -34,7 +34,7 @@ Optional components require their `homeautomation_install_*` flags, even when se
 | otbr                                                              | Host sysctls the border router needs, gated on either Matter flag. The OTBR container is under `matter`                                                                                  |
 | router-kva-sample                                                 | The [router kernel address space sampler](#router-kernel-address-space-sampler), gated on `homeautomation_install_router_kva_sample`                                                     |
 | sillytavern                                                       | [SillyTavern](https://docs.sillytavern.app/) with the shared llama.cpp backend                                                                                                           |
-| stt_bridge                                                        | Private [Wyoming STT Bridge](#shared-speech-recognition) for chat client speech recognition, also applied by `voice`                                                                   |
+| stt_bridge                                                        | Private [Wyoming STT Bridge](#shared-speech-recognition) for chat speech, also applied by `voice`                                                                                       |
 | teardown                                                          | Remove the containers and host files of components this host does not install                                                                                                            |
 | voice                                                             | [Piper](https://github.com/rhasspy/piper) TTS, [Whisper](https://github.com/OHF-Voice/wyoming-faster-whisper) STT, optional [Wyoming OpenAI Gateway](https://github.com/Archmonger/Wyoming-OpenAI-Gateway) |
 
@@ -45,7 +45,7 @@ See [defaults/main.yml](./defaults/main.yml). The ones that need a decision per 
 | Variable                                                               | Purpose                                                                                                                                                                                                 |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `homeautomation_install_*`                                             | One flag per optional service                                                                                                                                                                           |
-| `homeautomation_install_wyoming_openai_gateway`                        | Enable the private HTTP transcription API on an amd64 host with the voice stack                                                                                                                         |
+| `homeautomation_install_wyoming_openai_gateway`                        | Enable the private HTTP speech API on an amd64 host with the voice stack                                                                                                                                |
 | `homeautomation_*_uid`                                                 | Fixed uid of each container's service account, distinct across the role                                                                                                                                 |
 | `homeautomation_\*_port`                                               | Published host port for a bridge container or listen port for a host-networked service. `homeautomation_homeassistant_port` sets the Docker health check port. See [Container ports](#container-ports). |
 | `homeautomation_*_bind*`                                               | Listen addresses of the loopback-bound listeners. See [Container hardening](#container-hardening)                                                                                                       |
@@ -115,10 +115,10 @@ published host port. A loopback bind in the table describes that host publicatio
 | hamcp              | bridge  | 8086  | HTTP     | MCP server                                                                         |
 | piper              | bridge  | 10200 | Wyoming  | Text-to-speech, also on host loopback                                              |
 | whisper            | bridge  | 10300 | Wyoming  | Speech-to-text, also on host loopback                                              |
-| wyoming-openai-gateway | bridge | 8555 | HTTP    | OpenAI-compatible transcription using the existing Wyoming server                 |
-| wyoming-stt-bridge | bridge | 8080 | HTTP | Chat client transcription adapter |
+| wyoming-openai-gateway | bridge | 8555 | HTTP    | OpenAI-compatible transcription and synthesis using Wyoming servers              |
+| wyoming-stt-bridge | bridge | 8080 | HTTP | Chat client speech adapter |
 
-The gateway has no published port and uses the same recognizer and model as Home Assistant.
+The gateway has no published port and uses the same recognizer and synthesizer as Home Assistant.
 Its released image decodes WAV, MP3, FLAC and Ogg Vorbis. Clients recording Opus or AAC need to
 normalize audio to a supported format before submitting it to `/v1/audio/transcriptions`.
 
@@ -190,6 +190,11 @@ transcription APIs privately on the shared Docker network. Home Assistant, Libre
 SillyTavern use the same Wyoming speech recognizer.
 
 LibreChat uses the OpenAI-compatible transcription URL when external STT is selected.
+It also uses the bridge for external text-to-speech, which converts Piper's WAV audio to MP3
+for LibreChat's streaming player. The default voice is Amy, shared with Home Assistant.
+`homeautomation_librechat_tts_voices` also includes Cori and Ryan by default, and its first
+entry is the default selection.
+
 The role installs the pinned official [Speech Recognition extension](https://github.com/SillyTavern/Extension-Speech-Recognition)
 globally in SillyTavern and preconfigures its KoboldCpp provider for a fresh default-user profile. Existing
 profiles retain their settings. Enable the extension's KoboldCpp provider and set its

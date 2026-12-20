@@ -34,6 +34,8 @@
           environment:
             STT_HOST: whisper
             STT_PORT: "10300"
+            TTS_HOST: piper
+            TTS_PORT: "10200"
             # The upstream INFO log contains the beginning of each transcript.
             LOG_LEVEL: WARNING
             DEBUG: "false"
