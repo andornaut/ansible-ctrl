@@ -150,7 +150,10 @@ Each model runs in its own `llama-server` child, which defaults to a 4096-token 
 
 Enable `homeautomation_install_sillytavern` alongside `homeautomation_install_llm`.
 The web UI listens on `http://localhost:8000` by default. Its published port is loopback-only,
-and the application whitelists the Docker gateways and loopback addresses.
+and the application whitelists the Docker gateways and loopback addresses. Set
+`homeautomation_sillytavern_check_forwarded_client: false` when the loopback port is
+published through a local NGINX proxy that enforces trusted-network access. The application
+continues to check the direct Docker peer.
 
 The initial per-user settings select Chat Completion, the Custom (OpenAI-compatible)
 endpoint `http://llamacpp:8080/v1`, and `homeautomation_sillytavern_default_model`, which

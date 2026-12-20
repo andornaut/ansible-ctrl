@@ -115,6 +115,8 @@
             SILLYTAVERN_BROWSERLAUNCH_ENABLED: "false"
             SILLYTAVERN_HEARTBEATINTERVAL: "30"
             SILLYTAVERN_WHITELISTMODE: "true"
+            SILLYTAVERN_ENABLEFORWARDEDWHITELIST: >-
+              {{ homeautomation_sillytavern_check_forwarded_client | bool | ternary('true', 'false') }}
             SILLYTAVERN_WHITELISTDOCKERHOSTS: "false"
             SILLYTAVERN_WHITELIST: "{{ (['127.0.0.1', '::1'] + sillytavern_gateways) | to_json }}"
             SILLYTAVERN_EXTENSIONS_MODELS_AUTODOWNLOAD: "false"
