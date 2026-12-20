@@ -84,6 +84,7 @@ homeautomation_service_account_uids: >-
       'mosquitto': homeautomation_mosquitto_uid,
       'openwebui': homeautomation_openwebui_uid,
       'piper': homeautomation_piper_uid,
+      'sillytavern': homeautomation_sillytavern_uid,
       'whisper': homeautomation_whisper_uid}
      | combine(homeautomation_hamcp_instances | items2dict(key_name='name', value_name='uid')) }}
 
@@ -138,6 +139,8 @@ homeautomation_teardown:
     containers: [librechat-images, librechat-diffusion]
   - install: "{{ homeautomation_install_llm | bool }}"
     containers: [llamacpp, llamacpp-embed, openwebui]
+  - install: "{{ homeautomation_install_sillytavern | bool and homeautomation_install_llm | bool }}"
+    containers: [sillytavern, sillytavern-init]
   - install: "{{ homeautomation_install_matterjs | bool }}"
     containers: [matterjs]
   - install: "{{ homeautomation_install_pythonmatterserver | bool }}"

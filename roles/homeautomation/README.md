@@ -33,6 +33,7 @@ Optional components require their `homeautomation_install_*` flags, even when se
 | [mosquitto](https://mosquitto.org/)                               | The MQTT broker's config. No flag; also applied by `homeassistant`                                                                                                                       |
 | otbr                                                              | Host sysctls the border router needs, gated on either Matter flag. The OTBR container is under `matter`                                                                                  |
 | router-kva-sample                                                 | The [router kernel address space sampler](#router-kernel-address-space-sampler), gated on `homeautomation_install_router_kva_sample`                                                     |
+| sillytavern                                                       | [SillyTavern](https://docs.sillytavern.app/) with the shared llama.cpp backend                                                                                                           |
 | teardown                                                          | Remove the containers and host files of components this host does not install                                                                                                            |
 | voice                                                             | [Piper](https://github.com/rhasspy/piper) TTS and [Whisper](https://github.com/OHF-Voice/wyoming-faster-whisper) STT                                                                     |
 
@@ -108,6 +109,7 @@ published host port. A loopback bind in the table describes that host publicatio
 | llamacpp           | bridge  | 8080  | HTTP     | Web UI and OpenAI-compatible API                                                   |
 | llamacpp-embed     | bridge  | 8080  | HTTP     | OpenAI-compatible `/v1/embeddings`, CPU only                                       |
 | openwebui          | bridge  | 8080  | HTTP     | Web UI, published on host loopback port 3000                                       |
+| sillytavern        | bridge  | 8000  | HTTP     | Role-playing UI, published on host loopback port 8000                              |
 | hamcp              | bridge  | 8086  | HTTP     | MCP server                                                                         |
 | piper              | bridge  | 10200 | Wyoming  | Text-to-speech, also on host loopback                                              |
 | whisper            | bridge  | 10300 | Wyoming  | Speech-to-text, also on host loopback                                              |
@@ -143,6 +145,19 @@ Each model runs in its own `llama-server` child, which defaults to a 4096-token 
 | `LLAMA_ARG_MODELS_MAX` | `1` because Qwen4 plus its cache leaves little room on a 16GB GPU. At 1 a request naming a different model costs an unload and reload                                                                                |
 | Preset keys            | Some command-line options are rejected in a preset, `reasoning-effort` and `n-parallel` among them. A rejected key stops the container from starting                                                                 |
 | Split models           | The router lists a subdirectory as one model, its id the directory name, loaded from the first shard; at the top level each shard would be listed alone. The projector stays at the top level, named in the preset   |
+
+### SillyTavern
+
+Enable `homeautomation_install_sillytavern` alongside `homeautomation_install_llm`.
+The web UI listens on `http://localhost:8000` by default. Its published port is loopback-only,
+and the application whitelists the Docker gateways and loopback addresses.
+
+The initial per-user settings select Chat Completion, the Custom (OpenAI-compatible)
+endpoint `http://llamacpp:8080/v1`, and `homeautomation_sillytavern_default_model`, which
+defaults to the LibreChat model. The shared server provides model discovery, inference and
+its existing context limits. SillyTavern keeps its own chats, characters, settings and
+extensions in persistent volumes. Role runs preserve existing user settings. Automatic
+extension model downloads are disabled.
 
 ### Conversation agent
 

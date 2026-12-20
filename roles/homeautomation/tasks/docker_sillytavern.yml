@@ -1,0 +1,133 @@
+---
+- name: Require SillyTavern's local model services
+  ansible.builtin.assert:
+    that:
+      - homeautomation_install_llm | bool
+    fail_msg: Enable the LLM stack before installing SillyTavern.
+    quiet: true
+  become: false
+
+- name: Create the SillyTavern service account and data directories
+  ansible.builtin.include_tasks:
+    file: service_account.yml
+    apply:
+      tags: sillytavern
+  vars:
+    service_account_name: sillytavern
+    service_account_uid: "{{ homeautomation_sillytavern_uid }}"
+    service_account_paths: "{{ homeautomation_sillytavern_required_volumes.values() | list }}"
+    service_account_mode: "0700"
+
+# Use the exact image's bundled default settings to retain its presets and UI defaults.
+# An existing profile belongs to the user, including its endpoint and selected model.
+- name: Check for the initial SillyTavern settings
+  ansible.builtin.stat:
+    path: "{{ homeautomation_sillytavern_required_volumes.data }}/default-user/settings.json"
+  register: homeautomation_sillytavern_settings
+  become: true
+
+- name: Initialize the SillyTavern local model connection
+  when: not homeautomation_sillytavern_settings.stat.exists
+  community.docker.docker_container:
+    name: sillytavern-init
+    image: "{{ homeautomation_sillytavern_docker_image }}"
+    user: "{{ homeautomation_sillytavern_uid }}:{{ homeautomation_sillytavern_uid }}"
+    cap_drop: "{{ homeautomation_unprivileged_cap_drop }}"
+    security_opts: "{{ homeautomation_no_new_privileges }}"
+    network_mode: none
+    volumes:
+      - "{{ homeautomation_sillytavern_required_volumes.data }}:/home/node/app/data"
+    entrypoint: [node]
+    command:
+      - -e
+      - |
+        const fs = require('node:fs');
+        const path = require('node:path');
+        const settings = JSON.parse(fs.readFileSync('default/content/settings.json'));
+        settings.main_api = 'openai';
+        settings.oai_settings.chat_completion_source = 'custom';
+        settings.oai_settings.custom_url = 'http://llamacpp:8080/v1';
+        settings.oai_settings.custom_model = process.argv[1];
+        settings.power_user.auto_connect = true;
+        const user = 'data/default-user';
+        fs.mkdirSync(user, { recursive: true, mode: 0o700 });
+        const pending = fs.mkdtempSync(path.join(user, '.settings-'));
+        try {
+          fs.writeFileSync(path.join(pending, 'settings.json'), JSON.stringify(settings), { mode: 0o600 });
+          try {
+            fs.linkSync(path.join(pending, 'settings.json'), path.join(user, 'settings.json'));
+          } catch (error) {
+            if (error.code !== 'EEXIST') throw error;
+          }
+        } finally {
+          fs.rmSync(pending, { recursive: true, force: true });
+        }
+      - "{{ homeautomation_sillytavern_default_model }}"
+    command_handling: correct
+    detach: false
+    cleanup: true
+    state: started
+  become: true
+
+# The published loopback port reaches the bridge container from the Docker gateway.
+# Whitelist the actual gateway instead of a subnet or a host-specific address.
+- name: Read the shared model network's gateways
+  community.docker.docker_network_info:
+    name: "{{ homeautomation_external_network.default.name }}"
+  register: homeautomation_sillytavern_network
+  become: true
+
+- name: Require the shared model network
+  ansible.builtin.assert:
+    that:
+      - homeautomation_sillytavern_network.exists or ansible_check_mode
+    fail_msg: Start the homeautomation and LLM containers before installing SillyTavern.
+    quiet: true
+  become: false
+
+- name: Start the SillyTavern Docker container
+  when: not ansible_check_mode or homeautomation_sillytavern_network.exists
+  become: true
+  vars:
+    sillytavern_base_volumes:
+      - "{{ homeautomation_sillytavern_required_volumes.config }}:/home/node/app/config"
+      - "{{ homeautomation_sillytavern_required_volumes.data }}:/home/node/app/data"
+      - "{{ homeautomation_sillytavern_required_volumes.plugins }}:/home/node/app/plugins"
+      - "{{ homeautomation_sillytavern_required_volumes.extensions }}:/home/node/app/public/scripts/extensions/third-party"
+      - "{{ homeautomation_sillytavern_required_volumes.backups }}:/home/node/app/backups"
+    sillytavern_gateways: >-
+      {{ homeautomation_sillytavern_network.network.IPAM.Config
+         | selectattr('Gateway', 'defined') | map(attribute='Gateway') | reject('equalto', '') | list }}
+  community.docker.docker_compose_v2:
+    project_name: homeautomation-sillytavern
+    pull: always
+    remove_orphans: true
+    definition:
+      networks: "{{ homeautomation_external_network }}"
+      services:
+        sillytavern:
+          container_name: sillytavern
+          image: "{{ homeautomation_sillytavern_docker_image }}"
+          cap_drop: "{{ homeautomation_unprivileged_cap_drop }}"
+          user: "{{ homeautomation_sillytavern_uid }}:{{ homeautomation_sillytavern_uid }}"
+          environment:
+            HOME: /tmp
+            SILLYTAVERN_BROWSERLAUNCH_ENABLED: "false"
+            SILLYTAVERN_HEARTBEATINTERVAL: "30"
+            SILLYTAVERN_WHITELISTMODE: "true"
+            SILLYTAVERN_WHITELISTDOCKERHOSTS: "false"
+            SILLYTAVERN_WHITELIST: "{{ (['127.0.0.1', '::1'] + sillytavern_gateways) | to_json }}"
+            SILLYTAVERN_EXTENSIONS_MODELS_AUTODOWNLOAD: "false"
+          healthcheck:
+            test: ["CMD", "node", "src/healthcheck.js"]
+            interval: 30s
+            timeout: 10s
+            start_period: 30s
+            retries: 3
+          logging: "{{ homeautomation_default_logging }}"
+          ports:
+            - "127.0.0.1:{{ homeautomation_sillytavern_port }}:8000"
+          restart: unless-stopped
+          security_opt: "{{ homeautomation_no_new_privileges }}"
+          volumes: "{{ homeautomation_common_volumes + sillytavern_base_volumes }}"
+  notify: Update /etc/hosts

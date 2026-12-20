@@ -14,6 +14,7 @@ homeautomation_install_memryx: false
 homeautomation_install_marketplace: false
 homeautomation_install_pythonmatterserver: false
 homeautomation_install_router_kva_sample: false
+homeautomation_install_sillytavern: false
 homeautomation_install_voice: false
 homeautomation_ipv6_enabled: true
 
@@ -360,6 +361,18 @@ homeautomation_librechat_playwright_image: >-
   mcr.microsoft.com/playwright/mcp:v0.0.88@sha256:e2b408bd18452f9fcdbdda0d00c8377c430aaa6525cdc647e06557e4ec240fd3
 homeautomation_librechat_ha_proxy_image: >-
   docker.io/library/nginx:stable@sha256:2ece2c0e9b7e6585b9877609bb3d843d8fd336abc61a05b5b11661e313fdc442
+
+# SillyTavern
+homeautomation_sillytavern_docker_image: ghcr.io/sillytavern/sillytavern:1.19.1@sha256:660d1a23c70517fa6d5b9b76f4456ee11f002cd911007d838569e4a771a096bc
+homeautomation_sillytavern_port: 8000
+homeautomation_sillytavern_uid: "10013"
+homeautomation_sillytavern_default_model: "{{ homeautomation_librechat_default_model }}"
+homeautomation_sillytavern_required_volumes:
+  config: /var/docker-volumes/homeautomation/sillytavern/config
+  data: /var/docker-volumes/homeautomation/sillytavern/data
+  plugins: /var/docker-volumes/homeautomation/sillytavern/plugins
+  extensions: /var/docker-volumes/homeautomation/sillytavern/extensions
+  backups: /var/docker-volumes/homeautomation/sillytavern/backups
 
 # OpenWebUI
 # The proxy reaches it over loopback, in front of its trusted_networks and basic auth.

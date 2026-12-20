@@ -117,6 +117,7 @@
         - llm
         - matter
         - mosquitto
+        - sillytavern
         - voice
 
     # Before the imports below, so a removed component releases its name, ports
@@ -153,6 +154,11 @@
       ansible.builtin.import_tasks: docker_librechat.yml
       tags: librechat
       when: homeautomation_install_librechat | bool
+
+    - name: Import SillyTavern Docker tasks
+      ansible.builtin.import_tasks: docker_sillytavern.yml
+      tags: sillytavern
+      when: homeautomation_install_sillytavern | bool
 
     # Before the matter server containers.
     - name: Import OTBR Docker tasks
