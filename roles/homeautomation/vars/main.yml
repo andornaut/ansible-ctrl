@@ -91,6 +91,10 @@ homeautomation_service_account_uids: >-
 
 homeautomation_tz: "{{ homeautomation_system_timezone.stdout.strip() }}"
 
+homeautomation_wyoming_stt_bridge_address: "wyoming-stt-bridge:{{ homeautomation_wyoming_stt_bridge_port }}"
+homeautomation_wyoming_stt_bridge_url: "http://{{ homeautomation_wyoming_stt_bridge_address }}"
+homeautomation_sillytavern_speech_extension_path: "{{ homeautomation_sillytavern_required_volumes.extensions }}/Extension-Speech-Recognition"
+
 # Both, the dashboard reading them as a pair and enabling nothing when either is
 # empty. Named for what it reports rather than for a preference.
 homeautomation_esphome_auth_configured: >-
@@ -152,6 +156,10 @@ homeautomation_teardown:
     containers: [openwakeword, microwakeword, piper, whisper]
   - install: "{{ homeautomation_install_voice | bool and homeautomation_install_wyoming_openai_gateway | bool }}"
     containers: [wyoming-openai-gateway]
+  - install: >-
+      {{ homeautomation_install_voice | bool and homeautomation_install_wyoming_openai_gateway | bool
+         and homeautomation_install_wyoming_stt_bridge | bool }}
+    containers: [wyoming-stt-bridge]
   # Serves either matter stack, so it goes only when both do.
   - install: "{{ homeautomation_install_matterjs | bool or homeautomation_install_pythonmatterserver | bool }}"
     containers: [otbr]

@@ -33,6 +33,20 @@ endpoints:
       titleConvo: true
       titleModel: current_model
 
+{% if homeautomation_install_wyoming_stt_bridge | bool %}
+speech:
+  stt:
+    allowedAddresses:
+      - {{ homeautomation_wyoming_stt_bridge_address | to_json }}
+    openai:
+      url: {{ (homeautomation_wyoming_stt_bridge_url ~ '/v1/audio/transcriptions') | to_json }}
+      apiKey: local-placeholder
+      model: auto
+  speechTab:
+    speechToText:
+      engineSTT: external
+
+{% endif %}
 mcpSettings:
   allowedDomains:
     - http://librechat-brave:8080

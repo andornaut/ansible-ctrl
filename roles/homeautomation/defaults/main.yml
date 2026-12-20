@@ -17,6 +17,7 @@ homeautomation_install_router_kva_sample: false
 homeautomation_install_sillytavern: false
 homeautomation_install_voice: false
 homeautomation_install_wyoming_openai_gateway: false
+homeautomation_install_wyoming_stt_bridge: false
 homeautomation_ipv6_enabled: true
 
 # adb-auto-enable
@@ -400,6 +401,9 @@ homeautomation_sillytavern_port: 8000
 homeautomation_sillytavern_check_forwarded_client: true
 homeautomation_sillytavern_uid: "10013"
 homeautomation_sillytavern_default_model: "{{ homeautomation_librechat_default_model }}"
+homeautomation_sillytavern_speech_extension_version: 7812b1df5304634571237e91bd69be2c357fad95
+# INFO (1), WARN (2), or ERROR (3) while speech recognition is enabled.
+homeautomation_sillytavern_speech_log_level: 1
 homeautomation_sillytavern_required_volumes:
   config: /var/docker-volumes/homeautomation/sillytavern/config
   data: /var/docker-volumes/homeautomation/sillytavern/data
@@ -450,3 +454,8 @@ homeautomation_whisper_gid: "10008"
 homeautomation_wyoming_openai_gateway_docker_image: >-
   ghcr.io/archmonger/wyoming-openai-gateway:v0.2.1@sha256:a97476ae6eff2535542b8cc3c89726e4433df09a2abe9f8dd8e0eea149d7c6f7
 homeautomation_wyoming_openai_gateway_uid: "10014"
+
+# Wyoming STT Bridge: the locally built adapter forwards both chat clients to
+# the Wyoming OpenAI Gateway. Supply the reviewed local Docker image on the host.
+homeautomation_wyoming_stt_bridge_docker_image: ""
+homeautomation_wyoming_stt_bridge_port: 8080

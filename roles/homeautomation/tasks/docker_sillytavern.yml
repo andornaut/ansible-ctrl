@@ -18,6 +18,59 @@
     service_account_paths: "{{ homeautomation_sillytavern_required_volumes.values() | list }}"
     service_account_mode: "0700"
 
+- name: Configure the SillyTavern speech recognition extension
+  when: homeautomation_install_wyoming_stt_bridge | bool
+  block:
+    - name: Require a speech-safe minimum log level
+      ansible.builtin.assert:
+        that:
+          - homeautomation_sillytavern_speech_log_level | int in [1, 2, 3]
+        fail_msg: Use INFO, WARN or ERROR while SillyTavern speech recognition is enabled.
+        quiet: true
+      become: false
+
+    - name: Check the global Speech Recognition extension
+      ansible.builtin.stat:
+        path: "{{ homeautomation_sillytavern_speech_extension_path }}"
+      register: homeautomation_sillytavern_speech_extension
+      become: true
+
+    - name: Check whether the Speech Recognition extension is role-managed
+      ansible.builtin.stat:
+        path: "{{ homeautomation_sillytavern_speech_extension_path }}/.ansible-managed-speech-recognition"
+      register: homeautomation_sillytavern_speech_extension_managed
+      become: true
+
+    # SillyTavern prefers user-installed copies over global ones. Leave any
+    # existing unmanaged global checkout alone as well.
+    - name: Install the pinned Speech Recognition extension
+      when: >-
+        not homeautomation_sillytavern_speech_extension.stat.exists
+        or (homeautomation_sillytavern_speech_extension.stat.isdir | default(false)
+            and homeautomation_sillytavern_speech_extension_managed.stat.exists)
+      block:
+        - name: Check out the official Speech Recognition extension
+          ansible.builtin.git:
+            repo: https://github.com/SillyTavern/Extension-Speech-Recognition.git
+            dest: "{{ homeautomation_sillytavern_speech_extension_path }}"
+            version: "{{ homeautomation_sillytavern_speech_extension_version }}"
+            force: false
+          become: true
+          become_user: sillytavern
+          environment:
+            GIT_TERMINAL_PROMPT: "0"
+
+        - name: Mark the Speech Recognition extension as role-managed
+          ansible.builtin.file:
+            path: "{{ homeautomation_sillytavern_speech_extension_path }}/.ansible-managed-speech-recognition"
+            state: touch
+            mode: "0600"
+            access_time: preserve
+            modification_time: preserve
+          become: true
+          become_user: sillytavern
+          when: not ansible_check_mode
+
 # Use the exact image's bundled default settings to retain its presets and UI defaults.
 # An existing profile belongs to the user, including its endpoint and selected model.
 - name: Check for the initial SillyTavern settings
@@ -49,6 +102,16 @@
         settings.oai_settings.custom_url = 'http://llamacpp:8080/v1';
         settings.oai_settings.custom_model = process.argv[1];
         settings.power_user.auto_connect = true;
+        const speechUrl = process.argv[2];
+        if (speechUrl) {
+          settings.textgenerationwebui_settings.server_urls ??= {};
+          settings.textgenerationwebui_settings.server_urls.koboldcpp = speechUrl;
+          Object.assign(settings.extension_settings.speech_recognition, {
+            currentProvider: 'KoboldCpp',
+            messageMode: 'append',
+            voiceActivationEnabled: false,
+          });
+        }
         const user = 'data/default-user';
         fs.mkdirSync(user, { recursive: true, mode: 0o700 });
         const pending = fs.mkdtempSync(path.join(user, '.settings-'));
@@ -63,6 +126,7 @@
           fs.rmSync(pending, { recursive: true, force: true });
         }
       - "{{ homeautomation_sillytavern_default_model }}"
+      - "{{ homeautomation_wyoming_stt_bridge_url if homeautomation_install_wyoming_stt_bridge | bool else '' }}"
     command_handling: correct
     detach: false
     cleanup: true
@@ -98,6 +162,16 @@
     sillytavern_gateways: >-
       {{ homeautomation_sillytavern_network.network.IPAM.Config
          | selectattr('Gateway', 'defined') | map(attribute='Gateway') | reject('equalto', '') | list }}
+    sillytavern_base_environment:
+      HOME: /tmp
+      SILLYTAVERN_BROWSERLAUNCH_ENABLED: "false"
+      SILLYTAVERN_HEARTBEATINTERVAL: "30"
+      SILLYTAVERN_WHITELISTMODE: "true"
+      SILLYTAVERN_ENABLEFORWARDEDWHITELIST: >-
+        {{ homeautomation_sillytavern_check_forwarded_client | bool | ternary('true', 'false') }}
+      SILLYTAVERN_WHITELISTDOCKERHOSTS: "false"
+      SILLYTAVERN_WHITELIST: "{{ (['127.0.0.1', '::1'] + sillytavern_gateways) | to_json }}"
+      SILLYTAVERN_EXTENSIONS_MODELS_AUTODOWNLOAD: "false"
   community.docker.docker_compose_v2:
     project_name: homeautomation-sillytavern
     pull: always
@@ -110,16 +184,11 @@
           image: "{{ homeautomation_sillytavern_docker_image }}"
           cap_drop: "{{ homeautomation_unprivileged_cap_drop }}"
           user: "{{ homeautomation_sillytavern_uid }}:{{ homeautomation_sillytavern_uid }}"
-          environment:
-            HOME: /tmp
-            SILLYTAVERN_BROWSERLAUNCH_ENABLED: "false"
-            SILLYTAVERN_HEARTBEATINTERVAL: "30"
-            SILLYTAVERN_WHITELISTMODE: "true"
-            SILLYTAVERN_ENABLEFORWARDEDWHITELIST: >-
-              {{ homeautomation_sillytavern_check_forwarded_client | bool | ternary('true', 'false') }}
-            SILLYTAVERN_WHITELISTDOCKERHOSTS: "false"
-            SILLYTAVERN_WHITELIST: "{{ (['127.0.0.1', '::1'] + sillytavern_gateways) | to_json }}"
-            SILLYTAVERN_EXTENSIONS_MODELS_AUTODOWNLOAD: "false"
+          # The KoboldCpp transcription endpoint logs transcripts at DEBUG.
+          environment: >-
+            {{ sillytavern_base_environment | combine(
+                 {'SILLYTAVERN_LOGGING_MINLOGLEVEL': homeautomation_sillytavern_speech_log_level | string}
+                 if homeautomation_install_wyoming_stt_bridge | bool else {}) }}
           healthcheck:
             test: ["CMD", "node", "src/healthcheck.js"]
             interval: 30s

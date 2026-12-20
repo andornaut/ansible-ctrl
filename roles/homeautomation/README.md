@@ -34,6 +34,7 @@ Optional components require their `homeautomation_install_*` flags, even when se
 | otbr                                                              | Host sysctls the border router needs, gated on either Matter flag. The OTBR container is under `matter`                                                                                  |
 | router-kva-sample                                                 | The [router kernel address space sampler](#router-kernel-address-space-sampler), gated on `homeautomation_install_router_kva_sample`                                                     |
 | sillytavern                                                       | [SillyTavern](https://docs.sillytavern.app/) with the shared llama.cpp backend                                                                                                           |
+| stt_bridge                                                        | Private [Wyoming STT Bridge](#shared-speech-recognition) for chat client speech recognition, also applied by `voice`                                                                   |
 | teardown                                                          | Remove the containers and host files of components this host does not install                                                                                                            |
 | voice                                                             | [Piper](https://github.com/rhasspy/piper) TTS, [Whisper](https://github.com/OHF-Voice/wyoming-faster-whisper) STT, optional [Wyoming OpenAI Gateway](https://github.com/Archmonger/Wyoming-OpenAI-Gateway) |
 
@@ -115,6 +116,7 @@ published host port. A loopback bind in the table describes that host publicatio
 | piper              | bridge  | 10200 | Wyoming  | Text-to-speech, also on host loopback                                              |
 | whisper            | bridge  | 10300 | Wyoming  | Speech-to-text, also on host loopback                                              |
 | wyoming-openai-gateway | bridge | 8555 | HTTP    | OpenAI-compatible transcription using the existing Wyoming server                 |
+| wyoming-stt-bridge | bridge | 8080 | HTTP | Chat client transcription adapter |
 
 The gateway has no published port and uses the same recognizer and model as Home Assistant.
 Its released image decodes WAV, MP3, FLAC and Ogg Vorbis. Clients recording Opus or AAC need to
@@ -122,8 +124,8 @@ normalize audio to a supported format before submitting it to `/v1/audio/transcr
 
 ## Container hardening
 
-Per-service values are in [defaults/main.yml](./defaults/main.yml). Each non-root container runs as its own host
-account with a fixed uid, `cap_drop: ALL` and `no-new-privileges`.
+Per-service values are in [defaults/main.yml](./defaults/main.yml). Each non-root container uses a fixed uid,
+`cap_drop: ALL` and `no-new-privileges`. Containers with bind-mounted data also have a dedicated host account.
 
 | Constraint                                   | Detail                                                                                                                                                                                                                                             |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -177,6 +179,27 @@ defaults to the LibreChat model. The shared server provides model discovery, inf
 its existing context limits. SillyTavern keeps its own chats, characters, settings and
 extensions in persistent volumes. Role runs preserve existing user settings. Automatic
 extension model downloads are disabled.
+
+### Shared speech recognition
+
+Enable `homeautomation_install_wyoming_stt_bridge` alongside
+`homeautomation_install_voice` and `homeautomation_install_wyoming_openai_gateway`.
+Supply the reviewed local adapter image in `homeautomation_wyoming_stt_bridge_docker_image`.
+The bridge normalizes browser recordings and exposes both the OpenAI and KoboldCpp
+transcription APIs privately on the shared Docker network. Home Assistant, LibreChat and
+SillyTavern use the same Wyoming speech recognizer.
+
+LibreChat uses the OpenAI-compatible transcription URL when external STT is selected.
+The role installs the pinned official [Speech Recognition extension](https://github.com/SillyTavern/Extension-Speech-Recognition)
+globally in SillyTavern and preconfigures its KoboldCpp provider for a fresh default-user profile. Existing
+profiles retain their settings. Enable the extension's KoboldCpp provider and set its
+KoboldCpp URL to `http://wyoming-stt-bridge:8080` in the Text Completion API connection
+settings, then return to the existing Chat Completion connection. The role leaves unmanaged
+extension copies and profile choices intact.
+
+SillyTavern logs transcript content at DEBUG. With the bridge enabled, the role sets
+`homeautomation_sillytavern_speech_log_level` to INFO by default. WARN (2) and ERROR (3)
+can be set on the host.
 
 ### Conversation agent
 

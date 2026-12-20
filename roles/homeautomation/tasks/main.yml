@@ -118,6 +118,7 @@
         - matter
         - mosquitto
         - sillytavern
+        - stt_bridge
         - voice
 
     # Before the imports below, so a removed component releases its name, ports
@@ -149,6 +150,22 @@
       ansible.builtin.import_tasks: docker_llm.yml
       tags: llm
       when: homeautomation_install_llm | bool
+
+    # Before the chat clients, which can share the voice stack through the bridge.
+    - name: Import Voice Docker tasks
+      ansible.builtin.import_tasks: docker_voice.yml
+      tags: voice
+      when: homeautomation_install_voice | bool
+
+    - name: Import Wyoming OpenAI Gateway Docker tasks
+      ansible.builtin.import_tasks: docker_wyoming_openai_gateway.yml
+      tags: voice
+      when: homeautomation_install_wyoming_openai_gateway | bool
+
+    - name: Import Wyoming STT Bridge Docker tasks
+      ansible.builtin.import_tasks: docker_wyoming_stt_bridge.yml
+      tags: [voice, stt_bridge]
+      when: homeautomation_install_wyoming_stt_bridge | bool
 
     - name: Import LibreChat Docker tasks
       ansible.builtin.import_tasks: docker_librechat.yml
@@ -191,16 +208,6 @@
       ansible.builtin.import_tasks: docker_hamcp.yml
       tags: hamcp
       when: homeautomation_install_hamcp | bool
-
-    - name: Import Voice Docker tasks
-      ansible.builtin.import_tasks: docker_voice.yml
-      tags: voice
-      when: homeautomation_install_voice | bool
-
-    - name: Import Wyoming OpenAI Gateway Docker tasks
-      ansible.builtin.import_tasks: docker_wyoming_openai_gateway.yml
-      tags: voice
-      when: homeautomation_install_wyoming_openai_gateway | bool
 
 - name: Manage community content through the Marketplace
   ansible.builtin.import_tasks: marketplace.yml

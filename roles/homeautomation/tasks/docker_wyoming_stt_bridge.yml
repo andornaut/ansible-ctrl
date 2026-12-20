@@ -1,0 +1,42 @@
+---
+- name: Require the Wyoming STT Bridge dependencies
+  ansible.builtin.assert:
+    that:
+      - homeautomation_install_voice | bool
+      - homeautomation_install_wyoming_openai_gateway | bool
+      - homeautomation_wyoming_stt_bridge_docker_image | length > 0
+      - homeautomation_wyoming_stt_bridge_port | int > 0
+      - homeautomation_wyoming_stt_bridge_port | int < 65536
+    fail_msg: Enable the voice stack and gateway, and provide the reviewed local STT Bridge image.
+    quiet: true
+  become: false
+
+- name: Start the Wyoming STT Bridge Docker container
+  community.docker.docker_compose_v2:
+    project_name: homeautomation-wyoming-stt-bridge
+    # The image is built and verified separately from this role.
+    pull: never
+    remove_orphans: true
+    definition:
+      networks: "{{ homeautomation_external_network }}"
+      services:
+        wyoming-stt-bridge:
+          container_name: wyoming-stt-bridge
+          image: "{{ homeautomation_wyoming_stt_bridge_docker_image }}"
+          cap_drop: "{{ homeautomation_unprivileged_cap_drop }}"
+          environment:
+            LISTEN_ADDR: "0.0.0.0:{{ homeautomation_wyoming_stt_bridge_port }}"
+            UPSTREAM_URL: http://wyoming-openai-gateway:8555/v1/audio/transcriptions
+          healthcheck:
+            test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:{{ homeautomation_wyoming_stt_bridge_port }}/health"]
+            interval: 30s
+            timeout: 5s
+            start_period: 5s
+            retries: 3
+          logging: "{{ homeautomation_default_logging }}"
+          read_only: true
+          restart: unless-stopped
+          security_opt: "{{ homeautomation_no_new_privileges }}"
+          user: "19001:19001"
+  become: true
+  notify: Update /etc/hosts
