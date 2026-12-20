@@ -32,6 +32,7 @@ make dev -- --tags rust
 | [qemu](https://www.qemu.org/)                                   | QEMU with OVMF and swtpm for x86 VMs, gated on `dev_install_qemu`; adds `dev_user` to `kvm`                                                                                                               |
 | [ruby](https://www.ruby-lang.org/)                              | Ruby with [chruby](https://github.com/postmodern/chruby), [ruby-install](https://github.com/postmodern/ruby-install), and `dev_ruby_version` built under `~/.rubies`, with [Bundler](https://bundler.io/) |
 | [rust](https://rust-lang.org/)                                  | Stable Rust via [rustup](https://rustup.rs/), updated every run                                                                                                                                           |
+| [vibe](https://github.com/mistralai/mistral-vibe)               | Mistral Vibe CLI, installed and upgraded with uv. See [Mistral Vibe](#mistral-vibe)                                                                                                                       |
 | [virtualbox](https://www.virtualbox.org/)                       | Virtualization platform, from Oracle's apt repo, gated on `dev_install_virtualbox`                                                                                                                        |
 | [vscode](https://code.visualstudio.com/)                        | Visual Studio Code                                                                                                                                                                                        |
 
@@ -48,6 +49,18 @@ See [defaults/main.yml](./defaults/main.yml).
 | `dev_ai_maintainer_*`, `dev_ai_attributions_*` | Cron schedule, source directories and flags of the two cron jobs                                                                                                                     |
 | `dev_ai_maintainer_project_script_path`        | Local ai-maintainer checkout that is symlinked when present, instead of a download                                                                                                   |
 | `dev_llamacpp_mcp_*`                           | Network, URLs, versions, models, readable directories and uids of the [llama.cpp MCP](#llamacpp-mcp) servers                                                                         |
+
+## Mistral Vibe
+
+The `vibe` tag installs and upgrades the CLI for `dev_user` with uv and Python 3.14.
+Vibe discovers global skills in `~/.agents/skills/` and project skills in `.agents/skills/`
+natively. Existing Claude Code links point to the same global skills.
+
+The [local managed configuration](https://docs.mistral.ai/vibe/code/cli/admin-config#local-managed-config)
+in `/etc/mistral-vibe/managed_config.toml` disables telemetry, update checks and generated Git
+commit signatures. The role retains the user's config, skills and session logs in `~/.vibe/`, whose
+directory is private. The `vibe` tag handles CLI updates. Sign in or configure a model separately.
+Faramir does not currently have a Vibe adapter.
 
 ## ai-maintainer agent
 

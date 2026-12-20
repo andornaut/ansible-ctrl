@@ -36,6 +36,12 @@
   ansible.builtin.import_tasks: python.yml
   tags: python
 
+- name: Import uv tasks
+  ansible.builtin.import_tasks: uv.yml
+  tags:
+    - python
+    - vibe
+
 - name: Import ruby tasks
   ansible.builtin.import_tasks: ruby.yml
   tags: ruby
@@ -89,6 +95,10 @@
   ansible.builtin.import_tasks: qemu.yml
   tags: qemu
   when: dev_install_qemu | bool
+
+- name: Import vibe tasks
+  ansible.builtin.import_tasks: vibe.yml
+  tags: vibe
 
 - name: Import virtualbox tasks
   ansible.builtin.import_tasks: virtualbox.yml

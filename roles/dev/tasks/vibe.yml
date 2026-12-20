@@ -1,0 +1,66 @@
+---
+- name: Create the Mistral Vibe configuration directory
+  ansible.builtin.file:
+    path: /etc/mistral-vibe
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+# Vibe loads local managed settings above user and project configuration.
+- name: Configure Mistral Vibe privacy settings
+  community.general.ini_file:
+    path: /etc/mistral-vibe/managed_config.toml
+    section: null
+    option: "{{ item }}"
+    value: "false"
+    modify_inactive_option: false
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - enable_telemetry
+    - enable_update_checks
+    - include_commit_signature
+  become: true
+  no_log: true
+  diff: false
+
+- name: Create the private Mistral Vibe home
+  ansible.builtin.file:
+    path: "{{ dev_user_home }}/.vibe"
+    state: directory
+    mode: "0700"
+  become: true
+  become_user: "{{ dev_user }}"
+
+- name: Manage the Mistral Vibe CLI
+  become: true
+  become_user: "{{ dev_user }}"
+  environment:
+    HOME: "{{ dev_user_home }}"
+    UV_SYSTEM_CERTS: "true"
+    UV_NO_PROGRESS: "true"
+  tags: slow
+  block:
+    - name: List uv tools
+      ansible.builtin.command:
+        argv:
+          - "{{ dev_user_home }}/.local/bin/uv"
+          - tool
+          - list
+      register: dev_vibe_tools
+      changed_when: false
+
+    - name: Install or upgrade Mistral Vibe CLI
+      ansible.builtin.command:
+        argv:
+          - "{{ dev_user_home }}/.local/bin/uv"
+          - tool
+          - "{{ 'upgrade' if dev_vibe_tools.stdout is search('(?m)^mistral-vibe ') else 'install' }}"
+          - --python
+          - "3.14"
+          - mistral-vibe
+      register: dev_vibe_install
+      changed_when: "'Installed ' in dev_vibe_install.stderr"
