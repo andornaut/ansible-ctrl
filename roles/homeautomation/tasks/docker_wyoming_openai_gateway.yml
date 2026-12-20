@@ -1,0 +1,48 @@
+---
+- name: Require a supported Wyoming speech backend
+  ansible.builtin.assert:
+    that:
+      - homeautomation_install_voice | bool
+      - ansible_facts['architecture'] == 'x86_64'
+    fail_msg: The Wyoming OpenAI Gateway needs the voice stack and an amd64 host.
+    quiet: true
+  become: false
+
+- name: Create the Wyoming OpenAI Gateway service account
+  ansible.builtin.include_tasks:
+    file: service_account.yml
+    apply:
+      tags: voice
+  vars:
+    service_account_name: wyoming-openai-gateway
+    service_account_uid: "{{ homeautomation_wyoming_openai_gateway_uid }}"
+    service_account_paths: []
+    service_account_mode: "0700"
+
+- name: Start the Wyoming OpenAI Gateway Docker container
+  community.docker.docker_compose_v2:
+    project_name: homeautomation-wyoming-openai-gateway
+    pull: always
+    remove_orphans: true
+    definition:
+      networks: "{{ homeautomation_external_network }}"
+      services:
+        wyoming-openai-gateway:
+          container_name: wyoming-openai-gateway
+          image: "{{ homeautomation_wyoming_openai_gateway_docker_image }}"
+          cap_drop: "{{ homeautomation_unprivileged_cap_drop }}"
+          environment:
+            STT_HOST: whisper
+            STT_PORT: "10300"
+            # The upstream INFO log contains the beginning of each transcript.
+            LOG_LEVEL: WARNING
+            DEBUG: "false"
+          logging: "{{ homeautomation_default_logging }}"
+          read_only: true
+          restart: unless-stopped
+          security_opt: "{{ homeautomation_no_new_privileges }}"
+          # FastAPI spools larger audio uploads to a temporary file.
+          tmpfs: ["/tmp:rw,nosuid,noexec,size=128m,mode=1777"]
+          user: "{{ homeautomation_wyoming_openai_gateway_uid }}:{{ homeautomation_wyoming_openai_gateway_uid }}"
+  become: true
+  notify: Update /etc/hosts

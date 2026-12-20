@@ -16,6 +16,7 @@ homeautomation_install_pythonmatterserver: false
 homeautomation_install_router_kva_sample: false
 homeautomation_install_sillytavern: false
 homeautomation_install_voice: false
+homeautomation_install_wyoming_openai_gateway: false
 homeautomation_ipv6_enabled: true
 
 # adb-auto-enable
@@ -434,7 +435,7 @@ homeautomation_piper_gid: "10007"
 # As homeautomation_piper_bind.
 homeautomation_whisper_bind: "127.0.0.1"
 homeautomation_whisper_command: "--data-dir /data --language en --stt-library auto"
-homeautomation_whisper_docker_image: rhasspy/wyoming-whisper
+homeautomation_whisper_docker_image: rhasspy/wyoming-whisper:3.13.0@sha256:7f7a34703ccf5ba6bb9343be6c9194caa9422ef2be0cdadb2ea577f092b3dfdd
 homeautomation_whisper_required_volumes:
   data: /var/docker-volumes/homeautomation/whisper/data
 homeautomation_whisper_port: 10300
@@ -442,3 +443,10 @@ homeautomation_whisper_port: 10300
 # HuggingFace model cache.
 homeautomation_whisper_uid: "10008"
 homeautomation_whisper_gid: "10008"
+
+# Wyoming OpenAI Gateway
+# The released image supports linux/amd64. It exposes an unauthenticated API on
+# the shared Docker network, so it has no published host port.
+homeautomation_wyoming_openai_gateway_docker_image: >-
+  ghcr.io/archmonger/wyoming-openai-gateway:v0.2.1@sha256:a97476ae6eff2535542b8cc3c89726e4433df09a2abe9f8dd8e0eea149d7c6f7
+homeautomation_wyoming_openai_gateway_uid: "10014"

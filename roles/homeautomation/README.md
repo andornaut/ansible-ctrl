@@ -35,7 +35,7 @@ Optional components require their `homeautomation_install_*` flags, even when se
 | router-kva-sample                                                 | The [router kernel address space sampler](#router-kernel-address-space-sampler), gated on `homeautomation_install_router_kva_sample`                                                     |
 | sillytavern                                                       | [SillyTavern](https://docs.sillytavern.app/) with the shared llama.cpp backend                                                                                                           |
 | teardown                                                          | Remove the containers and host files of components this host does not install                                                                                                            |
-| voice                                                             | [Piper](https://github.com/rhasspy/piper) TTS and [Whisper](https://github.com/OHF-Voice/wyoming-faster-whisper) STT                                                                     |
+| voice                                                             | [Piper](https://github.com/rhasspy/piper) TTS, [Whisper](https://github.com/OHF-Voice/wyoming-faster-whisper) STT, optional [Wyoming OpenAI Gateway](https://github.com/Archmonger/Wyoming-OpenAI-Gateway) |
 
 ## Variables
 
@@ -44,6 +44,7 @@ See [defaults/main.yml](./defaults/main.yml). The ones that need a decision per 
 | Variable                                                               | Purpose                                                                                                                                                                                                 |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `homeautomation_install_*`                                             | One flag per optional service                                                                                                                                                                           |
+| `homeautomation_install_wyoming_openai_gateway`                        | Enable the private HTTP transcription API on an amd64 host with the voice stack                                                                                                                         |
 | `homeautomation_*_uid`                                                 | Fixed uid of each container's service account, distinct across the role                                                                                                                                 |
 | `homeautomation_\*_port`                                               | Published host port for a bridge container or listen port for a host-networked service. `homeautomation_homeassistant_port` sets the Docker health check port. See [Container ports](#container-ports). |
 | `homeautomation_*_bind*`                                               | Listen addresses of the loopback-bound listeners. See [Container hardening](#container-hardening)                                                                                                       |
@@ -113,6 +114,11 @@ published host port. A loopback bind in the table describes that host publicatio
 | hamcp              | bridge  | 8086  | HTTP     | MCP server                                                                         |
 | piper              | bridge  | 10200 | Wyoming  | Text-to-speech, also on host loopback                                              |
 | whisper            | bridge  | 10300 | Wyoming  | Speech-to-text, also on host loopback                                              |
+| wyoming-openai-gateway | bridge | 8555 | HTTP    | OpenAI-compatible transcription using the existing Wyoming server                 |
+
+The gateway has no published port and uses the same recognizer and model as Home Assistant.
+Its released image decodes WAV, MP3, FLAC and Ogg Vorbis. Clients recording Opus or AAC need to
+normalize audio to a supported format before submitting it to `/v1/audio/transcriptions`.
 
 ## Container hardening
 

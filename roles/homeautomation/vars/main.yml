@@ -85,7 +85,8 @@ homeautomation_service_account_uids: >-
       'openwebui': homeautomation_openwebui_uid,
       'piper': homeautomation_piper_uid,
       'sillytavern': homeautomation_sillytavern_uid,
-      'whisper': homeautomation_whisper_uid}
+      'whisper': homeautomation_whisper_uid,
+      'wyoming-openai-gateway': homeautomation_wyoming_openai_gateway_uid}
      | combine(homeautomation_hamcp_instances | items2dict(key_name='name', value_name='uid')) }}
 
 homeautomation_tz: "{{ homeautomation_system_timezone.stdout.strip() }}"
@@ -149,6 +150,8 @@ homeautomation_teardown:
   # the two names once no homeautomation host has either container.
   - install: "{{ homeautomation_install_voice | bool }}"
     containers: [openwakeword, microwakeword, piper, whisper]
+  - install: "{{ homeautomation_install_voice | bool and homeautomation_install_wyoming_openai_gateway | bool }}"
+    containers: [wyoming-openai-gateway]
   # Serves either matter stack, so it goes only when both do.
   - install: "{{ homeautomation_install_matterjs | bool or homeautomation_install_pythonmatterserver | bool }}"
     containers: [otbr]
