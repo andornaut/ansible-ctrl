@@ -161,10 +161,11 @@ complete model URL list, preset mapping, projector mapping and default chat mode
 
 Enable `homeautomation_install_sillytavern` alongside `homeautomation_install_llm`.
 The web UI listens on `http://localhost:8000` by default. Its published port is loopback-only,
-and the application whitelists the Docker gateways and loopback addresses. Set
-`homeautomation_sillytavern_check_forwarded_client: false` when the loopback port is
-published through a local NGINX proxy that enforces trusted-network access. The application
-continues to check the direct Docker peer.
+and the application whitelists and trusts the Docker gateways and loopback addresses. SillyTavern
+uses NGINX's overwritten `X-Real-IP` header from trusted proxies for client identification and
+per-client rate limiting. Set `homeautomation_sillytavern_check_forwarded_client: false` when the
+loopback port is published through a local NGINX proxy that enforces trusted-network access. The
+application continues to check the direct Docker peer.
 
 Set `homeautomation_sillytavern_basic_auth` to a `username` and `password` mapping in private
 inventory to enable SillyTavern's native shared HTTP Basic Auth. An empty mapping lets the

@@ -159,7 +159,7 @@
   become: true
 
 # The published loopback port reaches the bridge container from the Docker gateway.
-# Whitelist the actual gateway instead of a subnet or a host-specific address.
+# Add only the actual gateway addresses to the whitelist and trusted proxy list.
 - name: Read the shared model network's gateways
   community.docker.docker_network_info:
     name: "{{ homeautomation_external_network.default.name }}"
@@ -187,6 +187,7 @@
     sillytavern_gateways: >-
       {{ homeautomation_sillytavern_network.network.IPAM.Config
          | selectattr('Gateway', 'defined') | map(attribute='Gateway') | reject('equalto', '') | list }}
+    sillytavern_proxy_addresses: "{{ ['127.0.0.1', '::1'] + sillytavern_gateways }}"
     sillytavern_base_environment:
       HOME: /tmp
       SILLYTAVERN_BROWSERLAUNCH_ENABLED: "false"
@@ -195,7 +196,14 @@
       SILLYTAVERN_ENABLEFORWARDEDWHITELIST: >-
         {{ homeautomation_sillytavern_check_forwarded_client | bool | ternary('true', 'false') }}
       SILLYTAVERN_WHITELISTDOCKERHOSTS: "false"
-      SILLYTAVERN_WHITELIST: "{{ (['127.0.0.1', '::1'] + sillytavern_gateways) | to_json }}"
+      SILLYTAVERN_WHITELIST: "{{ sillytavern_proxy_addresses | to_json }}"
+      # NGINX replaces X-Real-IP with the connection's source address.
+      SILLYTAVERN_FORWARDEDHEADERS_XREALIP: "true"
+      SILLYTAVERN_FORWARDEDHEADERS_XFORWARDEDFOR: "false"
+      SILLYTAVERN_FORWARDEDHEADERS_CFCONNECTINGIP: "false"
+      SILLYTAVERN_FORWARDEDHEADERS_REQUIRETRUSTEDPROXY: "true"
+      SILLYTAVERN_FORWARDEDHEADERS_TRUSTEDPROXIES: "{{ sillytavern_proxy_addresses | to_json }}"
+      SILLYTAVERN_RATELIMITING_PREFERREALIPHEADER: "true"
       SILLYTAVERN_EXTENSIONS_MODELS_AUTODOWNLOAD: "false"
     # Compose interpolates dollar signs in environment strings. The shared pair uses
     # SillyTavern's direct string comparison even if user accounts are enabled.
