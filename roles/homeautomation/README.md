@@ -196,8 +196,9 @@ for LibreChat's streaming player. The default voice is Amy, shared with Home Ass
 `homeautomation_librechat_tts_voices` also includes Cori and Ryan by default, and its first
 entry is the default selection.
 
-The role installs the pinned official [Speech Recognition extension](https://github.com/SillyTavern/Extension-Speech-Recognition)
-globally in SillyTavern and preconfigures its KoboldCpp provider for a fresh default-user profile. Existing
+The role installs the official [Speech Recognition extension](https://github.com/SillyTavern/Extension-Speech-Recognition)
+from its upstream `main` branch so SillyTavern can update it. The role installs it globally
+and preconfigures its KoboldCpp provider for a fresh default-user profile. Existing
 profiles retain their settings. Enable the extension's KoboldCpp provider and set its
 KoboldCpp URL to `http://wyoming-stt-bridge:8080` in the Text Completion API connection
 settings, then return to the existing Chat Completion connection. The role leaves unmanaged

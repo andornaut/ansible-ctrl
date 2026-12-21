@@ -350,7 +350,7 @@ homeautomation_sillytavern_check_forwarded_client: true
 homeautomation_sillytavern_basic_auth: {}
 homeautomation_sillytavern_uid: "10013"
 homeautomation_sillytavern_default_model: "{{ homeautomation_librechat_default_model }}"
-homeautomation_sillytavern_speech_extension_version: 7812b1df5304634571237e91bd69be2c357fad95
+homeautomation_sillytavern_speech_extension_version: main
 # INFO (1), WARN (2), or ERROR (3) while speech recognition is enabled.
 homeautomation_sillytavern_speech_log_level: 1
 homeautomation_sillytavern_required_volumes:

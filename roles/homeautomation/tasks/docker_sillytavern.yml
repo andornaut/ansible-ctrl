@@ -68,7 +68,7 @@
 
     # SillyTavern prefers user-installed copies over global ones. Leave any
     # existing unmanaged global checkout alone as well.
-    - name: Install the pinned Speech Recognition extension
+    - name: Install the official Speech Recognition extension
       when: >-
         not homeautomation_sillytavern_speech_extension.stat.exists
         or (homeautomation_sillytavern_speech_extension.stat.isdir | default(false)
