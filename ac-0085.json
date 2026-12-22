@@ -1,1 +1,1 @@
-{"entries":[{"at":"2026-12-22T17:00:27.652Z","crew":"ansible-ctrl","data":{"owner":"ansible-ctrl","parent":null},"kind":"work.started"}],"id":"ac-0085","repository":"ansible-ctrl","schema":1}
+{"entries":[{"at":"2026-12-22T17:00:27.652Z","crew":"ansible-ctrl","data":{"owner":"ansible-ctrl","parent":null},"kind":"work.started"},{"at":"2026-12-22T17:11:40.333Z","crew":"ansible-ctrl","data":{},"kind":"work.ready"}],"id":"ac-0085","repository":"ansible-ctrl","schema":1}
