@@ -51,3 +51,108 @@ dev_app_entry_source_dirs:
   - /var/lib/flatpak/exports/share
   - /usr/local/share
   - /usr/share
+
+dev_chrome_devtools_mcp_node_bin: "{{ dev_user_home }}/.nvm/versions/node/{{ dev_node_version }}/bin"
+
+dev_llamacpp_mcp_llm_image: >-
+  local/mcp-ollama-vllm:{{ dev_llamacpp_mcp_llm_version }}-{{
+  (lookup('ansible.builtin.file', role_path ~ '/files/mcp/local-llm/Dockerfile') | hash('sha256'))[:12] }}
+dev_llamacpp_mcp_vision_image: >-
+  local/mcp-local-vision:{{ dev_llamacpp_mcp_vision_version[:12] }}-{{
+  (lookup('ansible.builtin.file', role_path ~ '/files/mcp/local-vision/Dockerfile') | hash('sha256'))[:12] }}
+dev_llamacpp_mcp_images:
+  - dir: local-llm
+    image: "{{ dev_llamacpp_mcp_llm_image }}"
+    args: { VERSION: "{{ dev_llamacpp_mcp_llm_version }}" }
+  - dir: local-vision
+    image: "{{ dev_llamacpp_mcp_vision_image }}"
+    args: { COMMIT: "{{ dev_llamacpp_mcp_vision_version }}" }
+# /tmp is the only writable path: the root filesystem is read-only.
+dev_llamacpp_mcp_run_args:
+  - run
+  - --interactive
+  - --rm
+  - --init
+  - --cap-drop=ALL
+  - --security-opt=no-new-privileges:true
+  - --read-only
+  - --tmpfs=/tmp
+  - --network={{ dev_llamacpp_mcp_network }}
+dev_llamacpp_mcp_servers:
+  - name: local-llm
+    account: mcp-local-llm
+    uid: "{{ dev_llamacpp_mcp_llm_uid }}"
+    server:
+      command: /usr/bin/docker
+      timeout: "{{ dev_llamacpp_mcp_timeout | int }}"
+      args: >-
+        {{ dev_llamacpp_mcp_run_args
+           + ['--user=' ~ dev_llamacpp_mcp_llm_uid ~ ':' ~ dev_llamacpp_mcp_llm_uid,
+              '--env=LOCAL_BACKEND=openai',
+              '--env=LOCAL_HOST=' ~ dev_llamacpp_mcp_url,
+              '--env=LOCAL_TIMEOUT=' ~ dev_llamacpp_mcp_timeout,
+              dev_llamacpp_mcp_llm_image] }}
+  - name: local-embed
+    account: mcp-local-embed
+    uid: "{{ dev_llamacpp_mcp_embed_uid }}"
+    server:
+      command: /usr/bin/docker
+      timeout: "{{ dev_llamacpp_mcp_timeout | int }}"
+      args: >-
+        {{ dev_llamacpp_mcp_run_args
+           + ['--user=' ~ dev_llamacpp_mcp_embed_uid ~ ':' ~ dev_llamacpp_mcp_embed_uid,
+              '--env=LOCAL_BACKEND=openai',
+              '--env=LOCAL_HOST=' ~ dev_llamacpp_mcp_embed_url,
+              '--env=LOCAL_EMBED_MODEL=' ~ dev_llamacpp_mcp_embed_model,
+              '--env=LOCAL_TIMEOUT=' ~ dev_llamacpp_mcp_timeout,
+              dev_llamacpp_mcp_llm_image] }}
+  - name: local-vision
+    account: mcp-local-vision
+    uid: "{{ dev_llamacpp_mcp_vision_uid }}"
+    server:
+      command: /usr/bin/docker
+      timeout: "{{ dev_llamacpp_mcp_timeout | int }}"
+      args: >-
+        {{ dev_llamacpp_mcp_run_args
+           + ['--user=' ~ dev_llamacpp_mcp_vision_uid ~ ':' ~ dev_llamacpp_mcp_vision_uid,
+              '--env=VISION_MANAGED=0',
+              '--env=VISION_SERVER_URL=' ~ dev_llamacpp_mcp_url,
+              '--env=VISION_MODEL=' ~ dev_llamacpp_mcp_vision_model,
+              '--env=VISION_MAX_TOKENS=' ~ dev_llamacpp_mcp_vision_max_tokens,
+              '--env=VISION_TIMEOUT_MS=' ~ (dev_llamacpp_mcp_timeout | int * 1000),
+              '--env=VISION_ALLOWED_ROOTS=' ~ dev_llamacpp_mcp_vision_allowed_roots | join(':')]
+           + (dev_llamacpp_mcp_vision_groups
+              | map('extract', ansible_facts['getent_group'] | default({}))
+              | map(attribute=1) | map('regex_replace', '^', '--group-add=') | list)
+           + (dev_llamacpp_mcp_vision_allowed_roots | map('regex_replace', '^(.*)$', '--volume=\1:\1:ro') | list)
+           + [dev_llamacpp_mcp_vision_image] }}
+
+# The agent tools given the servers below. The role always installs the first four.
+dev_mcp_harnesses: "{{ ['claude', 'codex', 'pi', 'vibe'] + (['pi-roam'] if dev_install_pi_roam | bool else []) }}"
+
+# Every MCP server, by name. chrome-devtools: --isolated gives each session a throwaway
+# Chrome profile. Without --enable-automation, Chrome no longer reports navigator.webdriver,
+# which sites such as Amazon answer with an interstitial. The two --no flags keep page URLs
+# and usage statistics from being sent to Google.
+dev_mcp_servers: >-
+  {{ {'chrome-devtools': {
+        'command': dev_chrome_devtools_mcp_node_bin ~ '/node',
+        'args': [dev_chrome_devtools_mcp_node_bin ~ '/chrome-devtools-mcp',
+                 '--isolated',
+                 '--ignoreDefaultChromeArg=--enable-automation',
+                 '--no-usage-statistics',
+                 '--no-performance-crux']},
+      'playwright': {
+        'command': '/usr/bin/docker',
+        'args': ['run', '-i', '--rm', '--init',
+                 '--network=' ~ dev_playwright_mcp_network,
+                 '--cap-drop=ALL',
+                 '--security-opt=no-new-privileges:true',
+                 '--cpus=' ~ dev_playwright_mcp_cpus,
+                 '--memory=' ~ dev_playwright_mcp_memory,
+                 dev_playwright_mcp_docker_image,
+                 '--isolated']}}
+     | combine(dict(dev_llamacpp_mcp_servers | map(attribute='name')
+                    | zip(dev_llamacpp_mcp_servers | map(attribute='server')))
+               if dev_install_llamacpp_mcp | bool else {})
+     | combine(dev_mcp_extra_servers) }}

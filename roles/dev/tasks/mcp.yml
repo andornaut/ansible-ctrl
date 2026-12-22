@@ -1,0 +1,200 @@
+---
+# The apt node is older than chrome-devtools-mcp's engines range, so it installs into
+# dev_node_version's nvm tree and is started by absolute path, whatever PATH the
+# agent tool has.
+- name: Install chrome-devtools-mcp for {{ dev_user }}
+  become: true
+  become_user: "{{ dev_user }}"
+  environment:
+    HOME: "{{ dev_user_home }}"
+    PATH: "{{ dev_chrome_devtools_mcp_node_bin }}:/usr/local/bin:/usr/bin:/bin"
+  block:
+    - name: Probe for Node {{ dev_node_version }}
+      ansible.builtin.include_tasks: ../../base/tasks/require_tools.yml
+      vars:
+        require_tools:
+          - name: node {{ dev_node_version }} and its npm
+            probe: "{{ dev_chrome_devtools_mcp_node_bin }}/node --version && {{ dev_chrome_devtools_mcp_node_bin }}/npm --version"
+            hint: "It comes from this role's javascript tag: make dev -- --tags javascript"
+
+    - name: Install chrome-devtools-mcp
+      community.general.npm:
+        name: chrome-devtools-mcp
+        global: true
+        state: latest
+        executable: "{{ dev_chrome_devtools_mcp_node_bin }}/npm"
+
+# Pulled here because the agent tools time out while a first `docker run` pulls it. A host
+# without Docker for this account keeps the entry, which fails to start.
+- name: Probe for docker access for Playwright
+  ansible.builtin.command:
+    cmd: docker info
+  register: dev_playwright_mcp_docker
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  become: true
+  become_user: "{{ dev_user }}"
+
+- name: Pull the Playwright MCP image
+  community.docker.docker_image_pull:
+    name: "{{ dev_playwright_mcp_docker_image }}"
+    pull: not_present
+  when: dev_playwright_mcp_docker.rc == 0
+  become: true
+  become_user: "{{ dev_user }}"
+
+# Each server runs per session as a container of its own account, reaching the
+# homeautomation role's llama.cpp containers by name on its network: local-llm takes any
+# model the router lists and is text only, local-embed serves embeddings, and local-vision
+# reads images and PDFs under read-only mounts of its allowed roots. The image tags carry a
+# hash of the Dockerfile, so editing one rebuilds it and updates the servers using it.
+- name: Install the llama.cpp MCP servers
+  when: dev_install_llamacpp_mcp | bool
+  block:
+    - name: Probe for docker access as {{ dev_user }}
+      become: true
+      become_user: "{{ dev_user }}"
+      block:
+        - name: Probe for docker access
+          ansible.builtin.include_tasks: ../../base/tasks/require_tools.yml
+          vars:
+            require_tools:
+              - name: docker, for {{ dev_user }}
+                probe: docker info >/dev/null
+                hint: "{{ dev_user }} must be in the docker group, from the docker role"
+
+    - name: Create the MCP server accounts and build their images
+      become: true
+      block:
+        # The container takes a group by number: the image has none of the host's names.
+        - name: Read the host groups
+          ansible.builtin.getent:
+            database: group
+
+        - name: Require the groups local-vision joins
+          ansible.builtin.assert:
+            that: item in ansible_facts['getent_group']
+            fail_msg: "{{ item }}, in dev_llamacpp_mcp_vision_groups, is not a group on this host."
+            quiet: true
+          loop: "{{ dev_llamacpp_mcp_vision_groups }}"
+
+        - name: Create the MCP server groups
+          ansible.builtin.group:
+            name: "{{ item.account }}"
+            gid: "{{ item.uid }}"
+          loop: "{{ dev_llamacpp_mcp_servers }}"
+          loop_control:
+            label: "{{ item.account }}"
+
+        # No home and no shell: nothing logs in as these, they only run the containers.
+        - name: Create the MCP server accounts
+          ansible.builtin.user:
+            name: "{{ item.account }}"
+            uid: "{{ item.uid }}"
+            group: "{{ item.account }}"
+            home: /nonexistent
+            create_home: false
+            shell: /usr/sbin/nologin
+          loop: "{{ dev_llamacpp_mcp_servers }}"
+          loop_control:
+            label: "{{ item.account }}"
+
+        # Traverse only: local-vision opens a named file that is world-readable and cannot
+        # list the root itself.
+        - name: Let local-vision traverse its allowed roots
+          ansible.posix.acl:
+            path: "{{ item }}"
+            entity: mcp-local-vision
+            etype: user
+            permissions: x
+            state: present
+          loop: "{{ dev_llamacpp_mcp_vision_allowed_roots }}"
+
+        - name: Create a temporary directory for the MCP image builds
+          ansible.builtin.tempfile:
+            state: directory
+          register: dev_llamacpp_mcp_build_tmp
+          check_mode: false
+
+        - name: Copy the MCP Dockerfiles
+          ansible.builtin.copy:
+            src: mcp/{{ item.dir }}/Dockerfile
+            dest: "{{ dev_llamacpp_mcp_build_tmp.path }}/{{ item.dir }}/"
+            mode: "0644"
+          loop: "{{ dev_llamacpp_mcp_images }}"
+          loop_control:
+            label: "{{ item.dir }}"
+
+        - name: Build the MCP images
+          community.docker.docker_image:
+            name: "{{ item.image }}"
+            source: build
+            build:
+              path: "{{ dev_llamacpp_mcp_build_tmp.path }}/{{ item.dir }}"
+              args: "{{ item.args }}"
+              pull: true
+          loop: "{{ dev_llamacpp_mcp_images }}"
+          loop_control:
+            label: "{{ item.image }}"
+      always:
+        - name: Remove the MCP build directory
+          ansible.builtin.file:
+            path: "{{ dev_llamacpp_mcp_build_tmp.path }}"
+            state: absent
+          when: dev_llamacpp_mcp_build_tmp.path is defined
+          check_mode: false
+
+- name: Install the TOML library the configurator uses
+  ansible.builtin.apt:
+    name: python3-tomlkit
+    state: latest
+    update_cache: true
+  become: true
+
+# Retried because a running tool may write its own file at the same moment.
+- name: Configure the MCP servers of the agent tools
+  ansible.builtin.script:
+    cmd: >-
+      configure-mcp-servers.py
+      --home {{ dev_user_home | quote }}
+      {{ dev_mcp_harnesses | map('regex_replace', '^', '--harness=') | join(' ') }}
+      --servers {{ dev_mcp_servers | to_json | quote }}
+      {{ '--check' if ansible_check_mode else '' }}
+    executable: /usr/bin/python3
+  register: dev_mcp_configuration
+  changed_when: (dev_mcp_configuration.stdout | from_json).changed | length > 0
+  until: dev_mcp_configuration is succeeded
+  retries: 3
+  delay: 2
+  check_mode: false
+  no_log: true
+  diff: false
+  become: true
+  become_user: "{{ dev_user }}"
+  environment:
+    HOME: "{{ dev_user_home }}"
+
+# CLEANUP (added 2026-12-21): lock files of the former Playwright configurator. Delete once
+# every host in the dev group has converged.
+- name: Remove the former Playwright configurator's lock files
+  ansible.builtin.file:
+    path: "{{ dev_user_home }}/{{ item }}.playwright.lock"
+    state: absent
+  loop:
+    - .claude.json
+    - .codex/config.toml
+  become: true
+  become_user: "{{ dev_user }}"
+
+# CLEANUP (added 2026-10-22): the host installs the llama.cpp MCP servers had before they
+# ran in containers. Delete once every dev host with dev_install_llamacpp_mcp has converged.
+- name: Remove the host installs of the llama.cpp MCP servers
+  ansible.builtin.file:
+    path: "{{ dev_user_home }}/.local/share/{{ item }}"
+    state: absent
+  loop:
+    - mcp-ollama-vllm
+    - mcp-local-vision
+  become: true
+  become_user: "{{ dev_user }}"

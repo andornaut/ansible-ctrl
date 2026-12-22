@@ -105,6 +105,11 @@
   ansible.builtin.import_tasks: vibe.yml
   tags: vibe
 
+# After every agent tool, whose files it writes.
+- name: Import mcp tasks
+  ansible.builtin.import_tasks: mcp.yml
+  tags: mcp
+
 - name: Import virtualbox tasks
   ansible.builtin.import_tasks: virtualbox.yml
   tags: virtualbox

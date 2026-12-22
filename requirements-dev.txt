@@ -15,3 +15,6 @@ ruff==0.17.8
 # the binary, so pinning it here puts the version under the same manifest as the
 # rest and leaves a local run checking against what the gate checks against.
 shellcheck-py==0.12.0.1
+# What roles/dev/files/configure-mcp-servers.py edits TOML with, for its unit tests. The hosts
+# take python3-tomlkit from apt.
+tomlkit==0.15.3

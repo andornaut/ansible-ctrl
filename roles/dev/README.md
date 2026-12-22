@@ -61,7 +61,6 @@ The [local managed configuration](https://docs.mistral.ai/vibe/code/cli/admin-co
 in `/etc/mistral-vibe/managed_config.toml` disables telemetry, update checks and generated Git
 commit signatures. The role retains the user's config, skills and session logs in `~/.vibe/`, whose
 directory is private. The `vibe` tag handles CLI updates. Sign in or configure a model separately.
-Faramir does not currently have a Vibe adapter.
 
 ## Pi Roam
 
@@ -87,18 +86,34 @@ Set `dev_ai_maintainer_agent_command` and `dev_ai_maintainer_agent_flags` in inv
 ai-maintainer splits both values into arguments and appends the prompt as the last argument. The launcher
 must print the response to stdout. Cron includes `dev_user`'s `~/.local/bin` in its PATH.
 
-## Playwright MCP
+## MCP servers
 
-The `claude` and `codex` tags configure each harness's user-scoped Docker Playwright registration.
-`dev_playwright_mcp_cpus` defaults to four CPUs per container; `dev_playwright_mcp_docker_image`
-pins the image for a missing registration. Existing image versions, network/security arguments and
-other settings are preserved. Other MCP registrations and authentication are unchanged.
+The `mcp` tag gives Claude Code, Codex, Pi, Pi Roam and Vibe the same MCP servers: `chrome-devtools`, `playwright`, the
+[llama.cpp servers](#llamacpp-mcp) and `dev_mcp_extra_servers`. No standard file is read by all of them, so the role
+writes each tool's own. Skills need no such step: `~/.agents/skills` serves Codex, Pi and Pi Roam directly.
 
-This configures future MCP launches. It does not update or restart running containers.
+| Tool        | File                                     |
+| ----------- | ---------------------------------------- |
+| Claude Code | `~/.claude.json`                         |
+| Codex       | `~/.codex/config.toml`                   |
+| Pi          | `~/.pi/agent/mcp.json`                   |
+| Pi Roam     | `~/.config/pi/server/default/mcp.json`   |
+| Vibe        | `~/.vibe/config.toml`                    |
+| The list    | `~/.agents/mcp.json`, rewritten each run |
+
+| Subject         | Detail                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Your own        | A server the list does not name stays, and so do other settings, such as `env` or `enabled`, on one it does         |
+| Removal         | A server dropped from the list is removed from every tool. `~/.agents/mcp.json` records which ones the role added   |
+| Extra servers   | `dev_mcp_extra_servers: {name: {url: http://...}}`. Never put a credential in it. Pi Roam refuses headers and `env` |
+| Reach           | Each server is available in every project. One without authentication, such as ha-mcp, is open to all these tools   |
+| Playwright      | `dev_playwright_mcp_*` sets its image, CPUs, memory and Docker network                                              |
+| Running session | A session started before the change keeps its servers                                                               |
+| Check           | `claude mcp list`, `codex mcp list`, `pi mcp list`, `pi-roam config check`                                          |
 
 ## llama.cpp MCP
 
-Gated on `dev_install_llamacpp_mcp` under the `claude` tag. Three servers are registered at user scope for the
+Gated on `dev_install_llamacpp_mcp` under the `mcp` tag. Three servers reach the
 [homeautomation](../homeautomation/README.md) role's llama.cpp containers. Each runs per session as
 `docker run --rm` of a locally built image, under a host account of its own:
 
@@ -114,7 +129,7 @@ Gated on `dev_install_llamacpp_mcp` under the `claude` tag. Three servers are re
 | File access    | Only local-vision mounts anything: each allowed root, read-only at its own path. It reads what `other` or a group in `dev_llamacpp_mcp_vision_groups` can, gitignored files in that group's checkouts included |
 | Root ACLs      | Each allowed root carries `user:mcp-local-vision:--x`, so the account can open a named file in a root it has no group on but cannot list it                                                                    |
 | Docker access  | `dev_user` starts the containers, so it must be in the `docker` group                                                                                                                                          |
-| Image tags     | The version plus a hash of the Dockerfile. Editing either rebuilds the image and re-registers its servers. Superseded images are not removed                                                                   |
+| Image tags     | The version plus a hash of the Dockerfile. Editing either rebuilds the image and updates its servers. Superseded images are not removed                                                                        |
 | Model swap     | `LLAMA_ARG_MODELS_MAX` is 1, so naming a different model unloads the resident one, Assist's and Frigate's included                                                                                             |
 | Temperature    | `local_ask` sends `temperature: 0` unless the call sets one, overriding a model preset's sampler                                                                                                               |
 | Output budget  | A thinking model spends `max_tokens` on reasoning before the answer, and `think: false` reaches only Ollama. A small `max_tokens` on `local_ask` returns an empty answer with `finish_reason: length`          |
@@ -123,7 +138,7 @@ Gated on `dev_install_llamacpp_mcp` under the `claude` tag. Three servers are re
 | Vision model   | Must have a projector in `homeautomation_llamacpp_mmprojs`, or every image is rejected                                                                                                                         |
 | Readable paths | local-vision compares paths without resolving symlinks, but a link out of a mounted root resolves to nothing in the container                                                                                  |
 | Image size     | Downscaled to a 1568px long edge before it is sent                                                                                                                                                             |
-| New sessions   | A session started before the registration does not list the servers                                                                                                                                            |
+| New sessions   | A session started before the servers were added does not list them                                                                                                                                             |
 
 ## ai-attributions
 
