@@ -112,6 +112,15 @@ writes each tool's own. Skills need no such step: `~/.agents/skills` serves Code
 | Running session | A session started before the change keeps its servers                                                               |
 | Check           | `claude mcp list`, `codex mcp list`, `pi mcp list`, `pi-roam config check`                                          |
 
+## Trusted projects
+
+`dev_trusted_project_parents` lists directories whose direct subdirectories Codex and Claude Code should trust. Both
+record trust per project, so the `mcp` tag adds an entry for each and a new clone is trusted from the next run. A
+project marked `untrusted` in Codex stays so, and removing a directory from the list revokes nothing. Pi and Vibe trust
+everything under one entry, which their own trust prompt saves.
+
+A trusted project's hooks and MCP servers run without a prompt, so list only directories whose repositories you control.
+
 ## llama.cpp MCP
 
 Gated on `dev_install_llamacpp_mcp` under the `mcp` tag. Three servers reach the

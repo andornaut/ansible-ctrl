@@ -11,8 +11,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-SCRIPT = Path(__file__).resolve().parents[1] / "roles/dev/files/configure-mcp-servers.py"
-spec = importlib.util.spec_from_file_location("mcp_servers", SCRIPT)
+SCRIPT = Path(__file__).resolve().parents[1] / "roles/dev/files/configure-agent-tools.py"
+spec = importlib.util.spec_from_file_location("agent_tools", SCRIPT)
 mcp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mcp)
 HAS_TOMLKIT = importlib.util.find_spec("tomlkit") is not None
@@ -32,7 +32,7 @@ def read(home, harness):
     return json.loads(text)["mcpServers"]
 
 
-class McpServersTest(unittest.TestCase):
+class AgentToolsTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -136,6 +136,35 @@ class McpServersTest(unittest.TestCase):
         document = tomllib.loads((self.home / mcp.FILES["vibe"]).read_text())
         self.assertEqual((document["theme"], document["tools"]), ("fixture", {"bash": True}))
         self.assertEqual([record["name"] for record in document["mcp_servers"]], ["browser", "home"])
+
+    def test_projects_in_lists_only_directories_directly_inside(self):
+        (self.home / "src/one/nested").mkdir(parents=True)
+        (self.home / "src/file").write_text("")
+        self.assertEqual(mcp.projects_in([self.home / "src"]), [str(self.home / "src/one")])
+
+    def test_claude_trusts_new_and_unaccepted_projects_and_keeps_their_other_fields(self):
+        path = self.write("claude", json.dumps({"projects": {"/p/a": {"hasTrustDialogAccepted": False, "own": 1}}}))
+        self.assertEqual(mcp.configure(self.home, ["claude"], {}, ["/p/a", "/p/b"]), ["claude", "shared"])
+        self.assertEqual(
+            json.loads(path.read_text())["projects"],
+            {"/p/a": {"hasTrustDialogAccepted": True, "own": 1}, "/p/b": {"hasTrustDialogAccepted": True}},
+        )
+        self.assertEqual(mcp.configure(self.home, ["claude"], {}, ["/p/a", "/p/b"]), [])
+
+    @unittest.skipUnless(HAS_TOMLKIT, "needs tomlkit")
+    def test_codex_trusts_new_projects_and_keeps_an_untrusted_one(self):
+        path = self.write(
+            "codex",
+            '[projects."/p/a"]\ntrust_level = "untrusted"\n\n[tui]\nx = 1\n\n'
+            '[projects."/p/b"]\ntrust_level = "trusted"\n',
+        )
+        projects = ["/p/a", "/p/b", "/p/c.com"]
+        mcp.configure(self.home, ["codex"], SERVERS, projects)
+        document = tomllib.loads(path.read_text())
+        levels = {project: record["trust_level"] for project, record in document["projects"].items()}
+        self.assertEqual(levels, {"/p/a": "untrusted", "/p/b": "trusted", "/p/c.com": "trusted"})
+        self.assertEqual(document["tui"], {"x": 1})
+        self.assertEqual(mcp.configure(self.home, ["codex"], SERVERS, projects), [])
 
     def test_atomic_update_preserves_symlink_and_mode(self):
         target = self.home / "managed.json"

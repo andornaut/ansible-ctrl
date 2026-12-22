@@ -1,9 +1,12 @@
 #!/usr/bin/python3
-"""Give every agent tool the same MCP servers.
+"""Give every agent tool the same MCP servers, and trust projects in those that ask per project.
 
 ~/.agents/mcp.json holds exactly the given servers, so it also records which ones the last run
 managed. In each tool's own file only those servers are added, updated or removed: other servers,
 other settings and extra fields on a managed server stay.
+
+Codex and Claude Code record trust per project, so each directory in the given parents gets an
+entry. Codex can also record a project as untrusted, which stays.
 """
 
 import argparse
@@ -109,6 +112,35 @@ def render_vibe(original, servers, removed):
     return tomlkit.dumps(document)
 
 
+def trust_claude(original, projects):
+    document = json.loads(original)
+    records = document.setdefault("projects", {})
+    missing = [project for project in projects if not records.get(project, {}).get("hasTrustDialogAccepted")]
+    for project in missing:
+        records.setdefault(project, {})["hasTrustDialogAccepted"] = True
+    return json.dumps(document, ensure_ascii=False, indent=2) + "\n" if missing else original
+
+
+def trust_codex(original, projects):
+    document = tomlkit.parse(original)
+    if "projects" not in document:
+        document["projects"] = tomlkit.table(is_super_table=True)
+    records = document["projects"]
+    for project in projects:
+        if project not in records:
+            records[project] = tomlkit.table()
+        if "trust_level" not in records[project]:
+            records[project]["trust_level"] = "trusted"
+    return tomlkit.dumps(document)
+
+
+TRUST = {"claude": trust_claude, "codex": trust_codex}
+
+
+def projects_in(parents):
+    return sorted(str(path) for parent in parents for path in parent.iterdir() if path.is_dir())
+
+
 def render(harness, original, servers, removed):
     if harness == "codex":
         return render_codex(original, servers, removed)
@@ -175,7 +207,11 @@ def write(source, rendering, check=False, before_write=lambda: None):
             os.close(lock)
 
 
-def configure(home, harnesses, servers, check=False):
+def configure(home, harnesses, servers, projects=(), check=False):
+    def rendering(harness, original):
+        text = render(harness, original, servers, removed)
+        return TRUST[harness](text, projects) if projects and harness in TRUST else text
+
     shared = home / SHARED
     managed = json.loads(shared.read_text())["mcpServers"] if shared.exists() else {}
     removed = [name for name in managed if name not in servers]
@@ -184,7 +220,7 @@ def configure(home, harnesses, servers, check=False):
         for harness in harnesses
         if write(
             home / FILES[harness],
-            lambda original, harness=harness: render(harness, original, servers, removed),
+            lambda original, harness=harness: rendering(harness, original),
             check,
         )
     ]
@@ -201,6 +237,7 @@ def main():
     parser.add_argument(
         "--servers", type=json.loads, required=True, help="JSON object: name to command and args, or url"
     )
+    parser.add_argument("--trust-projects-in", type=Path, action="append", default=[], metavar="PARENT")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     if tomlkit is None:
@@ -209,7 +246,7 @@ def main():
         print(json.dumps({"changed": args.harness}))
         return
     try:
-        changed = configure(args.home, args.harness, args.servers, args.check)
+        changed = configure(args.home, args.harness, args.servers, projects_in(args.trust_projects_in), args.check)
     except (AttributeError, LookupError, OSError, TypeError, ValueError) as error:
         # A parse error can quote the file, which may hold credentials.
         parser.exit(1, f"MCP configuration update failed ({type(error).__name__}); file contents are withheld\n")

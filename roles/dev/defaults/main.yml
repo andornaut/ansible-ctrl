@@ -6,6 +6,10 @@ dev_user: "{{ primary_user }}"
 # `args`, and optionally `timeout` in seconds. No credentials: ~/.agents/mcp.json is plain text.
 dev_mcp_extra_servers: {}
 
+# Existing directories whose every direct subdirectory Codex and Claude Code trust, later ones from
+# the next run on. A trusted project's own hooks and MCP servers run without a prompt.
+dev_trusted_project_parents: []
+
 dev_playwright_mcp_cpus: 4
 dev_playwright_mcp_memory: 4g
 # An existing Docker network with internet access.

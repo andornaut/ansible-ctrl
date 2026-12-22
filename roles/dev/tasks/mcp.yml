@@ -153,13 +153,14 @@
   become: true
 
 # Retried because a running tool may write its own file at the same moment.
-- name: Configure the MCP servers of the agent tools
+- name: Configure the MCP servers and trusted projects of the agent tools
   ansible.builtin.script:
     cmd: >-
-      configure-mcp-servers.py
+      configure-agent-tools.py
       --home {{ dev_user_home | quote }}
       {{ dev_mcp_harnesses | map('regex_replace', '^', '--harness=') | join(' ') }}
       --servers {{ dev_mcp_servers | to_json | quote }}
+      {{ dev_trusted_project_parents | map('quote') | map('regex_replace', '^', '--trust-projects-in=') | join(' ') }}
       {{ '--check' if ansible_check_mode else '' }}
     executable: /usr/bin/python3
   register: dev_mcp_configuration
