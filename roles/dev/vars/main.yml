@@ -161,6 +161,11 @@ dev_ai_provider_variables:
   mistral: MISTRAL_API_KEY
   openai: OPENAI_API_KEY
   openrouter: OPENROUTER_API_KEY
+# Pi Roam reads only its own models.json, in Pi's format.
+dev_pi_config_dirs: >-
+  {{ dev_install_pi_roam | bool
+     | ternary([dev_user_home ~ '/.pi/agent', dev_user_home ~ '/.config/pi/server/default'],
+               [dev_user_home ~ '/.pi/agent']) }}
 # Pi runs what follows the `!` in a shell.
 dev_pi_providers: >-
   {%- set providers = {} -%}

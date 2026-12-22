@@ -36,37 +36,46 @@
         path: "{{ dev_ai_api_keys_dir | dirname }}/ai-api-keys"
         state: absent
 
-# Pi and opencode have no subscription, so their own configuration names each key's file.
-# Agents can read the configuration, which holds no key.
-- name: Point Pi at the API keys
+# Pi, Pi Roam and opencode have no subscription, so their own configuration names each key's
+# file. Agents can read the configuration, which holds no key.
+- name: Point Pi and Pi Roam at the API keys
   become: true
   become_user: "{{ dev_user }}"
   block:
-    - name: Create the Pi configuration directory
+    - name: Create the Pi configuration directories
       ansible.builtin.file:
-        path: "{{ dev_user_home }}/.pi/agent"
+        path: "{{ item }}"
         state: directory
         mode: "0700"
+      loop: "{{ dev_pi_config_dirs }}"
 
-    - name: Check for a Pi model configuration
+    - name: Check for the Pi model configurations
       ansible.builtin.stat:
-        path: "{{ dev_user_home }}/.pi/agent/models.json"
-      register: dev_pi_models_file
+        path: "{{ item }}/models.json"
+      loop: "{{ dev_pi_config_dirs }}"
+      register: dev_pi_models_files
 
-    - name: Read the Pi model configuration
+    - name: Read the Pi model configurations
       ansible.builtin.slurp:
-        src: "{{ dev_user_home }}/.pi/agent/models.json"
+        src: "{{ item.item }}/models.json"
+      loop: "{{ dev_pi_models_files.results }}"
+      loop_control:
+        label: "{{ item.item }}"
       register: dev_pi_models
-      when: dev_pi_models_file.stat.exists
+      when: item.stat.exists
       no_log: true
 
-    - name: Write the Pi model configuration
+    - name: Write the Pi model configurations
       ansible.builtin.copy:
-        dest: "{{ dev_user_home }}/.pi/agent/models.json"
+        dest: "{{ item.item.item }}/models.json"
         content: "{{ dev_pi_models_current | combine({'providers': dev_pi_providers}, recursive=True) | to_nice_json }}\n"
         mode: "0600"
+      loop: "{{ dev_pi_models.results }}"
+      loop_control:
+        label: "{{ item.item.item }}"
       vars:
-        dev_pi_models_current: "{{ (dev_pi_models.content | b64decode | from_json) if dev_pi_models_file.stat.exists else {} }}"
+        # A file that does not exist yet was skipped above and has no content.
+        dev_pi_models_current: "{{ (item.content | b64decode | from_json) if item.content is defined else {} }}"
       no_log: true
       diff: false
 
