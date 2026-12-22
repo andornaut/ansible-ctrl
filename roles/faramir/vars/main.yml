@@ -55,3 +55,28 @@ faramir_binary: /usr/local/bin/faramir
 # passing --ssh-key, which relocates a key init mints either way: an override here would
 # name a path init never writes, and tasks/ssh.yml reads the public half from it.
 faramir_broker_ssh_key: "{{ faramir_config_dir }}/id_ed25519"
+
+# The recorded projects with an agent that faramir_agents no longer lists.
+faramir_retired_enrolments: >-
+  {%- set retired = [] -%}
+  {%- for project in (faramir_enrolled.content | default('W10=') | b64decode | from_json) -%}
+  {%- if (project.agents or []) | difference(faramir_agents) -%}
+  {%- set _ = retired.append(project) -%}
+  {%- endif -%}
+  {%- endfor -%}
+  {{ retired }}
+# This checkout and the extra projects get every agent. Any other project just unenrolled
+# keeps those it had that are still listed.
+faramir_enrolments: >-
+  {%- set managed = [playbook_dir] + faramir_extra_projects -%}
+  {%- set enrolments = [] -%}
+  {%- for dir in managed -%}
+  {%- set _ = enrolments.append({'dir': dir, 'agents': faramir_agents}) -%}
+  {%- endfor -%}
+  {%- for project in faramir_retired_enrolments if project.dir not in managed -%}
+  {%- set agents = project.agents | intersect(faramir_agents) -%}
+  {%- if agents -%}
+  {%- set _ = enrolments.append({'dir': project.dir, 'agents': agents}) -%}
+  {%- endif -%}
+  {%- endfor -%}
+  {{ enrolments }}

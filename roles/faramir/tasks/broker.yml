@@ -265,19 +265,52 @@
   ansible.builtin.import_tasks: entries.yml
   when: faramir_binary_stat.stat.exists | default(false)
 
+# A project's record keeps an agent that has only account-wide files until the project is
+# unenrolled, and doctor fails while a recorded agent's files are missing.
+- name: Unenrol the projects recorded for an agent no longer listed
+  when:
+    - faramir_is_controller | bool
+    - faramir_binary_stat.stat.exists | default(false)
+  become: true
+  block:
+    - name: Check for the enrolment record
+      ansible.builtin.stat:
+        path: "{{ faramir_config_dir }}/enrolled.json"
+      register: faramir_enrolled_file
+
+    - name: Read the enrolment record
+      ansible.builtin.slurp:
+        src: "{{ faramir_config_dir }}/enrolled.json"
+      register: faramir_enrolled
+      when: faramir_enrolled_file.stat.exists
+
+    - name: Unenrol each project
+      ansible.builtin.command:
+        argv: >-
+          {{ [faramir_binary, 'unenrol', '--json']
+             + (['--dry-run'] if ansible_check_mode else [])
+             + [item.dir] }}
+      loop: "{{ faramir_retired_enrolments }}"
+      loop_control:
+        label: "{{ item.dir }}"
+      check_mode: false
+      changed_when: true
+
 # The directory is an argument rather than a flag, and naming it pins the enrolment to
 # that tree rather than the current directory.
-- name: Enrol this checkout and the extra projects
+- name: Enrol this checkout, the extra projects and those just unenrolled
   ansible.builtin.command:
     argv: >-
       {{
         [faramir_binary, 'enrol', '--json']
-        + (['--agent'] | product(faramir_agents) | flatten)
+        + (['--agent'] | product(item.agents) | flatten)
         + (['--dry-run'] if ansible_check_mode else [])
-        + [item]
+        + [item.dir]
       }}
   become: true
-  loop: "{{ [playbook_dir] + faramir_extra_projects }}"
+  loop: "{{ faramir_enrolments }}"
+  loop_control:
+    label: "{{ item.dir }}"
   register: faramir_project
   check_mode: false
   changed_when: faramir_project.stdout | length > 0 and (faramir_project.stdout | from_json).changed
