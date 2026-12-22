@@ -1,12 +1,48 @@
 ---
-# --no-enroll: enrolling registers the machine with Radius, Earendil's cloud gateway.
+# The apt node is older than Pi Roam's engines range, so it installs into dev_node_version's
+# nvm tree. --ignore-scripts is upstream's own flag for its packages: nothing needs a build step.
 - name: Install Pi Roam
-  ansible.builtin.include_tasks: install_user_cli.yml
-  vars:
-    dev_cli_name: Pi Roam
-    dev_cli_url: https://pi.dev/roam/install.sh
-    dev_cli_bin: pi-roam
-    dev_cli_shell: sh -s -- --yes --no-enroll
+  become: true
+  become_user: "{{ dev_user }}"
+  environment:
+    HOME: "{{ dev_user_home }}"
+    PATH: "{{ dev_nvm_node_bin }}:/usr/local/bin:/usr/bin:/bin"
+  block:
+    - name: Probe for Node {{ dev_node_version }}
+      ansible.builtin.include_tasks: ../../base/tasks/require_tools.yml
+      vars:
+        require_tools:
+          - name: node {{ dev_node_version }} and its npm
+            probe: "{{ dev_nvm_node_bin }}/node --version && {{ dev_nvm_node_bin }}/npm --version"
+            hint: "It comes from this role's javascript tag: make dev -- --tags javascript"
+
+    - name: Install the latest Pi Roam
+      community.general.npm:
+        name: "@earendil-works/pi-roam"
+        global: true
+        state: latest
+        ignore_scripts: true
+        executable: "{{ dev_nvm_node_bin }}/npm"
+      register: dev_pi_roam_npm
+
+    - name: Create the directory for the Pi Roam command
+      ansible.builtin.file:
+        path: "{{ dev_user_home }}/.local/bin"
+        state: directory
+        mode: "0755"
+
+    # Started by absolute path, whatever node is on PATH. It sets no variable, so nothing of
+    # it reaches the commands agents run.
+    - name: Install the Pi Roam command
+      ansible.builtin.copy:
+        dest: "{{ dev_user_home }}/.local/bin/pi-roam"
+        content: |
+          #!/bin/sh
+          # Managed by ansible: roles/dev/tasks/pi_roam.yml. Edits are lost.
+          exec "{{ dev_nvm_node_bin }}/node" \
+            "{{ dev_nvm_node_bin | dirname }}/lib/node_modules/@earendil-works/pi-roam/dist/pi-roam.js" "$@"
+        mode: "0755"
+      register: dev_pi_roam_command
 
 # Pi Roam refuses plugins in a directory that others can write to.
 - name: Create the private Pi Roam configuration directories
@@ -70,7 +106,9 @@
     name: pi-roam.service
     daemon_reload: true
     scope: user
-    state: "{{ 'restarted' if dev_pi_roam_unit.changed else 'started' }}"
+    state: >-
+      {{ 'restarted' if dev_pi_roam_unit.changed or dev_pi_roam_npm.changed or dev_pi_roam_command.changed
+         else 'started' }}
   when: dev_pi_roam_user_systemd.stat.exists
   become: true
   become_user: "{{ dev_user }}"

@@ -7,14 +7,14 @@
   become_user: "{{ dev_user }}"
   environment:
     HOME: "{{ dev_user_home }}"
-    PATH: "{{ dev_chrome_devtools_mcp_node_bin }}:/usr/local/bin:/usr/bin:/bin"
+    PATH: "{{ dev_nvm_node_bin }}:/usr/local/bin:/usr/bin:/bin"
   block:
     - name: Probe for Node {{ dev_node_version }}
       ansible.builtin.include_tasks: ../../base/tasks/require_tools.yml
       vars:
         require_tools:
           - name: node {{ dev_node_version }} and its npm
-            probe: "{{ dev_chrome_devtools_mcp_node_bin }}/node --version && {{ dev_chrome_devtools_mcp_node_bin }}/npm --version"
+            probe: "{{ dev_nvm_node_bin }}/node --version && {{ dev_nvm_node_bin }}/npm --version"
             hint: "It comes from this role's javascript tag: make dev -- --tags javascript"
 
     - name: Install chrome-devtools-mcp
@@ -22,7 +22,7 @@
         name: chrome-devtools-mcp
         global: true
         state: latest
-        executable: "{{ dev_chrome_devtools_mcp_node_bin }}/npm"
+        executable: "{{ dev_nvm_node_bin }}/npm"
 
 # Pulled here because the agent tools time out while a first `docker run` pulls it. A host
 # without Docker for this account keeps the entry, which fails to start.

@@ -50,7 +50,7 @@ dev_app_entry_source_dirs:
   - /usr/local/share
   - /usr/share
 
-dev_chrome_devtools_mcp_node_bin: "{{ dev_user_home }}/.nvm/versions/node/{{ dev_node_version }}/bin"
+dev_nvm_node_bin: "{{ dev_user_home }}/.nvm/versions/node/{{ dev_node_version }}/bin"
 
 dev_llamacpp_mcp_llm_image: >-
   local/mcp-ollama-vllm:{{ dev_llamacpp_mcp_llm_version }}-{{
@@ -134,8 +134,8 @@ dev_mcp_harnesses: "{{ ['claude', 'codex', 'pi', 'vibe'] + (['pi-roam'] if dev_i
 # and usage statistics from being sent to Google.
 dev_mcp_servers: >-
   {{ {'chrome-devtools': {
-        'command': dev_chrome_devtools_mcp_node_bin ~ '/node',
-        'args': [dev_chrome_devtools_mcp_node_bin ~ '/chrome-devtools-mcp',
+        'command': dev_nvm_node_bin ~ '/node',
+        'args': [dev_nvm_node_bin ~ '/chrome-devtools-mcp',
                  '--isolated',
                  '--ignoreDefaultChromeArg=--enable-automation',
                  '--no-usage-statistics',
