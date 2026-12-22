@@ -22,6 +22,17 @@ dev_playwright_mcp_memory: 4g
 dev_playwright_mcp_network: bridge
 dev_playwright_mcp_docker_image: mcr.microsoft.com/playwright/mcp:v0.0.88
 
+# A Brave Search MCP server on loopback for every agent tool. It needs brave_search_api_key.
+dev_install_brave_search_mcp: false
+dev_brave_search_mcp_docker_image: docker.io/brave/brave-search-mcp-server:v2.2.0@sha256:1889ac96bab515cff17c02b2801477057adf0b14f7aea5db89f529c5915fac41
+dev_brave_search_mcp_port: 8089
+# Each tool's description takes context in every session. The image offers others, such as
+# brave_image_search, some of which need another Brave plan.
+dev_brave_search_mcp_tools:
+  - brave_web_search
+  - brave_news_search
+  - brave_llm_context
+
 # The Ruby mdtoc and til name in .ruby-version, installed under ~/.rubies where
 # chruby's auto.sh looks. The role installs chruby and ruby-install either way;
 # without a Ruby under that directory, auto.sh has nothing to switch to and

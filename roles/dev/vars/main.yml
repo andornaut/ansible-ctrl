@@ -159,6 +159,8 @@ dev_mcp_servers: >-
      | combine(dict(dev_llamacpp_mcp_servers | map(attribute='name')
                     | zip(dev_llamacpp_mcp_servers | map(attribute='server')))
                if dev_install_llamacpp_mcp | bool else {})
+     | combine({'brave-search': {'url': 'http://127.0.0.1:' ~ dev_brave_search_mcp_port ~ '/mcp'}}
+               if dev_install_brave_search_mcp | bool else {})
      | combine(dev_mcp_extra_servers) }}
 
 # Provider IDs, the same in Pi and opencode, and the names of their keys in dev_ai_api_keys.

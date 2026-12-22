@@ -144,6 +144,48 @@
           when: dev_llamacpp_mcp_build_tmp.path is defined
           check_mode: false
 
+# One long-running container that holds the key, because Pi Roam's mcp.json accepts neither
+# headers nor env. Nothing authenticates to it, so it is published on loopback only.
+- name: Install the Brave Search MCP server
+  when: dev_install_brave_search_mcp | bool
+  become: true
+  become_user: "{{ dev_user }}"
+  block:
+    - name: Require the Brave Search API key
+      ansible.builtin.assert:
+        that: brave_search_api_key | default('') | length > 0
+        fail_msg: dev_install_brave_search_mcp needs brave_search_api_key, from the credential store.
+        quiet: true
+
+    - name: Run the Brave Search MCP server
+      community.docker.docker_container:
+        name: brave-search-mcp
+        image: "{{ dev_brave_search_mcp_docker_image }}"
+        state: healthy
+        healthy_wait_timeout: 60
+        restart_policy: unless-stopped
+        read_only: true
+        cap_drop: [ALL]
+        security_opts: ["no-new-privileges:true"]
+        published_ports: ["127.0.0.1:{{ dev_brave_search_mcp_port }}:8080"]
+        env:
+          BRAVE_API_KEY: "{{ brave_search_api_key }}"
+          BRAVE_MCP_ALLOWED_HOSTS: 127.0.0.1:{{ dev_brave_search_mcp_port }}
+          BRAVE_MCP_ENABLED_TOOLS: "{{ dev_brave_search_mcp_tools | join(' ') }}"
+          BRAVE_MCP_HOST: "0.0.0.0"
+          BRAVE_MCP_TRANSPORT: http
+        healthcheck:
+          test:
+            - CMD
+            - node
+            - -e
+            - fetch('http://127.0.0.1:8080/ping').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+          interval: 10s
+          timeout: 5s
+          retries: 6
+      no_log: true
+      diff: false
+
 - name: Install the TOML library the configurator uses
   ansible.builtin.apt:
     name: python3-tomlkit
