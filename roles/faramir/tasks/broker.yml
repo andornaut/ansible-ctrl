@@ -266,28 +266,24 @@
   when: faramir_binary_stat.stat.exists | default(false)
 
 # The directory is an argument rather than a flag, and naming it pins the enrolment to
-# playbook_dir.
-- name: Enrol this checkout as a faramir project
+# that tree rather than the current directory.
+- name: Enrol this checkout and the extra projects
   ansible.builtin.command:
     argv: >-
       {{
         [faramir_binary, 'enrol', '--json']
         + (['--agent'] | product(faramir_agents) | flatten)
         + (['--dry-run'] if ansible_check_mode else [])
-        + [playbook_dir]
+        + [item]
       }}
   become: true
+  loop: "{{ [playbook_dir] + faramir_extra_projects }}"
   register: faramir_project
   check_mode: false
   changed_when: faramir_project.stdout | length > 0 and (faramir_project.stdout | from_json).changed
   when:
     - faramir_is_controller | bool
     - faramir_binary_stat.stat.exists | default(false)
-
-- name: Read what the enrolment did
-  ansible.builtin.set_fact:
-    faramir_project_report: "{{ faramir_project.stdout | from_json }}"
-  when: faramir_project.stdout | default('') | length > 0
 
 # CLEANUP (added 2026-09-26): remove with tasks/prune.yml; its header names the convergence check.
 # After both, so the record it prunes against is the one this run just wrote.
@@ -300,7 +296,13 @@
 - name: Show what faramir warned about
   ansible.builtin.debug:
     msg: "{{ item }}"
-  loop: "{{ (faramir_report.warnings | default([])) + (faramir_project_report.warnings | default([])) }}"
+  loop: "{{ (faramir_report.warnings | default([])) + faramir_project_warnings }}"
+  vars:
+    # A skipped loop registers results without stdout.
+    faramir_project_warnings: >-
+      {{ faramir_project.results | default([]) | selectattr('stdout', 'defined') | map(attribute='stdout')
+         | select | map('from_json') | selectattr('warnings', 'defined') | map(attribute='warnings')
+         | select | flatten }}
 
 - name: Close what the install opened
   ansible.builtin.import_tasks: harden.yml

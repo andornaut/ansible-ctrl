@@ -47,24 +47,25 @@ The tags apply only when the role is applied whole: `faramir.yml` imports each h
 
 See [defaults/main.yml](./defaults/main.yml).
 
-| Variable                             | Purpose                                                                                                                             |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `faramir_release_tag`                | Release to install. `dev` (default) is the rolling release cut on every push to faramir's `main`; a version tag (`v0.5.0`) pins one |
-| `faramir_client_group`               | Group that gives the agent and the service accounts the working tree. Default `dev`                                                 |
-| `faramir_agents`                     | Agents passed to `init` and `enrol`. See [Agents](#agents)                                                                          |
-| `faramir_allow_sudo`                 | Lets a brokered command ask to sudo on the host. See [Notes](#notes)                                                                |
-| `faramir_sudo_timeout_sec`           | Seconds an escalation waits for an answer, 1 to 3600. Default `600`                                                                 |
-| `faramir_notify_command`             | Command announcing a waiting escalation, one element per argument. Only with `faramir_allow_sudo`. See [Notes](#notes)              |
-| `faramir_ptrace_scope`               | `kernel.yama.ptrace_scope`. Default `1`; `~` leaves the host's value. faramir refuses `0`                                           |
-| `faramir_blocked_home_paths`         | Paths blocked under every home. See [Blocked home paths](#blocked-home-paths)                                                       |
-| `faramir_blocked_system_paths`       | Absolute paths outside any home. Set in `host_vars`                                                                                 |
-| `faramir_shared_user_homes`          | Other accounts' homes, absolute, no trailing slash. Set in `group_vars/faramir.yml`                                                 |
-| `faramir_blocked_commands`           | Commands blocked to the agent's shell and to brokered commands. See [Blocked commands](#blocked-commands)                           |
-| `faramir_links`                      | Credentials read where their own tool keeps them. Set in `host_vars`. Each: `ref`, `path`, `type`, and `key` for types that select  |
-| `faramir_user_home_mode`             | Mode of the agent's home, default `0710`                                                                                            |
-| `faramir_fleet_known_hosts_path`     | Where the fleet's host keys are pinned. Default `/etc/ssh/ssh_known_hosts`                                                          |
-| `faramir_fleet_authorized_keys_path` | Unset: `~/.ssh/authorized_keys`, or `/root/.ssh/authorized_keys2` on routers. Set per host for another that regenerates the former  |
-| `faramir_fleet_authorize_key`        | Per host. Default `true`; `false` removes the broker's key and the NOPASSWD sudo entry from that host                               |
+| Variable                             | Purpose                                                                                                                                                                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `faramir_release_tag`                | Release to install. `dev` (default) is the rolling release cut on every push to faramir's `main`; a version tag (`v0.5.0`) pins one                                                                                        |
+| `faramir_client_group`               | Group that gives the agent and the service accounts the working tree. Default `dev`                                                                                                                                        |
+| `faramir_agents`                     | Agents passed to `init` and `enrol`. See [Agents](#agents)                                                                                                                                                                 |
+| `faramir_extra_projects`             | Other projects on the controller to enrol, by absolute path. Claude Code, Codex and Vibe redact output only in an enrolled one. Each must ignore `.codex/` and `.vibe/`. Codex asks to trust the new hook once per project |
+| `faramir_allow_sudo`                 | Lets a brokered command ask to sudo on the host. See [Notes](#notes)                                                                                                                                                       |
+| `faramir_sudo_timeout_sec`           | Seconds an escalation waits for an answer, 1 to 3600. Default `600`                                                                                                                                                        |
+| `faramir_notify_command`             | Command announcing a waiting escalation, one element per argument. Only with `faramir_allow_sudo`. See [Notes](#notes)                                                                                                     |
+| `faramir_ptrace_scope`               | `kernel.yama.ptrace_scope`. Default `1`; `~` leaves the host's value. faramir refuses `0`                                                                                                                                  |
+| `faramir_blocked_home_paths`         | Paths blocked under every home. See [Blocked home paths](#blocked-home-paths)                                                                                                                                              |
+| `faramir_blocked_system_paths`       | Absolute paths outside any home. Set in `host_vars`                                                                                                                                                                        |
+| `faramir_shared_user_homes`          | Other accounts' homes, absolute, no trailing slash. Set in `group_vars/faramir.yml`                                                                                                                                        |
+| `faramir_blocked_commands`           | Commands blocked to the agent's shell and to brokered commands. See [Blocked commands](#blocked-commands)                                                                                                                  |
+| `faramir_links`                      | Credentials read where their own tool keeps them. Set in `host_vars`. Each: `ref`, `path`, `type`, and `key` for types that select                                                                                         |
+| `faramir_user_home_mode`             | Mode of the agent's home, default `0710`                                                                                                                                                                                   |
+| `faramir_fleet_known_hosts_path`     | Where the fleet's host keys are pinned. Default `/etc/ssh/ssh_known_hosts`                                                                                                                                                 |
+| `faramir_fleet_authorized_keys_path` | Unset: `~/.ssh/authorized_keys`, or `/root/.ssh/authorized_keys2` on routers. Set per host for another that regenerates the former                                                                                         |
+| `faramir_fleet_authorize_key`        | Per host. Default `true`; `false` removes the broker's key and the NOPASSWD sudo entry from that host                                                                                                                      |
 
 ## Installed files
 
@@ -76,7 +77,7 @@ See [defaults/main.yml](./defaults/main.yml).
 | `/usr/local/bin/faramir`                                              | From the release named by `faramir_release_tag`                                                                                     |
 | Missing project enrolments                                            | After initialization, `faramir unenrol --missing` forgets records for missing directories; mount project filesystems before the run |
 | Block and link entries                                                | See [Blocked paths and linked secrets](#blocked-paths-and-linked-secrets)                                                           |
-| Enrolment (controller)                                                | `faramir enrol` against the checkout                                                                                                |
+| Enrolment (controller)                                                | `faramir enrol` against the checkout and `faramir_extra_projects`                                                                   |
 | Playbook routing instructions (controller)                            | How to run these playbooks through the broker                                                                                       |
 | `/etc/sysctl.d/60-faramir-ptrace.conf`                                | `faramir_ptrace_scope`                                                                                                              |
 | Agent home, and on the controller each directory down to the checkout | Group `faramir_client_group`, mode `faramir_user_home_mode`                                                                         |

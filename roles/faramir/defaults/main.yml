@@ -27,6 +27,10 @@ faramir_agents:
   - pi
   - pi-roam
 
+# Absolute paths of projects on the controller to enrol besides this checkout. Dropping one
+# does not unenrol it.
+faramir_extra_projects: []
+
 # true also drops the executor unit's seccomp filter and ProtectSystem=strict: README.md.
 faramir_allow_sudo: false
 
