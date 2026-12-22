@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "apps": {
+    "ansible-ctrl": {
+      "path": ".",
+      "short": "ansictrl",
+      "workSync": true
+    }
+  }
+}
