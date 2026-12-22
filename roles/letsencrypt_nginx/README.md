@@ -11,14 +11,15 @@ make webservers -- --tags nginx
 
 ## Tags
 
-| Tag                                     | Description                                                                                   |
-| --------------------------------------- | --------------------------------------------------------------------------------------------- |
-| configuration                           | Regenerate NGINX configuration files                                                          |
-| cron                                    | Certificate renewal cron job                                                                  |
-| docker                                  | Manage the NGINX Docker container                                                             |
-| [letsencrypt](https://letsencrypt.org/) | Everything: certificates, configuration, container, and the renewal cron job                  |
-| nginx                                   | Everything, like `letsencrypt`. Only `configuration`, `cron`, `docker` and `www` narrow a run |
-| www                                     | Set up web root directories and clone site repos                                              |
+| Tag                                     | Description                                                                                          |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| configuration                           | Regenerate NGINX configuration files                                                                 |
+| cron                                    | Certificate renewal cron job                                                                         |
+| dns                                     | Site names on the router. See [Site names](#site-names)                                              |
+| docker                                  | Manage the NGINX Docker container                                                                    |
+| [letsencrypt](https://letsencrypt.org/) | Everything: certificates, configuration, container, and the renewal cron job                         |
+| nginx                                   | Everything, like `letsencrypt`. Only `configuration`, `cron`, `dns`, `docker` and `www` narrow a run |
+| www                                     | Set up web root directories and clone site repos                                                     |
 
 ## Variables
 
@@ -92,6 +93,21 @@ Per entry in a site's `locations`:
 | `permit_untrusted_networks: true`                   | Open to every network, without the site's network restriction or credentials                        |
 | `credentials`                                       | Replaces the site's credentials. The location inherits the site's network rules and `satisfy` mode. |
 | `credentials` and `permit_untrusted_networks: true` | Either a trusted network or the location's credentials suffices                                     |
+
+## Site names
+
+`letsencrypt_nginx_dns_router` names the pfSense router, from the inventory's `routers` group, that resolves this web
+server's sites. The role keeps one DNS Resolver host override on it, described as `nginx vhosts`, matched to
+`letsencrypt_nginx_websites`. Internal sites then need no public DNS record.
+
+| Constraint                | Detail                                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Names                     | Each `domain` directly under the router's own domain. Other sites and `www` names are skipped                                  |
+| Address                   | `letsencrypt_nginx_dns_address`, default the host's primary IPv4 address                                                       |
+| Removal                   | A name leaves the override when its site leaves the list. Clearing `letsencrypt_nginx_dns_router` leaves the override in place |
+| Conflicts                 | A name held by a DHCP reservation, another override or the router itself fails the run                                         |
+| One web server per router | Two would overwrite each other's override                                                                                      |
+| Resolver reload           | Only on a change. Names on that network stop resolving for a few seconds                                                       |
 
 ## Certificate renewal
 

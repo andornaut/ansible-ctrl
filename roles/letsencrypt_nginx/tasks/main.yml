@@ -72,3 +72,10 @@
   tags:
     - cron
     - letsencrypt
+
+- name: Manage site names on the router
+  ansible.builtin.import_tasks: dns.yml
+  tags:
+    - dns
+    - letsencrypt
+    - nginx

@@ -1,0 +1,35 @@
+---
+# Last in the role and after the handlers, so an unreachable router fails the run without
+# holding back certificates or the configuration.
+- name: Manage the site names on the router
+  when: letsencrypt_nginx_dns_router | length > 0
+  block:
+    - name: Require the router to be in the inventory
+      ansible.builtin.assert:
+        that:
+          - letsencrypt_nginx_dns_router in groups['routers'] | default([])
+          - letsencrypt_nginx_dns_address | length > 0
+        fail_msg: >-
+          letsencrypt_nginx_dns_router must name a host in the routers group, and
+          letsencrypt_nginx_dns_address must not be empty.
+        quiet: true
+      become: false
+
+    - name: Apply pending Nginx changes before the router is contacted
+      ansible.builtin.meta: flush_handlers
+
+    # pfSense carries no sudo and ansible connects to the routers as root.
+    - name: Match the router's host override to the sites
+      ansible.builtin.script:
+        cmd: >-
+          router-site-names.php
+          {{ '--dry-run' if ansible_check_mode else '' }}
+          {{ letsencrypt_nginx_dns_address | quote }}
+          {{ letsencrypt_nginx_websites | map(attribute='domain') | map('quote') | join(' ') }}
+        executable: /usr/local/bin/php
+      # Templated even when the block is skipped, and an empty name fails the play.
+      delegate_to: "{{ letsencrypt_nginx_dns_router | default(inventory_hostname, true) }}"
+      become: false
+      check_mode: false
+      register: letsencrypt_nginx_dns_result
+      changed_when: letsencrypt_nginx_dns_result.stdout | trim | length > 0

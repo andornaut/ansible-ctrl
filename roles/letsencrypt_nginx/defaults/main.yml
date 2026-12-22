@@ -4,6 +4,11 @@ letsencrypt_nginx_acme_directory_url: https://acme-staging-v02.api.letsencrypt.o
 letsencrypt_nginx_basicauth_rounds: 1000
 letsencrypt_nginx_client_max_body_size: 50m
 letsencrypt_nginx_csr_country: CA
+# The address the router gives this web server's sites.
+letsencrypt_nginx_dns_address: "{{ ansible_facts['default_ipv4']['address'] | default('') }}"
+# The inventory name of the pfSense router that resolves this web server's sites. Empty manages
+# no names. See Site names in README.md.
+letsencrypt_nginx_dns_router: ""
 letsencrypt_nginx_docker_extra_volumes: []
 letsencrypt_nginx_docker_image: nginx:stable
 # json-file rotates nothing by default, and the access log is a line per request
