@@ -13,6 +13,7 @@ make dev -- --tags rust
 
 | Tag                                                             | Description                                                                                                                                                                                               |
 | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ai_api_keys                                                     | Writes `dev_ai_api_keys` to a file private to `dev_user`, for the dotfiles' `ai --api`                                                                                                                    |
 | [ai_attributions](https://github.com/andornaut/ai-attributions) | Daily cron job that rewrites every checkout's AI attributions and force-pushes them, gated on `dev_install_ai_attributions`. See [ai-attributions](#ai-attributions)                                      |
 | [ai_maintainer](https://github.com/andornaut/ai-maintainer)     | Installs ai-maintainer and configures its weekly job when `dev_install_ai_maintainer` is enabled. See [Agent configuration](#ai-maintainer-agent).                                                        |
 | cron                                                            | Creates or removes the shared cron file according to both job flags.                                                                                                                                      |
@@ -80,7 +81,7 @@ desktop session. It has its own sessions and does not show those of the `pi` CLI
 
 ## ai-maintainer agent
 
-The default cron invocation loads `dev_user`'s interactive Bash aliases and uses `claudeyoloapi`,
+The default cron invocation loads `dev_user`'s interactive Bash aliases and uses `claudeyoloapi`, from the dotfiles,
 which must select Anthropic API authentication and Claude's print mode. The job fails if that alias is missing.
 
 Set `dev_ai_maintainer_agent_command` and `dev_ai_maintainer_agent_flags` in inventory to override the launcher.

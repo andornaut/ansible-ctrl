@@ -10,6 +10,12 @@ dev_mcp_extra_servers: {}
 # the next run on. A trusted project's own hooks and MCP servers run without a prompt.
 dev_trusted_project_parents: []
 
+# API keys by variable name for the dotfiles' `ai --api`, such as
+# ANTHROPIC_API_KEY: "{{ anthropic_api_key }}". An empty value removes the file.
+dev_ai_api_keys: {}
+# In a directory the faramir role blocks for agents.
+dev_ai_api_keys_file: "{{ dev_user_home }}/.private/ai-api-keys"
+
 dev_playwright_mcp_cpus: 4
 dev_playwright_mcp_memory: 4g
 # An existing Docker network with internet access.

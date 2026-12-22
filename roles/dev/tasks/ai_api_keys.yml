@@ -1,0 +1,31 @@
+---
+- name: Configure the API keys of the ai launcher
+  become: true
+  become_user: "{{ dev_user }}"
+  block:
+    - name: Create the directory for the API keys
+      ansible.builtin.file:
+        path: "{{ dev_ai_api_keys_file | dirname }}"
+        state: directory
+        mode: "0700"
+      when: dev_ai_api_keys | length > 0
+
+    # Not exported: the launcher exports only what the agent it starts reads.
+    - name: Write the API keys
+      ansible.builtin.copy:
+        dest: "{{ dev_ai_api_keys_file }}"
+        content: |
+          # Managed by the dev role of ansible-ctrl.
+          {% for name, value in dev_ai_api_keys | dictsort %}
+          {{ name }}={{ value | quote }}
+          {% endfor %}
+        mode: "0600"
+      when: dev_ai_api_keys | length > 0
+      no_log: true
+      diff: false
+
+    - name: Remove the API keys when none are configured
+      ansible.builtin.file:
+        path: "{{ dev_ai_api_keys_file }}"
+        state: absent
+      when: dev_ai_api_keys | length == 0

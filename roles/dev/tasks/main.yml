@@ -105,6 +105,10 @@
   ansible.builtin.import_tasks: vibe.yml
   tags: vibe
 
+- name: Import ai_api_keys tasks
+  ansible.builtin.import_tasks: ai_api_keys.yml
+  tags: ai_api_keys
+
 # After every agent tool, whose files it writes.
 - name: Import mcp tasks
   ansible.builtin.import_tasks: mcp.yml
