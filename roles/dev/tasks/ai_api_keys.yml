@@ -1,31 +1,90 @@
 ---
-- name: Configure the API keys of the ai launcher
+- name: Configure the model provider API keys
   become: true
   become_user: "{{ dev_user }}"
   block:
     - name: Create the directory for the API keys
       ansible.builtin.file:
-        path: "{{ dev_ai_api_keys_file | dirname }}"
+        path: "{{ item }}"
         state: directory
         mode: "0700"
-      when: dev_ai_api_keys | length > 0
+      loop:
+        - "{{ dev_ai_api_keys_dir | dirname }}"
+        - "{{ dev_ai_api_keys_dir }}"
 
-    # Not exported: the launcher exports only what the agent it starts reads.
+    # One value per file: opencode can only substitute a whole file.
     - name: Write the API keys
       ansible.builtin.copy:
-        dest: "{{ dev_ai_api_keys_file }}"
-        content: |
-          # Managed by the dev role of ansible-ctrl.
-          {% for name, value in dev_ai_api_keys | dictsort %}
-          {{ name }}={{ value | quote }}
-          {% endfor %}
+        dest: "{{ dev_ai_api_keys_dir }}/{{ item.key }}"
+        content: "{{ item.value }}"
         mode: "0600"
-      when: dev_ai_api_keys | length > 0
+      loop: "{{ dev_ai_api_keys | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
       no_log: true
       diff: false
 
-    - name: Remove the API keys when none are configured
+    - name: Remove the API keys that are not configured
       ansible.builtin.file:
-        path: "{{ dev_ai_api_keys_file }}"
+        path: "{{ dev_ai_api_keys_dir }}/{{ item }}"
         state: absent
-      when: dev_ai_api_keys | length == 0
+      loop: "{{ dev_ai_provider_variables.values() | difference(dev_ai_api_keys.keys()) }}"
+
+    # CLEANUP (added 2026-12-22): remove once every dev host has the key directory.
+    - name: Remove the former API key file
+      ansible.builtin.file:
+        path: "{{ dev_ai_api_keys_dir | dirname }}/ai-api-keys"
+        state: absent
+
+# Pi and opencode have no subscription, so their own configuration names each key's file.
+# Agents can read the configuration, which holds no key.
+- name: Point Pi at the API keys
+  become: true
+  become_user: "{{ dev_user }}"
+  block:
+    - name: Create the Pi configuration directory
+      ansible.builtin.file:
+        path: "{{ dev_user_home }}/.pi/agent"
+        state: directory
+        mode: "0700"
+
+    - name: Check for a Pi model configuration
+      ansible.builtin.stat:
+        path: "{{ dev_user_home }}/.pi/agent/models.json"
+      register: dev_pi_models_file
+
+    - name: Read the Pi model configuration
+      ansible.builtin.slurp:
+        src: "{{ dev_user_home }}/.pi/agent/models.json"
+      register: dev_pi_models
+      when: dev_pi_models_file.stat.exists
+      no_log: true
+
+    - name: Write the Pi model configuration
+      ansible.builtin.copy:
+        dest: "{{ dev_user_home }}/.pi/agent/models.json"
+        content: "{{ dev_pi_models_current | combine({'providers': dev_pi_providers}, recursive=True) | to_nice_json }}\n"
+        mode: "0600"
+      vars:
+        dev_pi_models_current: "{{ (dev_pi_models.content | b64decode | from_json) if dev_pi_models_file.stat.exists else {} }}"
+      no_log: true
+      diff: false
+
+- name: Create the opencode system configuration directory
+  ansible.builtin.file:
+    path: /etc/opencode
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+# Merged over the user's configuration, which the faramir role blocks and writes to.
+- name: Point opencode at the API keys
+  ansible.builtin.copy:
+    dest: /etc/opencode/opencode.json
+    content: "{{ {'provider': dev_opencode_providers} | to_nice_json }}\n"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true

@@ -21,7 +21,6 @@ faramir_agents:
   - antigravity
   - claude
   - codex
-  - kilocode
   - mistral
   - opencode
   - pi
@@ -145,12 +144,8 @@ faramir_blocked_home_paths:
   - ".continue/config.yaml"
   - ".gemini/config/config.json"
   - ".pi/agent/auth.json"
-  - ".local/share/kilo/auth.json"
-  - ".config/cursor/auth.json"
   - ".gemini/oauth_creds.json"
   - ".gemini/google_accounts.json"
-  - ".config/kilo/kilo.json"
-  - ".config/kilo/kilo.jsonc"
   - ".config/opencode/opencode.json"
   - ".config/opencode/opencode.jsonc"
   - ".config/gh/hosts.yml"
@@ -171,7 +166,6 @@ faramir_blocked_home_paths:
   - ".clipboard"
   - ".var/app/app.getclipboard.Clipboard"
   - ".config/Code"
-  - ".config/Cursor"
   - ".config/Antigravity"
   - ".config/Claude"
   - ".minecraft/webcache"
@@ -190,6 +184,9 @@ faramir_blocked_commands:
   - op item get
   - op inject
   - pass show
+  - opencode debug config
+  - pi auth print-api-key
+  - pi auth print-bearer-token
   - gopass
   - vault read
   - vault kv get

@@ -10,8 +10,8 @@ What is deleted is every deny entry the record does not name, so a deny rule add
 of these files by hand goes too. That is the intent: after this, an agent deny list is
 exactly what faramir renders and nothing else. The originals are copied aside first.
 
-Claude Code is the only one of the eight agents this role installs whose deny rules are an
-array of strings, so it is the only one this changes. opencode and Kilo Code keep theirs as
+Claude Code is the only one of the seven agents this role installs whose deny rules are an
+array of strings, so it is the only one this changes. opencode keeps its own as
 an object keyed by pattern, and the record holds only strings that were array elements, so
 it names no key of that shape and there is nothing to compare one against. pi and Pi Roam
 keep their rules in a plugin rather than in JSON, and codex, Antigravity and Vibe have no

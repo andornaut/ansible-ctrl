@@ -10,11 +10,11 @@ dev_mcp_extra_servers: {}
 # the next run on. A trusted project's own hooks and MCP servers run without a prompt.
 dev_trusted_project_parents: []
 
-# API keys by variable name for the dotfiles' `ai --api`, such as
-# ANTHROPIC_API_KEY: "{{ anthropic_api_key }}". An empty value removes the file.
+# API keys by variable name for Pi, opencode and the dotfiles' `ai --api`, such as
+# ANTHROPIC_API_KEY: "{{ anthropic_api_key }}".
 dev_ai_api_keys: {}
 # In a directory the faramir role blocks for agents.
-dev_ai_api_keys_file: "{{ dev_user_home }}/.private/ai-api-keys"
+dev_ai_api_keys_dir: "{{ dev_user_home }}/.private/api-keys"
 
 dev_playwright_mcp_cpus: 4
 dev_playwright_mcp_memory: 4g
@@ -107,9 +107,6 @@ dev_install_qemu: false
 dev_install_virtualbox: false
 # Oracle publishes one apt package per minor series (virtualbox-7.2).
 dev_virtualbox_version: "7.2"
-
-# Where upstream's own installer puts it.
-dev_oh_my_pi_binary_path: "{{ dev_user_home }}/.local/bin/omp"
 
 # The cron job rewrites and force-pushes every checkout under
 # dev_ai_attributions_src_base_dir, so enable it only where those checkouts are.

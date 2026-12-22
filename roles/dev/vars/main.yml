@@ -25,8 +25,6 @@ dev_ai_attributions_release_archive: >-
 # Where ruby-install writes for a user, and what chruby's auto.sh switches to.
 dev_ruby_root: "{{ dev_user_home }}/.rubies/ruby-{{ dev_ruby_version }}"
 
-dev_oh_my_pi_repository: can1357/oh-my-pi
-
 # Stated once, both halves of cron.yml reading it, so a third scheduled component does not
 # have to be added to a condition and to its hand-written negation.
 dev_cron_scheduled: "{{ dev_install_ai_attributions | bool or dev_install_ai_maintainer | bool }}"
@@ -156,3 +154,23 @@ dev_mcp_servers: >-
                     | zip(dev_llamacpp_mcp_servers | map(attribute='server')))
                if dev_install_llamacpp_mcp | bool else {})
      | combine(dev_mcp_extra_servers) }}
+
+# Provider IDs, the same in Pi and opencode, and the names of their keys in dev_ai_api_keys.
+dev_ai_provider_variables:
+  anthropic: ANTHROPIC_API_KEY
+  mistral: MISTRAL_API_KEY
+  openai: OPENAI_API_KEY
+  openrouter: OPENROUTER_API_KEY
+# Pi runs what follows the `!` in a shell.
+dev_pi_providers: >-
+  {%- set providers = {} -%}
+  {%- for provider, name in dev_ai_provider_variables.items() if name in dev_ai_api_keys -%}
+  {%- set _ = providers.update({provider: {'apiKey': '!cat ' ~ (dev_ai_api_keys_dir ~ '/' ~ name) | quote}}) -%}
+  {%- endfor -%}
+  {{ providers }}
+dev_opencode_providers: >-
+  {%- set providers = {} -%}
+  {%- for provider, name in dev_ai_provider_variables.items() if name in dev_ai_api_keys -%}
+  {%- set _ = providers.update({provider: {'options': {'apiKey': '{file:' ~ dev_ai_api_keys_dir ~ '/' ~ name ~ '}'}}}) -%}
+  {%- endfor -%}
+  {{ providers }}
