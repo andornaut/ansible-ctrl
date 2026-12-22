@@ -68,15 +68,15 @@ directory is private. The `vibe` tag handles CLI updates. Sign in or configure a
 desktop session. It has its own sessions and does not show those of the `pi` CLI. Agents run without a sandbox as
 `dev_user`, so whoever signs in as the owner can run commands as that account.
 
-| Subject        | Detail                                                                                                                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Network        | Listens on `127.0.0.1:8799`. The role does not enroll the machine in Radius, Earendil's cloud gateway                                                                                          |
-| Phone access   | Add a [`letsencrypt_nginx_websites`](../letsencrypt_nginx/README.md#sites) entry with `proxy_port: 8799`, `websocket_paths: [/]` and `trusted_networks`. Never set `permit_untrusted_networks` |
-| Host name      | Roam refuses names it does not know. Open <http://localhost:8799> on the host and add the site's name to Public address under Global's Settings                                                |
-| First sign-in  | `pi-roam` prints a one-time owner link. Treat it as a password                                                                                                                                 |
-| Another device | Your settings, Sign-ins and security, Sign in another device shows a one-time QR code                                                                                                          |
-| Faramir        | The [faramir role](../faramir/README.md#agents) guards its agents through a plugin. Without it nothing is refused or redacted                                                                  |
-| Upgrade        | `curl -fsSL https://pi.dev/roam/install.sh \| sh -s -- --yes --no-enroll`, then `systemctl --user restart pi-roam`. `pi-roam restart` would start it outside the unit                          |
+| Subject        | Detail                                                                                                                                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Network        | Listens on `127.0.0.1:8799`. The role does not enroll the machine in Radius, Earendil's cloud gateway                                                                                                           |
+| Phone access   | Add a [`letsencrypt_nginx_websites`](../letsencrypt_nginx/README.md#sites) entry with `proxy_port: 8799`, `websocket_paths: [/]` and `trusted_networks`. Never set `permit_untrusted_networks`                  |
+| Host name      | Roam refuses names it does not know. Open <http://localhost:8799> on the host and add the site's name to Public address under Global's Settings                                                                 |
+| First sign-in  | `pi-roam` prints a one-time owner link. Treat it as a password                                                                                                                                                  |
+| Another device | Your settings, Sign-ins and security, Sign in another device shows a one-time QR code                                                                                                                           |
+| Faramir        | The [faramir role](../faramir/README.md#agents) guards its agents through a plugin. Without it nothing is refused or redacted                                                                                   |
+| Upgrade        | `curl -fsSL https://pi.dev/roam/install.sh \| sh -s -- --yes --no-enroll`, then `systemctl --user restart pi-roam`. `pi-roam restart` can start it outside the unit, which then retries until that server stops |
 
 ## ai-maintainer agent
 
