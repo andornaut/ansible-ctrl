@@ -143,7 +143,6 @@ faramir_blocked_home_paths:
   - ".cargo/credentials.toml"
   - ".claude/.credentials.json"
   - ".codex/auth.json"
-  - ".continue/config.yaml"
   - ".gemini/config/config.json"
   - ".pi/agent/auth.json"
   - ".gemini/oauth_creds.json"
