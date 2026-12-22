@@ -163,8 +163,6 @@ faramir_blocked_home_paths:
   - ".config/Antigravity"
   - ".config/Claude"
   - ".config/uhk-agent"
-  - ".config/ExpressLRS Configurator"
-  - ".config/betaflight-configurator"
   - ".local/share/org.coolercontrol.CoolerControl"
   - ".minecraft/webcache"
 
