@@ -84,7 +84,12 @@ desktop session. It has its own sessions and does not show those of the `pi` CLI
 `dev_install_coordination_kit: true` installs the latest release in `~/.local/share/coordination-kit` and loads its
 extension in every Pi session. The extension puts messages from other agents of a workspace in front of the session
 as if the user had typed them, once the session joins a crew. It does nothing in a folder without Coordination Kit.
-Workspaces keep their own pinned copy.
+Workspaces keep their own pinned copy, which should have the same major version.
+
+With `dev_coordination_kit_pi_roam_root` set to a workspace's folder, Pi Roam loads the kit's plugin from the same
+installation and does the same for its sessions of that workspace. One Pi Roam server serves one workspace. Each new
+release restarts Pi Roam, which interrupts running sessions. Pi Roam turns the plugin off if a second folder with it
+is installed, so remove such a copy with `pi-roam plugin remove FOLDER`.
 
 ## ai-maintainer agent
 
