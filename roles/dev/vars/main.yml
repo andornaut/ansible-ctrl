@@ -131,12 +131,6 @@ dev_llamacpp_mcp_servers:
            + (dev_llamacpp_mcp_vision_allowed_roots | map('regex_replace', '^(.*)$', '--volume=\1:\1:ro') | list)
            + [dev_llamacpp_mcp_vision_image] }}
 
-# The agent tools given the servers below. The role always installs the first four.
-dev_mcp_harnesses: >-
-  {{ ['claude', 'codex', 'pi', 'vibe']
-     + (['antigravity'] if dev_install_antigravity | bool or dev_install_antigravity_cli | bool else [])
-     + (['pi-roam'] if dev_install_pi_roam | bool else []) }}
-
 # Every MCP server, by name. chrome-devtools: --isolated gives each session a throwaway
 # Chrome profile. Without --enable-automation, Chrome no longer reports navigator.webdriver,
 # which sites such as Amazon answer with an interstitial. The two --no flags keep page URLs

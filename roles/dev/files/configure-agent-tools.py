@@ -234,7 +234,6 @@ def configure(home, harnesses, servers, projects=(), check=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--home", type=Path, required=True)
-    parser.add_argument("--harness", choices=sorted(FILES), action="append", required=True)
     parser.add_argument(
         "--servers", type=json.loads, required=True, help="JSON object: name to command and args, or url"
     )
@@ -244,10 +243,10 @@ def main():
     if tomlkit is None:
         if not args.check:
             parser.exit(1, "python3-tomlkit is not installed\n")
-        print(json.dumps({"changed": args.harness}))
+        print(json.dumps({"changed": sorted(FILES)}))
         return
     try:
-        changed = configure(args.home, args.harness, args.servers, projects_in(args.trust_projects_in), args.check)
+        changed = configure(args.home, sorted(FILES), args.servers, projects_in(args.trust_projects_in), args.check)
     except (AttributeError, LookupError, OSError, TypeError, ValueError) as error:
         # A parse error can quote the file, which may hold credentials.
         parser.exit(1, f"MCP configuration update failed ({type(error).__name__}); file contents are withheld\n")

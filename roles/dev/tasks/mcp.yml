@@ -171,9 +171,13 @@
         env:
           BRAVE_API_KEY: "{{ brave_search_api_key }}"
           BRAVE_MCP_ALLOWED_HOSTS: 127.0.0.1:{{ dev_brave_search_mcp_port }}
-          BRAVE_MCP_ENABLED_TOOLS: "{{ dev_brave_search_mcp_tools | join(' ') }}"
+          # Each tool's description takes context in every session, and brave_llm_context
+          # returns whole pages.
+          BRAVE_MCP_ENABLED_TOOLS: brave_web_search brave_news_search
           BRAVE_MCP_HOST: "0.0.0.0"
           BRAVE_MCP_TRANSPORT: http
+          NODE_OPTIONS: >-
+            --import=data:text/javascript;base64,{{ lookup('file', 'mcp/brave-search/limit-results.mjs') | b64encode }}
         healthcheck:
           test:
             - CMD
@@ -199,7 +203,6 @@
     cmd: >-
       configure-agent-tools.py
       --home {{ dev_user_home | quote }}
-      {{ dev_mcp_harnesses | map('regex_replace', '^', '--harness=') | join(' ') }}
       --servers {{ dev_mcp_servers | to_json | quote }}
       {{ dev_trusted_project_parents | map('quote') | map('regex_replace', '^', '--trust-projects-in=') | join(' ') }}
       {{ '--check' if ansible_check_mode else '' }}

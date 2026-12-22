@@ -219,7 +219,7 @@ class AgentToolsTest(unittest.TestCase):
     @unittest.skipUnless(HAS_TOMLKIT, "needs tomlkit")
     def test_a_failure_withholds_file_contents(self):
         self.write("claude", "fixture-invalid-document")
-        arguments = [str(SCRIPT), "--home", str(self.home), "--harness", "claude", "--servers", "{}"]
+        arguments = [str(SCRIPT), "--home", str(self.home), "--servers", "{}"]
         stdout, stderr = io.StringIO(), io.StringIO()
         with (
             patch.object(sys, "argv", arguments),

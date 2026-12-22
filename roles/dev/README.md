@@ -117,16 +117,16 @@ and Pi Roam directly.
 | Vibe        | `~/.vibe/config.toml`                    |
 | The list    | `~/.agents/mcp.json`, rewritten each run |
 
-| Subject         | Detail                                                                                                                                                                 |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Your own        | A server the list does not name stays, and so do other settings, such as `env` or `enabled`, on one it does                                                            |
-| Removal         | A server dropped from the list is removed from every tool. `~/.agents/mcp.json` records which ones the role added                                                      |
-| Extra servers   | `dev_mcp_extra_servers: {name: {url: http://...}}`. Never put a credential in it. Pi Roam refuses headers and `env`                                                    |
-| Reach           | Each server is available in every project. One without authentication, such as ha-mcp, is open to all these tools                                                      |
-| Brave Search    | `dev_install_brave_search_mcp` runs one container that holds `brave_search_api_key`. It listens on loopback only, and `dev_brave_search_mcp_tools` sets what it offers |
-| Playwright      | `dev_playwright_mcp_*` sets its image, CPUs, memory and Docker network                                                                                                 |
-| Running session | A session started before the change keeps its servers                                                                                                                  |
-| Check           | `agy mcp list`, `claude mcp list`, `codex mcp list`, `pi mcp list`, `pi-roam config check`                                                                             |
+| Subject         | Detail                                                                                                                                                                            |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Your own        | A server the list does not name stays, and so do other settings, such as `env` or `enabled`, on one it does                                                                       |
+| Removal         | A server dropped from the list is removed from every tool. `~/.agents/mcp.json` records which ones the role added                                                                 |
+| Extra servers   | `dev_mcp_extra_servers: {name: {url: http://...}}`. Never put a credential in it. Pi Roam refuses headers and `env`                                                               |
+| Reach           | Each server is available in every project, to every tool above. One without authentication, such as ha-mcp, is open to all these tools                                            |
+| Brave Search    | `dev_install_brave_search_mcp` runs one container that holds `brave_search_api_key`. It listens on loopback only. It offers web and news search, 10 and 5 short results at a time |
+| Playwright      | `dev_playwright_mcp_*` sets its image, CPUs, memory and Docker network                                                                                                            |
+| Running session | A session started before the change keeps its servers                                                                                                                             |
+| Check           | `agy mcp list`, `claude mcp list`, `codex mcp list`, `pi mcp list`, `pi-roam config check`                                                                                        |
 
 ## Trusted projects
 
