@@ -30,6 +30,10 @@ faramir_agents:
 # does not unenrol it.
 faramir_extra_projects: []
 
+# Absolute paths, no trailing slash, of directories holding <host>/<owner>/<repository>.
+# They are given to faramir_client_group: README.md, "Shared source directories".
+faramir_shared_dirs: []
+
 # true also drops the executor unit's seccomp filter and ProtectSystem=strict: README.md.
 faramir_allow_sudo: false
 

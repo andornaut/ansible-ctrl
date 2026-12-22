@@ -340,5 +340,8 @@
 - name: Close what the install opened
   ansible.builtin.import_tasks: harden.yml
 
+- name: Share the source directories
+  ansible.builtin.import_tasks: share.yml
+
 - name: Check the install and show its key
   ansible.builtin.import_tasks: verify.yml

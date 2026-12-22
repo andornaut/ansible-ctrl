@@ -1,0 +1,62 @@
+---
+# Giving the client group the operator's source directories, so a brokered command runs in
+# any repository, enrolled or not. Enrolment does the same for an enrolled one.
+
+# Only the group: each mode stays, so a 0600 file stays private and the agent files an
+# enrolment wrote stay read-only for the group. Run as the owner, who is in the group.
+- name: Give the source directories to the client group
+  ansible.builtin.command:
+    argv:
+      - find
+      - "{{ item }}"
+      - -user
+      - "{{ faramir_user }}"
+      - "!"
+      - -group
+      - "{{ faramir_client_group }}"
+      - -printf
+      - .
+      - -exec
+      - chgrp
+      - --no-dereference
+      - "{{ faramir_client_group }}"
+      - "{}"
+      - +
+  become: true
+  become_user: "{{ faramir_user }}"
+  loop: "{{ faramir_shared_dirs }}"
+  register: faramir_shared_group
+  changed_when: faramir_shared_group.stdout | length > 0
+
+# A 0700 repository stays closed whatever its group. setgid gives new files the group.
+- name: Open each repository to the client group
+  ansible.builtin.command:
+    argv:
+      - find
+      - "{{ item }}"
+      - -mindepth
+      - "3"
+      - -maxdepth
+      - "3"
+      - -type
+      - d
+      - -user
+      - "{{ faramir_user }}"
+      - "!"
+      - -name
+      - ".*"
+      - "!"
+      - -perm
+      - -g=rwxs
+      - -printf
+      - .
+      - -exec
+      - chmod
+      - g+rwxs
+      - "{}"
+      - +
+  become: true
+  become_user: "{{ faramir_user }}"
+  loop: "{{ faramir_shared_dirs }}"
+  register: faramir_shared_repositories
+  changed_when: faramir_shared_repositories.stdout | length > 0

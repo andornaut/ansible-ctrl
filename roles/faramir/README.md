@@ -53,6 +53,7 @@ See [defaults/main.yml](./defaults/main.yml).
 | `faramir_client_group`               | Group that gives the agent and the service accounts the working tree. Default `dev`                                                                                                                                        |
 | `faramir_agents`                     | Agents passed to `init` and `enrol`. See [Agents](#agents)                                                                                                                                                                 |
 | `faramir_extra_projects`             | Other projects on the controller to enrol, by absolute path. Claude Code, Codex and Vibe redact output only in an enrolled one. Each must ignore `.codex/` and `.vibe/`. Codex asks to trust the new hook once per project |
+| `faramir_shared_dirs`                | Directories given to `faramir_client_group`. Set in `host_vars`. See [Shared source directories](#shared-source-directories)                                                                                               |
 | `faramir_allow_sudo`                 | Lets a brokered command ask to sudo on the host. See [Notes](#notes)                                                                                                                                                       |
 | `faramir_sudo_timeout_sec`           | Seconds an escalation waits for an answer, 1 to 3600. Default `600`                                                                                                                                                        |
 | `faramir_notify_command`             | Command announcing a waiting escalation, one element per argument. Only with `faramir_allow_sudo`. See [Notes](#notes)                                                                                                     |
@@ -82,9 +83,17 @@ See [defaults/main.yml](./defaults/main.yml).
 | Playbook routing instructions (controller)                            | How to run these playbooks through the broker                                                                                                                 |
 | `/etc/sysctl.d/60-faramir-ptrace.conf`                                | `faramir_ptrace_scope`                                                                                                                                        |
 | Agent home, and on the controller each directory down to the checkout | Group `faramir_client_group`, mode `faramir_user_home_mode`                                                                                                   |
+| `faramir_shared_dirs`                                                 | Group `faramir_client_group`; each repository `g+rwxs`                                                                                                        |
 | Entries directly under `~/.config`                                    | Closed to other, except faramir's own config directory                                                                                                        |
 | Files `faramir_links` names                                           | Group `faramir_link_file_group` (`faramir-broker`), mode `faramir_link_file_mode` (`0640`)                                                                    |
 | `faramir doctor`                                                      | Run and asserted on. The controller also prints the public key the second play distributes                                                                    |
+
+## Shared source directories
+
+`faramir run` executes commands as `faramir-exec`, which reaches a repository only through `faramir_client_group`.
+Each run gives everything in `faramir_shared_dirs` to that group and opens each repository's top directory to it,
+except hidden ones. Other modes stay as they are, so a `0600` file stays private. A new repository is covered by the
+next run.
 
 ## Running playbooks
 
