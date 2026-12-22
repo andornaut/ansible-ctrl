@@ -22,6 +22,7 @@ faramir_agents:
   - claude
   - codex
   - kilocode
+  - mistral
   - opencode
   - pi
 

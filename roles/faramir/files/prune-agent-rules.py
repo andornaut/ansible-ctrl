@@ -10,12 +10,12 @@ What is deleted is every deny entry the record does not name, so a deny rule add
 of these files by hand goes too. That is the intent: after this, an agent deny list is
 exactly what faramir renders and nothing else. The originals are copied aside first.
 
-Claude Code is the only one of the six agents this role installs whose deny rules are an
+Claude Code is the only one of the seven agents this role installs whose deny rules are an
 array of strings, so it is the only one this changes. opencode and Kilo Code keep theirs as
 an object keyed by pattern, and the record holds only strings that were array elements, so
 it names no key of that shape and there is nothing to compare one against. pi keeps its
-rules in an extension rather than in JSON, and codex and Antigravity have no rule file at
-all. Each of those is reported as skipped and left alone.
+rules in an extension rather than in JSON, and codex, Antigravity and Vibe have no rule
+file at all. Each of those is reported as skipped and left alone.
 
     prune-agent-rules.py [--check] --agent-user <account> <config-dir>
 
