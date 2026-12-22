@@ -37,8 +37,8 @@ dev_bundler_version: "4.0.13"
 # The Node the JavaScript repositories name in .nvmrc, installed under
 # ~/.nvm/versions/node and made nvm's default. The same shape as the Ruby pin
 # above, and the same drift: nvm is installed either way, and with no version
-# under it `nvm use` selects nothing and a shell falls back to the apt node,
-# which is several majors behind what those repositories declare in engines.
+# under it `nvm use` selects nothing and a shell falls back to the system node,
+# which follows the latest LTS and not what those repositories pin.
 #
 # Go needs no equivalent. It has no per-project version manager here: one
 # toolchain in /usr/local serves every go.mod, and the language downloads a

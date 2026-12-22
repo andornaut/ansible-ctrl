@@ -1,13 +1,69 @@
 ---
-# System-wide, for other users and for Ansible tasks, which do not source nvm.
-- name: Install system nodejs and npm
-  ansible.builtin.apt:
-    name:
-      - nodejs
-      - npm
-    state: latest
-    update_cache: true
+# System-wide, for other users and for Ansible tasks, which do not source nvm. Ubuntu's own
+# package stays on the major version of its release, past that version's end of life.
+- name: Get the Node release list
+  ansible.builtin.uri:
+    url: https://nodejs.org/dist/index.json
+    return_content: true
+  register: dev_node_releases
+  # uri supports no check mode. The request only reads.
+  check_mode: false
+  retries: 3
+  delay: 5
+  until: dev_node_releases is succeeded
+
+- name: Install the latest Node LTS
+  vars:
+    # Newest first. `lts` is false or the name of the LTS line.
+    dev_node_lts_major: "{{ (dev_node_releases.json | selectattr('lts') | first).version | regex_search('[0-9]+') }}"
   become: true
+  block:
+    - name: Download the NodeSource signing key
+      ansible.builtin.get_url:
+        url: https://deb.nodesource.com/gpgkey/nodesource.gpg.key
+        dest: /etc/apt/keyrings/nodesource.asc
+        mode: "0644"
+      register: dev_nodesource_key
+      retries: 3
+      delay: 5
+      until: dev_nodesource_key is succeeded
+
+    # One file, so a new major version replaces the former one's repository.
+    - name: Add the NodeSource repository
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/nodesource.sources
+        content: |
+          Types: deb
+          URIs: https://deb.nodesource.com/node_{{ dev_node_lts_major }}.x
+          Suites: nodistro
+          Components: main
+          Architectures: {{ dev_arch }}
+          Signed-By: /etc/apt/keyrings/nodesource.asc
+        mode: "0644"
+
+    # It bundles npm and conflicts with Ubuntu's npm package, which apt removes.
+    - name: Install Node from NodeSource
+      ansible.builtin.apt:
+        name: nodejs
+        state: latest
+        update_cache: true
+      # A dry run has not added the repository.
+      when: not ansible_check_mode
+
+    - name: Create the directory of npm's global configuration
+      ansible.builtin.file:
+        path: /usr/etc
+        state: directory
+        mode: "0755"
+
+    # NodeSource's npm would install global tools in /usr, among apt's files. This is the
+    # global configuration of the npm in /usr only: nvm's versions have their own.
+    - name: Keep npm's global tools in /usr/local
+      ansible.builtin.copy:
+        dest: /usr/etc/npmrc
+        content: |
+          prefix=/usr/local
+        mode: "0644"
 
 # nvm, for per-user node versions.
 - name: Get latest nvm release

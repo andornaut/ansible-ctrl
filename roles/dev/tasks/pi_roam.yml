@@ -1,6 +1,6 @@
 ---
-# The apt node is older than Pi Roam's engines range, so it installs into dev_node_version's
-# nvm tree. --ignore-scripts is upstream's own flag for its packages: nothing needs a build step.
+# Installed as dev_user, into dev_node_version's nvm tree. --ignore-scripts
+# is upstream's own flag for its packages: nothing needs a build step.
 - name: Install Pi Roam
   become: true
   become_user: "{{ dev_user }}"

@@ -1,7 +1,6 @@
 ---
-# The apt node is older than chrome-devtools-mcp's engines range, so it installs into
-# dev_node_version's nvm tree and is started by absolute path, whatever PATH the
-# agent tool has.
+# Installed as dev_user, into dev_node_version's nvm tree, and started by absolute
+# path, whatever PATH the agent tool has.
 - name: Install chrome-devtools-mcp for {{ dev_user }}
   become: true
   become_user: "{{ dev_user }}"
