@@ -93,6 +93,8 @@ dev_coordination_kit_pi_roam_root: ""
 
 # A server that runs commands as dev_user for whoever signs in to its web app. See README.
 dev_install_pi_roam: false
+# Plugin sources as `pi-roam plugin install` takes them: git:, npm: or an absolute folder.
+dev_pi_roam_plugins: []
 
 # Several GB of SDK, useful only where Android apps are built.
 dev_install_android_sdk: false

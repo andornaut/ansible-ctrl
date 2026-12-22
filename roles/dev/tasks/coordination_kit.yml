@@ -88,46 +88,12 @@
           export { default } from "{{ dev_coordination_kit_dir }}/extensions/pi.ts";
         mode: "0600"
 
-- name: Load the Coordination Kit plugin in Pi Roam
+# pi_roam_plugins.yml lists the plugin itself.
+- name: Configure the Coordination Kit plugin for Pi Roam
   when:
     - dev_install_pi_roam | bool
     - dev_coordination_kit_pi_roam_root | length > 0
   block:
-    - name: Load the plugin of the installed Coordination Kit
-      become: true
-      become_user: "{{ dev_user }}"
-      block:
-        - name: Create the Pi Roam configuration directory
-          ansible.builtin.file:
-            path: "{{ dev_coordination_kit_pi_roam_config | dirname }}"
-            state: directory
-            mode: "0700"
-
-        - name: Check for a Pi Roam configuration
-          ansible.builtin.stat:
-            path: "{{ dev_coordination_kit_pi_roam_config }}"
-          register: dev_coordination_kit_pi_roam_file
-
-        - name: Read the Pi Roam configuration
-          ansible.builtin.slurp:
-            src: "{{ dev_coordination_kit_pi_roam_config }}"
-          register: dev_coordination_kit_pi_roam_json
-          when: dev_coordination_kit_pi_roam_file.stat.exists
-
-        - name: Write the Pi Roam configuration
-          ansible.builtin.copy:
-            dest: "{{ dev_coordination_kit_pi_roam_config }}"
-            content: "{{ dev_coordination_kit_current | combine(dev_coordination_kit_wanted, recursive=True, list_merge='append_rp') | to_nice_json }}\n"
-            mode: "0600"
-          vars:
-            dev_coordination_kit_current: >-
-              {{ (dev_coordination_kit_pi_roam_json.content | b64decode | from_json)
-                 if dev_coordination_kit_pi_roam_file.stat.exists else {} }}
-            dev_coordination_kit_wanted:
-              plugins:
-                sources:
-                  - "{{ dev_coordination_kit_dir }}/extensions/pi-roam"
-
     - name: Create the Pi Roam unit drop-in directory
       ansible.builtin.file:
         path: /usr/local/lib/systemd/user/pi-roam.service.d

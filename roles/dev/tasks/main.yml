@@ -125,6 +125,13 @@
   tags: coordination_kit
   when: dev_install_coordination_kit | bool
 
+- name: Import Pi Roam plugin tasks
+  ansible.builtin.import_tasks: pi_roam_plugins.yml
+  tags:
+    - coordination_kit
+    - pi_roam
+  when: dev_install_pi_roam | bool
+
 - name: Import ai-attributions tasks
   ansible.builtin.import_tasks: ai_attributions.yml
   tags: ai_attributions

@@ -1,0 +1,58 @@
+---
+- name: Install the Pi Roam plugins
+  become: true
+  become_user: "{{ dev_user }}"
+  environment:
+    HOME: "{{ dev_user_home }}"
+  block:
+    - name: Create the Pi Roam configuration directory
+      ansible.builtin.file:
+        path: "{{ dev_pi_roam_config | dirname }}"
+        state: directory
+        mode: "0700"
+
+    - name: Check for a Pi Roam configuration
+      ansible.builtin.stat:
+        path: "{{ dev_pi_roam_config }}"
+      register: dev_pi_roam_config_file
+
+    - name: Read the Pi Roam configuration
+      ansible.builtin.slurp:
+        src: "{{ dev_pi_roam_config }}"
+      register: dev_pi_roam_config_json
+      when: dev_pi_roam_config_file.stat.exists
+
+    # A running server follows the file: it installs what is new and stops what is gone.
+    # Plugins added in the app are in Pi Roam's own list, which this does not touch.
+    - name: Write the Pi Roam configuration
+      ansible.builtin.copy:
+        dest: "{{ dev_pi_roam_config }}"
+        content: "{{ dev_pi_roam_config_current | combine({'plugins': {'sources': dev_pi_roam_plugin_sources}}, recursive=True) | to_nice_json }}\n"
+        mode: "0600"
+      vars:
+        dev_pi_roam_config_current: >-
+          {{ (dev_pi_roam_config_json.content | b64decode | from_json) if dev_pi_roam_config_file.stat.exists else {} }}
+
+    # An earlier task may have restarted it. One that is not running keeps its versions.
+    - name: Wait for a running Pi Roam
+      ansible.builtin.command:
+        argv:
+          - "{{ dev_user_home }}/.local/bin/pi-roam"
+          - status
+      register: dev_pi_roam_status
+      until: dev_pi_roam_status.rc | default(1) == 0
+      retries: 5
+      delay: 2
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Update the Pi Roam plugins
+      ansible.builtin.command:
+        argv:
+          - "{{ dev_user_home }}/.local/bin/pi-roam"
+          - plugin
+          - update
+      register: dev_pi_roam_plugin_update
+      changed_when: "'nothing to update' not in dev_pi_roam_plugin_update.stdout"
+      when: dev_pi_roam_status.rc | default(1) == 0
