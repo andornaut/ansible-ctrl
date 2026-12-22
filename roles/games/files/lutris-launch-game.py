@@ -24,11 +24,14 @@ SIGKILL five seconds later.
 
 Lutris is single-instance: a second `flatpak run` hands its `lutris:rungame` to the instance already
 on the bus. The instance that ran the session just torn down is shutting itself down at that moment
-(a `rungame` instance quits once its game stops), and a request handed to it is lost. So the hand-off
-waits for that instance, found as the sandbox ancestors of what was killed and as any instance
-running this slug's `rungame`, to exit. An instance the user opened as a window does not exit, and
-the wait ends at its deadline. The launcher that started the previous session is still waiting on
-its Lutris, and is terminated before that Lutris is, so it does not report the teardown as a failure.
+(a `rungame` instance quits once its game stops), and a request handed to it is lost. So the
+hand-off waits for that instance, found as the sandbox ancestors of what was killed and as any
+instance running this slug's `rungame`, to exit. An instance the user opened as a window does not
+exit, and the wait ends at its deadline. An instance stopping its game runs `wineboot -k` on the
+prefix, which starts a new Wine session once the old one is gone and can hang there, the instance
+waiting on it. Halfway through the wait, whatever then carries the prefix is therefore killed too.
+The launcher that started the previous session is still waiting on its Lutris, and is terminated
+before that Lutris is, so it does not report the teardown as a failure.
 
 A desktop entry has no other channel, and a launch can run for minutes with nothing on screen,
 so one notification is kept current through it: re-sent every three seconds for as long as
@@ -78,10 +81,12 @@ has closed, the stale Battle.net session above among them, is torn down. Without
 process of the prefix carries a nested display, and the game's window cannot be told from the
 desktop's, so the prefix's processes decide instead. Wine names each Windows process on its command
 line by its Windows path, and a process whose path is outside `C:\\windows`, `C:\\ProgramData` and
-the directory of the entry's executable is a game: the session is running while one is up, and
-idle while the wineserver has only the client and Wine's own services. A game installed inside the
-client's directory is not seen, and a click on it hands the launch to the client, which already
-has it; a helper the client runs from anywhere else counts as a game, and the click is left alone.
+the directory of the entry's executable is a game: the session is running while one is up, and idle
+while the wineserver has only the client beside Wine's own services. With the client gone too,
+nothing is left that could start a game, and the session is torn down like any other stale one. A
+game installed inside the client's directory is not seen, and a click on it hands the launch to the
+client, which already has it; a helper the client runs from anywhere else counts as a game, and the
+click is left alone.
 
 A click on an idle session hands the launch to it rather than tearing it down, the client being
 what keeps the wineserver up after the game quits. The entry's own command, its `exe` and `args`
@@ -203,7 +208,8 @@ HANDOFF_STDERR_BYTES = 4096
 # Where a Windows process that is not a game runs from, as Wine names it on a command line,
 # lowercased: Wine's own services, and a client's update agent. The directory of the entry's
 # executable is added to these per entry.
-NON_GAME_DIRS = ("c:\\windows\\", "c:\\programdata\\")
+WINE_DIR = "c:\\windows\\"
+NON_GAME_DIRS = (WINE_DIR, "c:\\programdata\\")
 
 # A Windows path on a command line: Wine rewrites a process's argv to the image it runs.
 WINDOWS_IMAGE = re.compile(r"^[a-z]:\\.*?\.exe", re.IGNORECASE)
@@ -599,7 +605,14 @@ def teardown(prefix, app_id, slug, notifier):
         def keep_owners():
             notifier.keep(f"Launching {notifier.name}", "Waiting for the previous Lutris instance to exit.")
 
-        left = wait_for_exit(list(owners), LUTRIS_EXIT_SECONDS, keep_owners)
+        left = wait_for_exit(list(owners), LUTRIS_EXIT_SECONDS / 2, keep_owners)
+        if left:
+            # Its own `wineboot -k` can hang in a session it started after the teardown.
+            late = prefix_pids(prefix, exclude | set(pids))
+            if late:
+                log.info("SIGKILL to %d process(es) started since: %s", len(late), describe(late))
+                signal_pids(late, signal.SIGKILL)
+            left = wait_for_exit(left, LUTRIS_EXIT_SECONDS / 2, keep_owners)
         if left:
             log.info("it is still up (%s); handing the launch to it", describe(left))
         else:
@@ -669,6 +682,11 @@ def windows_image(pid):
     return match.group(0).lower() if match else None
 
 
+def client_pids(pids):
+    """The processes among the given ones that run a Windows image other than Wine's own services."""
+    return [pid for pid in pids if (image := windows_image(pid)) and not image.startswith(WINE_DIR)]
+
+
 def game_pids(pids, client_dir):
     """The processes among the given ones that run a Windows image from outside NON_GAME_DIRS and the client's."""
     skip = (*NON_GAME_DIRS, client_dir) if client_dir else NON_GAME_DIRS
@@ -687,7 +705,8 @@ def session_state(prefix, exclude, client_dir):
     window, so it cannot tell a live session from a stale one, and anything else is stopped.
     Every process of a gamescope session carries the display, the wineserver included, so a
     prefix whose processes carry none is one without gamescope. There a live wineserver is
-    running while a game process is up and idle while none is, and no wineserver is stopped.
+    running while a game process is up, idle while only the client or its agent is, and stopped
+    with Wine's own services alone or no wineserver.
     """
     pids = prefix_pids(prefix, exclude)
     display = gamescope_display(pids)
@@ -702,7 +721,9 @@ def session_state(prefix, exclude, client_dir):
             ", ".join((*NON_GAME_DIRS, client_dir) if client_dir else NON_GAME_DIRS),
             ", ".join(f"{pid} {image}" for pid, image in sorted(games.items())) or "none",
         )
-        return "running" if games else "idle"
+        if games:
+            return "running"
+        return "idle" if client_pids(pids) else "stopped"
     if not shutil.which("xwininfo"):
         log.debug("no xwininfo; cannot tell whether display %s shows a window", display)
         return "stopped"

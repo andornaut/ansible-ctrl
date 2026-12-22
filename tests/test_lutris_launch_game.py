@@ -123,6 +123,12 @@ class SessionState(unittest.TestCase):
     def test_only_wine_services_and_the_client_is_idle(self):
         self.assertEqual(self.state(INFRASTRUCTURE), "idle")
 
+    def test_wine_services_alone_are_stopped(self):
+        # What a hung `wineboot -k` leaves: a click must relaunch, not report a running game.
+        processes = {pid: INFRASTRUCTURE[pid] for pid in (10, 11)}
+        for client_dir in (None, "c:\\program files (x86)\\battle.net\\"):
+            self.assertEqual(self.state(processes, client_dir=client_dir), "stopped")
+
     def test_a_directory_sharing_the_client_prefix_is_not_the_client(self):
         processes = {**INFRASTRUCTURE, 20: ("x.exe", "C:\\Program Files (x86)\\Battle.net Games\\x.exe", [])}
         self.assertEqual(self.state(processes), "running")
@@ -136,6 +142,39 @@ class SessionState(unittest.TestCase):
         viewable = [("0x1", "Game", "800x600", "viewable")]
         self.assertEqual(self.state(processes, windows=viewable), "running")
         self.assertEqual(self.state(processes, windows=[("0x1", "Game", "800x600", "unmapped")]), "stopped")
+
+
+class Teardown(unittest.TestCase):
+    def test_a_session_the_exiting_lutris_started_is_killed(self):
+        """Lutris (1) stays up until the `wineboot -k` (3) it ran after the teardown is gone."""
+        alive = {1, 2}
+        signalled = []
+
+        def signal_pids(pids, sig):
+            signalled.append((sorted(pids), sig))
+            alive.difference_update(pids)
+            if 2 in pids:
+                alive.add(3)
+            if 3 in pids:
+                alive.discard(1)
+
+        patches = [
+            mock.patch.object(launcher, "prefix_pids", lambda prefix, exclude: sorted(alive - {1} - exclude)),
+            mock.patch.object(launcher, "sandbox_ancestors", lambda pids, app_id, exclude: {1}),
+            mock.patch.object(launcher, "rungame_pids", lambda app_id, slug, exclude: {1}),
+            mock.patch.object(launcher, "launcher_ancestors", lambda pids, exclude: set()),
+            mock.patch.object(launcher, "is_running", lambda pid: pid in alive),
+            mock.patch.object(launcher, "describe", str),
+            mock.patch.object(launcher, "signal_pids", signal_pids),
+            mock.patch.object(launcher, "POLL_SECONDS", 0.001),
+            mock.patch.object(launcher, "LUTRIS_EXIT_SECONDS", 0.05),
+        ]
+        with contextlib.ExitStack() as stack:
+            for patch in patches:
+                stack.enter_context(patch)
+            survivors = launcher.teardown(("/p",), "app", "slug", mock.Mock())
+        self.assertEqual(signalled, [([2], launcher.signal.SIGTERM), ([3], launcher.signal.SIGKILL)])
+        self.assertEqual((survivors, alive), (set(), set()))
 
 
 if __name__ == "__main__":
