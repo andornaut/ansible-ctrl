@@ -68,6 +68,9 @@ dev_llamacpp_mcp_embed_uid: "10103"
 dev_install_antigravity: false
 dev_install_antigravity_cli: false
 
+# A server that runs commands as dev_user for whoever signs in to its web app. See README.
+dev_install_pi_roam: false
+
 # Several GB of SDK, useful only where Android apps are built.
 dev_install_android_sdk: false
 # Google names the command line tools archive after a build number (24.0 here), and

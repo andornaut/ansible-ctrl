@@ -91,6 +91,11 @@
   ansible.builtin.import_tasks: oh_my_pi.yml
   tags: pi
 
+- name: Import pi-roam tasks
+  ansible.builtin.import_tasks: pi_roam.yml
+  tags: pi_roam
+  when: dev_install_pi_roam | bool
+
 - name: Import qemu tasks
   ansible.builtin.import_tasks: qemu.yml
   tags: qemu

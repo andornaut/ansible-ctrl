@@ -1,0 +1,14 @@
+[Unit]
+Description=Pi Roam agent server
+Documentation=https://docs.earendil.com/pi/latest/roam
+
+[Service]
+# In the foreground, so systemd supervises it. It listens on 127.0.0.1:8799.
+ExecStart=%h/.local/bin/pi-roam server
+Restart=on-failure
+RestartSec=5
+# Each start prints an owner sign-in link, which the journal would keep. Errors go to stderr.
+StandardOutput=null
+
+[Install]
+WantedBy=graphical-session.target

@@ -28,6 +28,7 @@ make dev -- --tags rust
 | [kilocode](https://github.com/Kilo-Org/kilocode)                | Kilo Code CLI and VS Code extension                                                                                                                                                                       |
 | [opencode](https://github.com/anomalyco/opencode)               | OpenCode AI tool                                                                                                                                                                                          |
 | pi                                                              | Two coding agents: [pi](https://github.com/earendil-works/pi) (`pi`) and [oh-my-pi](https://github.com/can1357/oh-my-pi) (`omp`), a fork of it                                                            |
+| [pi_roam](https://docs.earendil.com/pi/latest/roam)             | Pi Roam agent server with a web app, gated on `dev_install_pi_roam`. See [Pi Roam](#pi-roam)                                                                                                              |
 | [python](https://www.python.org/)                               | Python 3 with pip, venv, pipenv, and [uv](https://github.com/astral-sh/uv)                                                                                                                                |
 | [qemu](https://www.qemu.org/)                                   | QEMU with OVMF and swtpm for x86 VMs, gated on `dev_install_qemu`; adds `dev_user` to `kvm`                                                                                                               |
 | [ruby](https://www.ruby-lang.org/)                              | Ruby with [chruby](https://github.com/postmodern/chruby), [ruby-install](https://github.com/postmodern/ruby-install), and `dev_ruby_version` built under `~/.rubies`, with [Bundler](https://bundler.io/) |
@@ -61,6 +62,21 @@ in `/etc/mistral-vibe/managed_config.toml` disables telemetry, update checks and
 commit signatures. The role retains the user's config, skills and session logs in `~/.vibe/`, whose
 directory is private. The `vibe` tag handles CLI updates. Sign in or configure a model separately.
 Faramir does not currently have a Vibe adapter.
+
+## Pi Roam
+
+`dev_install_pi_roam: true` installs Pi Roam for `dev_user` and runs it as the user unit `pi-roam.service` in the
+desktop session. It has its own sessions and does not show those of the `pi` CLI. Agents run without a sandbox as
+`dev_user`, so whoever signs in as the owner can run commands as that account.
+
+| Subject        | Detail                                                                                                                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Network        | Listens on `127.0.0.1:8799`. The role does not enroll the machine in Radius, Earendil's cloud gateway                                                                                          |
+| Phone access   | Add a [`letsencrypt_nginx_websites`](../letsencrypt_nginx/README.md#sites) entry with `proxy_port: 8799`, `websocket_paths: [/]` and `trusted_networks`. Never set `permit_untrusted_networks` |
+| Host name      | Roam refuses names it does not know. Open <http://localhost:8799> on the host and add the site's name to Public address under Global's Settings                                                |
+| First sign-in  | `pi-roam` prints a one-time owner link. Treat it as a password                                                                                                                                 |
+| Another device | Your settings, Sign-ins and security, Sign in another device shows a one-time QR code                                                                                                          |
+| Upgrade        | `curl -fsSL https://pi.dev/roam/install.sh \| sh -s -- --yes --no-enroll`, then `systemctl --user restart pi-roam`. `pi-roam restart` would start it outside the unit                          |
 
 ## ai-maintainer agent
 

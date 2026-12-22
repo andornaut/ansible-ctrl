@@ -1,0 +1,66 @@
+---
+# --no-enroll: enrolling registers the machine with Radius, Earendil's cloud gateway.
+- name: Install Pi Roam
+  ansible.builtin.include_tasks: install_user_cli.yml
+  vars:
+    dev_cli_name: Pi Roam
+    dev_cli_url: https://pi.dev/roam/install.sh
+    dev_cli_bin: pi-roam
+    dev_cli_shell: sh -s -- --yes --no-enroll
+
+- name: Create the user unit directories
+  ansible.builtin.file:
+    path: /usr/local/lib/systemd/user
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Install the Pi Roam user unit
+  ansible.builtin.copy:
+    src: pi-roam.service
+    dest: /usr/local/lib/systemd/user/pi-roam.service
+    owner: root
+    group: root
+    mode: "0644"
+  register: dev_pi_roam_unit
+  become: true
+
+- name: Create the wants directory for the Pi Roam user unit
+  ansible.builtin.file:
+    path: "{{ dev_user_home }}/.config/systemd/user/graphical-session.target.wants"
+    state: directory
+    mode: "0755"
+  become: true
+  become_user: "{{ dev_user }}"
+
+# The symlink `systemctl --user enable` writes, without needing the account's manager.
+- name: Enable the Pi Roam user unit
+  ansible.builtin.file:
+    src: /usr/local/lib/systemd/user/pi-roam.service
+    dest: "{{ dev_user_home }}/.config/systemd/user/graphical-session.target.wants/pi-roam.service"
+    state: link
+    # A dry run has not installed the unit, and state=link rejects an absent src.
+    force: true
+  become: true
+  become_user: "{{ dev_user }}"
+
+- name: Check for a running user manager
+  ansible.builtin.stat:
+    path: "/run/user/{{ ansible_facts['getent_passwd'][dev_user][1] }}/systemd/private"
+  register: dev_pi_roam_user_systemd
+  become: true
+
+# At the display manager there is no user manager: the unit starts at the next login.
+- name: Start the Pi Roam user unit
+  ansible.builtin.systemd_service:
+    name: pi-roam.service
+    daemon_reload: true
+    scope: user
+    state: "{{ 'restarted' if dev_pi_roam_unit.changed else 'started' }}"
+  when: dev_pi_roam_user_systemd.stat.exists
+  become: true
+  become_user: "{{ dev_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts['getent_passwd'][dev_user][1] }}"
