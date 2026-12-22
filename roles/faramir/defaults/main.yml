@@ -55,7 +55,13 @@ faramir_blocked_home_paths:
   - ".netrc"
   - ".pgpass"
   - ".kube/config"
-  - ".ssh/id_*"
+  - ".ssh/id_dsa"
+  - ".ssh/id_ecdsa"
+  - ".ssh/id_ecdsa_sk"
+  - ".ssh/id_ed25519"
+  - ".ssh/id_ed25519_sk"
+  - ".ssh/id_rsa"
+  - ".ssh/id_rsa.old"
   - ".config/MQTT-Explorer"
   - ".irssi"
   - ".config/google-chrome*"
@@ -168,8 +174,6 @@ faramir_blocked_home_paths:
   - ".config/Cursor"
   - ".config/Antigravity"
   - ".config/Claude"
-  - ".config/uhk-agent"
-  - ".local/share/org.coolercontrol.CoolerControl"
   - ".minecraft/webcache"
 
 faramir_shared_user_homes: []
@@ -178,7 +182,8 @@ faramir_blocked_system_paths: []
 # Literal words: README.md, "Blocked commands".
 faramir_blocked_commands:
   - gh auth git-credential
-  - gh auth status
+  - gh auth status --show-token
+  - gh auth status -t
   - gh auth token
   - mrs
   - op read
