@@ -214,19 +214,21 @@ instructions. Global instructions keep each harness's native location.
 | kilocode    | none                                                                      | deny rules in `.config/kilo/kilo.json`, plugin in `.config/kilo/plugin/`             |
 | mistral     | routing hook in `.vibe/hooks.toml`                                        | deny-only hook in `.vibe/hooks.toml`                                                 |
 | pi          | none                                                                      | extension in `.pi/agent/extensions/`                                                 |
+| pi-roam     | none                                                                      | plugin in `.config/pi/plugins/faramir/`                                              |
 | antigravity | none                                                                      | `PreToolUse` hook in `.gemini/config/hooks.json`                                     |
 
 Every one routes commands through the broker and redacts their output: claude, codex and mistral (Vibe) only in an enrolled tree, the
 others everywhere.
 
-| Constraint                   | Detail                                                                                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Antigravity rules load late  | Project instructions load only after the tree is opened as a project. The account-wide hook applies before that                                   |
-| Codex must trust the hook    | Open `/hooks` in each affected project, review and trust new or changed hooks. Codex must run without its own sandbox                             |
-| Vibe must trust the project  | Trust the project folder in Vibe. Until then only the account-wide hook runs, and output is not redacted                                          |
-| Cursor                       | Not configured by faramir, so a credential one of its commands prints reaches the model                                                           |
-| Bash prompts (claude, codex) | The hook approves every command the deny list does not name                                                                                       |
-| Deny-list pruning            | Temporary migration (`tasks/prune.yml`): deletes every deny entry faramir's record does not name, hand-added ones included, keeping a `.bak` copy |
+| Constraint                     | Detail                                                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Antigravity rules load late    | Project instructions load only after the tree is opened as a project. The account-wide hook applies before that                                   |
+| Codex must trust the hook      | Open `/hooks` in each affected project, review and trust new or changed hooks. Codex must run without its own sandbox                             |
+| Vibe must trust the project    | Trust the project folder in Vibe. Until then only the account-wide hook runs, and output is not redacted                                          |
+| Pi Roam loads plugins at start | The role runs `pi-roam apply` on a running server. Its Plugins page shows whether Faramir is on. A terminal opened in the browser is not redacted |
+| Cursor                         | Not configured by faramir, so a credential one of its commands prints reaches the model                                                           |
+| Bash prompts (claude, codex)   | The hook approves every command the deny list does not name                                                                                       |
+| Deny-list pruning              | Temporary migration (`tasks/prune.yml`): deletes every deny entry faramir's record does not name, hand-added ones included, keeping a `.bak` copy |
 
 ## Notes
 

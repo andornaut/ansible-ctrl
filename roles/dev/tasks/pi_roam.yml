@@ -8,6 +8,18 @@
     dev_cli_bin: pi-roam
     dev_cli_shell: sh -s -- --yes --no-enroll
 
+# Pi Roam refuses plugins in a directory that others can write to.
+- name: Create the private Pi Roam configuration directories
+  ansible.builtin.file:
+    path: "{{ dev_user_home }}/.config/{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - pi
+    - pi/server
+  become: true
+  become_user: "{{ dev_user }}"
+
 - name: Create the user unit directories
   ansible.builtin.file:
     path: /usr/local/lib/systemd/user

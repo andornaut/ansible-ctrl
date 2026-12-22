@@ -75,6 +75,7 @@ desktop session. It has its own sessions and does not show those of the `pi` CLI
 | Host name      | Roam refuses names it does not know. Open <http://localhost:8799> on the host and add the site's name to Public address under Global's Settings                                                |
 | First sign-in  | `pi-roam` prints a one-time owner link. Treat it as a password                                                                                                                                 |
 | Another device | Your settings, Sign-ins and security, Sign in another device shows a one-time QR code                                                                                                          |
+| Faramir        | The [faramir role](../faramir/README.md#agents) guards its agents through a plugin. Without it nothing is refused or redacted                                                                  |
 | Upgrade        | `curl -fsSL https://pi.dev/roam/install.sh \| sh -s -- --yes --no-enroll`, then `systemctl --user restart pi-roam`. `pi-roam restart` would start it outside the unit                          |
 
 ## ai-maintainer agent

@@ -46,6 +46,9 @@
   changed_when: false
   failed_when: false
   ignore_unreachable: true
+  # run_once makes an unreachable host fatal to the play, ignore_unreachable or not, unless
+  # errors are ignored too. failed_when already leaves no other failure to hide.
+  ignore_errors: true # noqa: ignore-errors
   check_mode: false
   run_once: true
   become: false

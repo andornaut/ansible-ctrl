@@ -25,6 +25,7 @@ faramir_agents:
   - mistral
   - opencode
   - pi
+  - pi-roam
 
 # true also drops the executor unit's seccomp filter and ProtectSystem=strict: README.md.
 faramir_allow_sudo: false

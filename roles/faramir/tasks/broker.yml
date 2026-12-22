@@ -216,6 +216,35 @@
   register: faramir_binary_stat
   become: false
 
+# A running server keeps the plugins it started with, so without this its agents stay
+# unguarded. Every run, not only after a change: apply does nothing when none is needed, and
+# a run that failed before this point must not leave it undone.
+- name: Load the guard into a running Pi Roam
+  when: "'pi-roam' in faramir_agents"
+  become: true
+  become_user: "{{ faramir_user }}"
+  environment:
+    HOME: "{{ faramir_user_home }}"
+  block:
+    - name: Check for a running Pi Roam
+      ansible.builtin.command:
+        argv:
+          - "{{ faramir_user_home }}/.local/bin/pi-roam"
+          - status
+      register: faramir_pi_roam_status
+      changed_when: false
+      # Not installed, or not running: it loads the guard at its next start.
+      failed_when: false
+      check_mode: false
+
+    - name: Apply the plugins of the running Pi Roam
+      ansible.builtin.command:
+        argv:
+          - "{{ faramir_user_home }}/.local/bin/pi-roam"
+          - apply
+      changed_when: faramir_init is changed
+      when: faramir_pi_roam_status.rc == 0
+
 - name: Forget enrolments whose project directories are missing
   ansible.builtin.command:
     argv: >-
