@@ -85,6 +85,9 @@ dev_llamacpp_mcp_embed_uid: "10103"
 dev_install_antigravity: false
 dev_install_antigravity_cli: false
 
+# Lets other agents of a Coordination Kit workspace send prompts to Pi sessions. See README.
+dev_install_coordination_kit: false
+
 # A server that runs commands as dev_user for whoever signs in to its web app. See README.
 dev_install_pi_roam: false
 

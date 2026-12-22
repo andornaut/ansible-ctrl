@@ -1,0 +1,88 @@
+---
+- name: Get the latest Coordination Kit release
+  ansible.builtin.include_tasks: ../../base/tasks/get_latest_release.yml
+  vars:
+    release_repo: andornaut/coordination-kit
+    release_fact: dev_coordination_kit_release
+
+- name: Install Coordination Kit
+  become: true
+  become_user: "{{ dev_user }}"
+  block:
+    - name: Read the installed Coordination Kit version
+      ansible.builtin.slurp:
+        src: "{{ dev_coordination_kit_dir }}/package.json"
+      register: dev_coordination_kit_package
+      failed_when: false
+
+    # The package has no dependencies, so it needs no npm.
+    - name: Replace Coordination Kit with {{ dev_coordination_kit_release.tag_name }}
+      vars:
+        dev_coordination_kit_installed: >-
+          {{ (dev_coordination_kit_package.content | b64decode | from_json).version
+             if dev_coordination_kit_package.content is defined else '' }}
+        dev_coordination_kit_asset: >-
+          {{ dev_coordination_kit_release.assets | selectattr('name', 'match', 'coordination-kit-.*[.]tgz$') | first }}
+      when: dev_coordination_kit_release.tag_name != 'v' ~ dev_coordination_kit_installed
+      block:
+        - name: Create a temporary directory for the Coordination Kit release
+          ansible.builtin.tempfile:
+            state: directory
+          register: dev_coordination_kit_tmp
+          check_mode: false
+
+        - name: Download the Coordination Kit release
+          ansible.builtin.get_url:
+            url: "{{ dev_coordination_kit_asset.browser_download_url }}"
+            dest: "{{ dev_coordination_kit_tmp.path }}/coordination-kit.tgz"
+            checksum: "{{ dev_coordination_kit_asset.digest }}"
+            mode: "0644"
+          check_mode: false
+          register: dev_coordination_kit_download
+          until: dev_coordination_kit_download is succeeded
+          retries: 3
+          delay: 5
+
+        # Unpacking over it would keep files that the new release dropped.
+        - name: Remove the former Coordination Kit
+          ansible.builtin.file:
+            path: "{{ dev_coordination_kit_dir }}"
+            state: absent
+
+        - name: Create the Coordination Kit directory
+          ansible.builtin.file:
+            path: "{{ dev_coordination_kit_dir }}"
+            state: directory
+            mode: "0755"
+
+        # A dry run has not created the directory.
+        - name: Unpack Coordination Kit
+          ansible.builtin.unarchive:
+            src: "{{ dev_coordination_kit_tmp.path }}/coordination-kit.tgz"
+            dest: "{{ dev_coordination_kit_dir }}"
+            remote_src: true
+            extra_opts:
+              - --strip-components=1
+          when: not ansible_check_mode
+      always:
+        - name: Remove the Coordination Kit temporary directory
+          ansible.builtin.file:
+            path: "{{ dev_coordination_kit_tmp.path }}"
+            state: absent
+          when: dev_coordination_kit_tmp.path is defined
+          check_mode: false
+
+    - name: Create the Pi extension directory
+      ansible.builtin.file:
+        path: "{{ dev_user_home }}/.pi/agent/extensions"
+        state: directory
+        mode: "0700"
+
+    # The extension finds the kit's command relative to its own file, so it is loaded in place.
+    - name: Load the Coordination Kit extension in Pi
+      ansible.builtin.copy:
+        dest: "{{ dev_user_home }}/.pi/agent/extensions/coordination-kit.ts"
+        content: |
+          // Managed by ansible: roles/dev/tasks/coordination_kit.yml. Edits are lost.
+          export { default } from "{{ dev_coordination_kit_dir }}/extensions/pi.ts";
+        mode: "0600"

@@ -120,6 +120,11 @@
   tags: virtualbox
   notify: Update initramfs
 
+- name: Import Coordination Kit tasks
+  ansible.builtin.import_tasks: coordination_kit.yml
+  tags: coordination_kit
+  when: dev_install_coordination_kit | bool
+
 - name: Import ai-attributions tasks
   ansible.builtin.import_tasks: ai_attributions.yml
   tags: ai_attributions

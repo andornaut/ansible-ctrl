@@ -50,6 +50,7 @@ dev_app_entry_source_dirs:
   - /usr/local/share
   - /usr/share
 
+dev_coordination_kit_dir: "{{ dev_user_home }}/.local/share/coordination-kit"
 dev_nvm_node_bin: "{{ dev_user_home }}/.nvm/versions/node/{{ dev_node_version }}/bin"
 
 dev_llamacpp_mcp_llm_image: >-
