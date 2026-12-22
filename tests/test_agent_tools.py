@@ -16,7 +16,7 @@ spec = importlib.util.spec_from_file_location("agent_tools", SCRIPT)
 mcp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mcp)
 HAS_TOMLKIT = importlib.util.find_spec("tomlkit") is not None
-HARNESSES = sorted(mcp.FILES) if HAS_TOMLKIT else ["claude", "pi", "pi-roam"]
+HARNESSES = sorted(mcp.FILES) if HAS_TOMLKIT else ["antigravity", "claude", "pi", "pi-roam"]
 SERVERS = {
     "browser": {"command": "/usr/bin/docker", "args": ["run", "image:1"], "timeout": "600"},
     "home": {"url": "http://home.internal/mcp"},
@@ -58,6 +58,8 @@ class AgentToolsTest(unittest.TestCase):
     def test_only_fields_a_tool_accepts_are_written(self):
         mcp.configure(self.home, HARNESSES, SERVERS)
         self.assertEqual(set(read(self.home, "pi-roam")["browser"]), {"command", "args"})
+        self.assertEqual(set(read(self.home, "antigravity")["browser"]), {"command", "args"})
+        self.assertEqual(set(read(self.home, "antigravity")["home"]), {"url"})
         self.assertEqual(read(self.home, "pi")["browser"]["timeout"], 600)
         self.assertEqual(read(self.home, "claude")["home"]["type"], "http")
         if HAS_TOMLKIT:
@@ -136,6 +138,11 @@ class AgentToolsTest(unittest.TestCase):
         document = tomllib.loads((self.home / mcp.FILES["vibe"]).read_text())
         self.assertEqual((document["theme"], document["tools"]), ("fixture", {"bash": True}))
         self.assertEqual([record["name"] for record in document["mcp_servers"]], ["browser", "home"])
+
+    def test_an_empty_file_is_filled(self):
+        self.write("antigravity", "")
+        mcp.configure(self.home, ["antigravity"], SERVERS)
+        self.assertEqual(set(read(self.home, "antigravity")), set(SERVERS))
 
     def test_projects_in_lists_only_directories_directly_inside(self):
         (self.home / "src/one/nested").mkdir(parents=True)

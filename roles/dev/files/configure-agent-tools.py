@@ -26,6 +26,7 @@ except ModuleNotFoundError:
 
 SHARED = ".agents/mcp.json"
 FILES = {
+    "antigravity": ".gemini/config/mcp_config.json",
     "claude": ".claude.json",
     "codex": ".codex/config.toml",
     "pi": ".pi/agent/mcp.json",
@@ -33,7 +34,7 @@ FILES = {
     "vibe": ".vibe/config.toml",
 }
 CONNECTION = ("type", "transport", "command", "args", "url")
-# Seconds a tool call may take. Claude Code and Pi Roam have no such setting to write.
+# Seconds a tool call may take. Antigravity, Claude Code and Pi Roam have no such setting to write.
 TIMEOUT = {"codex": "tool_timeout_sec", "pi": "timeout", "vibe": "tool_timeout_sec"}
 
 

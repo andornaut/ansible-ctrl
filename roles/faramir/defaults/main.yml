@@ -22,7 +22,6 @@ faramir_agents:
   - claude
   - codex
   - mistral
-  - opencode
   - pi
   - pi-roam
 
@@ -144,14 +143,11 @@ faramir_blocked_home_paths:
   - ".cargo/credentials.toml"
   - ".claude/.credentials.json"
   - ".codex/auth.json"
-  - ".local/share/opencode/auth.json"
   - ".continue/config.yaml"
   - ".gemini/config/config.json"
   - ".pi/agent/auth.json"
   - ".gemini/oauth_creds.json"
   - ".gemini/google_accounts.json"
-  - ".config/opencode/opencode.json"
-  - ".config/opencode/opencode.jsonc"
   - ".config/gh/hosts.yml"
   - ".clasprc.json"
   - ".docker/config.json"
@@ -188,7 +184,6 @@ faramir_blocked_commands:
   - op item get
   - op inject
   - pass show
-  - opencode debug config
   - pi auth print-api-key
   - pi auth print-bearer-token
   - gopass

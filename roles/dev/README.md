@@ -13,7 +13,7 @@ make dev -- --tags rust
 
 | Tag                                                               | Description                                                                                                                                                                                                                                    |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ai_api_keys                                                       | Writes `dev_ai_api_keys` to files private to `dev_user` and points Pi, Pi Roam and opencode at them. The dotfiles' `ai --api` reads them too                                                                                                   |
+| ai_api_keys                                                       | Writes `dev_ai_api_keys` to files private to `dev_user` and points Pi and Pi Roam at them. The dotfiles' `ai --api` reads them too                                                                                                             |
 | [ai_attributions](https://github.com/andornaut/ai-attributions)   | Daily cron job that rewrites every checkout's AI attributions and force-pushes them, gated on `dev_install_ai_attributions`. See [ai-attributions](#ai-attributions)                                                                           |
 | [ai_maintainer](https://github.com/andornaut/ai-maintainer)       | Installs ai-maintainer and configures its weekly job when `dev_install_ai_maintainer` is enabled. See [Agent configuration](#ai-maintainer-agent).                                                                                             |
 | cron                                                              | Creates or removes the shared cron file according to both job flags.                                                                                                                                                                           |
@@ -27,7 +27,6 @@ make dev -- --tags rust
 | [go](https://go.dev/)                                             | Go toolchain                                                                                                                                                                                                                                   |
 | java                                                              | [OpenJDK](https://openjdk.org/) 17 and 21                                                                                                                                                                                                      |
 | javascript                                                        | The latest [Node.js](https://nodejs.org/en) LTS system-wide, from [NodeSource](https://github.com/nodesource/distributions), and [nvm](https://github.com/nvm-sh/nvm), with `dev_node_version` installed under `~/.nvm` and set as the default |
-| [opencode](https://github.com/anomalyco/opencode)                 | OpenCode AI tool                                                                                                                                                                                                                               |
 | [pi](https://github.com/earendil-works/pi)                        | Pi coding agent                                                                                                                                                                                                                                |
 | [pi_roam](https://docs.earendil.com/pi/latest/roam)               | Pi Roam agent server with a web app, gated on `dev_install_pi_roam`. See [Pi Roam](#pi-roam)                                                                                                                                                   |
 | [python](https://www.python.org/)                                 | Python 3 with pip, venv, pipenv, and [uv](https://github.com/astral-sh/uv)                                                                                                                                                                     |
@@ -103,13 +102,14 @@ must print the response to stdout. Cron includes `dev_user`'s `~/.local/bin` in 
 
 ## MCP servers
 
-The `mcp` tag gives Claude Code, Codex, Pi, Pi Roam and Vibe the same MCP servers: `chrome-devtools`, `playwright`, the
-[llama.cpp servers](#llamacpp-mcp), `brave-search` and `dev_mcp_extra_servers`. No standard file is read by all of
-them, so the role writes each tool's own. Skills need no such step: `~/.agents/skills` serves Codex, Pi and Pi Roam
-directly.
+The `mcp` tag gives Antigravity, Claude Code, Codex, Pi, Pi Roam and Vibe the same MCP servers: `chrome-devtools`,
+`playwright`, the [llama.cpp servers](#llamacpp-mcp), `brave-search` and `dev_mcp_extra_servers`. No standard file is
+read by all of them, so the role writes each tool's own. Skills need no such step: `~/.agents/skills` serves Codex, Pi
+and Pi Roam directly.
 
 | Tool        | File                                     |
 | ----------- | ---------------------------------------- |
+| Antigravity | `~/.gemini/config/mcp_config.json`       |
 | Claude Code | `~/.claude.json`                         |
 | Codex       | `~/.codex/config.toml`                   |
 | Pi          | `~/.pi/agent/mcp.json`                   |
@@ -126,7 +126,7 @@ directly.
 | Brave Search    | `dev_install_brave_search_mcp` runs one container that holds `brave_search_api_key`. It listens on loopback only, and `dev_brave_search_mcp_tools` sets what it offers |
 | Playwright      | `dev_playwright_mcp_*` sets its image, CPUs, memory and Docker network                                                                                                 |
 | Running session | A session started before the change keeps its servers                                                                                                                  |
-| Check           | `claude mcp list`, `codex mcp list`, `pi mcp list`, `pi-roam config check`                                                                                             |
+| Check           | `agy mcp list`, `claude mcp list`, `codex mcp list`, `pi mcp list`, `pi-roam config check`                                                                             |
 
 ## Trusted projects
 

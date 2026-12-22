@@ -10,7 +10,7 @@ dev_mcp_extra_servers: {}
 # the next run on. A trusted project's own hooks and MCP servers run without a prompt.
 dev_trusted_project_parents: []
 
-# API keys by variable name for Pi, opencode and the dotfiles' `ai --api`, such as
+# API keys by variable name for Pi and the dotfiles' `ai --api`, such as
 # ANTHROPIC_API_KEY: "{{ anthropic_api_key }}".
 dev_ai_api_keys: {}
 # In a directory the faramir role blocks for agents.

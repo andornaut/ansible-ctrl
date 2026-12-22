@@ -12,7 +12,7 @@
         - "{{ dev_ai_api_keys_dir | dirname }}"
         - "{{ dev_ai_api_keys_dir }}"
 
-    # One value per file: opencode can only substitute a whole file.
+    # One value per file, which Pi prints with cat.
     - name: Write the API keys
       ansible.builtin.copy:
         dest: "{{ dev_ai_api_keys_dir }}/{{ item.key }}"
@@ -36,8 +36,8 @@
         path: "{{ dev_ai_api_keys_dir | dirname }}/ai-api-keys"
         state: absent
 
-# Pi, Pi Roam and opencode have no subscription, so their own configuration names each key's
-# file. Agents can read the configuration, which holds no key.
+# Pi and Pi Roam have no subscription, so their own configuration names each key's file. Agents can
+# read the configuration, which holds no key.
 - name: Point Pi and Pi Roam at the API keys
   become: true
   become_user: "{{ dev_user }}"
@@ -78,22 +78,3 @@
         dev_pi_models_current: "{{ (item.content | b64decode | from_json) if item.content is defined else {} }}"
       no_log: true
       diff: false
-
-- name: Create the opencode system configuration directory
-  ansible.builtin.file:
-    path: /etc/opencode
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
-  become: true
-
-# Merged over the user's configuration, which the faramir role blocks and writes to.
-- name: Point opencode at the API keys
-  ansible.builtin.copy:
-    dest: /etc/opencode/opencode.json
-    content: "{{ {'provider': dev_opencode_providers} | to_nice_json }}\n"
-    owner: root
-    group: root
-    mode: "0644"
-  become: true

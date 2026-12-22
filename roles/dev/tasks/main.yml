@@ -73,10 +73,6 @@
   ansible.builtin.import_tasks: codex.yml
   tags: codex
 
-- name: Import opencode tasks
-  ansible.builtin.import_tasks: opencode.yml
-  tags: opencode
-
 - name: Import pi tasks
   ansible.builtin.import_tasks: pi.yml
   tags: pi

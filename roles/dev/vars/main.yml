@@ -132,7 +132,10 @@ dev_llamacpp_mcp_servers:
            + [dev_llamacpp_mcp_vision_image] }}
 
 # The agent tools given the servers below. The role always installs the first four.
-dev_mcp_harnesses: "{{ ['claude', 'codex', 'pi', 'vibe'] + (['pi-roam'] if dev_install_pi_roam | bool else []) }}"
+dev_mcp_harnesses: >-
+  {{ ['claude', 'codex', 'pi', 'vibe']
+     + (['antigravity'] if dev_install_antigravity | bool or dev_install_antigravity_cli | bool else [])
+     + (['pi-roam'] if dev_install_pi_roam | bool else []) }}
 
 # Every MCP server, by name. chrome-devtools: --isolated gives each session a throwaway
 # Chrome profile. Without --enable-automation, Chrome no longer reports navigator.webdriver,
@@ -163,7 +166,7 @@ dev_mcp_servers: >-
                if dev_install_brave_search_mcp | bool else {})
      | combine(dev_mcp_extra_servers) }}
 
-# Provider IDs, the same in Pi and opencode, and the names of their keys in dev_ai_api_keys.
+# Pi's provider IDs, and the names of their keys in dev_ai_api_keys.
 dev_ai_provider_variables:
   anthropic: ANTHROPIC_API_KEY
   mistral: MISTRAL_API_KEY
@@ -179,11 +182,5 @@ dev_pi_providers: >-
   {%- set providers = {} -%}
   {%- for provider, name in dev_ai_provider_variables.items() if name in dev_ai_api_keys -%}
   {%- set _ = providers.update({provider: {'apiKey': '!cat ' ~ (dev_ai_api_keys_dir ~ '/' ~ name) | quote}}) -%}
-  {%- endfor -%}
-  {{ providers }}
-dev_opencode_providers: >-
-  {%- set providers = {} -%}
-  {%- for provider, name in dev_ai_provider_variables.items() if name in dev_ai_api_keys -%}
-  {%- set _ = providers.update({provider: {'options': {'apiKey': '{file:' ~ dev_ai_api_keys_dir ~ '/' ~ name ~ '}'}}}) -%}
   {%- endfor -%}
   {{ providers }}
