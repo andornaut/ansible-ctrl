@@ -200,29 +200,31 @@ homeautomation_llamacpp_env:
 # from a split model's directory; the value is a mapping of long option names, without
 # their leading dashes, to values.
 homeautomation_llamacpp_model_presets:
-  # Every layer is full attention: 36 layers of 8 KV heads at head_dim 128 cost 144KiB per
-  # token at f16, so the inherited 128k would need 18GiB of cache. 32k at q8_0 is 2.4GiB,
-  # beside 6.3GiB of weights and 1.1GiB of projector, and covers Frigate and Assist prompts.
-  Qwen3-VL-8B-Instruct-Q6_K:
-    c: 32768
+  # 12.7GiB of weights. Sliding-window attention limits most of the cache growth. The experts of
+  # six layers and the projector stay in RAM, which leaves a 16GiB GPU space for the 64k cache.
+  gemma-4-26B-A4B-it-UD-IQ4_XS:
+    c: 65536
     cache-type-k: q8_0
     cache-type-v: q8_0
     flash-attn: "on"
-    # Qwen's sampler for the Instruct model, from its generation_config.json.
-    temp: 0.7
-    top-p: 0.8
-    top-k: 20
-    min-p: 0.0
+    n-gpu-layers: all
+    n-cpu-moe: 6
+    no-mmproj-offload: true
+    chat-template-kwargs: '{"enable_thinking": false}'
+    # The model's sampler, from its generation_config.json.
+    temp: 1.0
+    top-p: 0.95
+    top-k: 64
 # One URL per file. Supplementary GGUF tables can use the .gguf_file suffix to
 # stay out of router discovery and be referenced by the model preset's ple option.
 homeautomation_llamacpp_models:
-  - https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/Qwen3-VL-8B-Instruct-Q6_K.gguf
+  - https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/c099eb48e663fd284577b04978a94ffccb261841/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf
 # Vision projectors, keyed by model id. Each downloads to <model id>.mmproj.gguf beside
 # the models, which the router skips as a model of its own, and is named in that model's
-# preset section. Upstream names every projector mmproj-F16.gguf, so the file takes the
+# preset section. Upstream gives every projector the same name, so the file takes the
 # model id instead.
 homeautomation_llamacpp_mmprojs:
-  Qwen3-VL-8B-Instruct-Q6_K: https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/main/mmproj-F16.gguf
+  gemma-4-26B-A4B-it-UD-IQ4_XS: https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/c099eb48e663fd284577b04978a94ffccb261841/mmproj-BF16.gguf
 homeautomation_llamacpp_required_volumes:
   models: /var/docker-volumes/homeautomation/llamacpp/models
   # The model presets, mounted read-only. Its own directory rather than a file, which
@@ -314,7 +316,7 @@ homeautomation_librechat_port: 3080
 homeautomation_librechat_url: "http://localhost:{{ homeautomation_librechat_port }}"
 homeautomation_librechat_uid: "10012"
 homeautomation_librechat_root: /var/docker-volumes/homeautomation/librechat
-homeautomation_librechat_default_model: Qwen3-VL-8B-Instruct-Q6_K
+homeautomation_librechat_default_model: gemma-4-26B-A4B-it-UD-IQ4_XS
 homeautomation_librechat_tts_voices:
   - "{{ homeautomation_piper_voice }}"
   - en_GB-cori-high
