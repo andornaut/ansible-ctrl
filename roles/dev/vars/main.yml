@@ -50,12 +50,7 @@ dev_app_entry_source_dirs:
   - /usr/local/share
   - /usr/share
 
-dev_coordination_kit_dir: "{{ dev_user_home }}/.local/share/coordination-kit"
 dev_pi_roam_config: "{{ dev_user_home }}/.config/pi/server/default/pi.json"
-dev_pi_roam_plugin_sources: >-
-  {{ dev_pi_roam_plugins
-     + ([dev_coordination_kit_dir ~ '/extensions/pi-roam']
-        if dev_install_coordination_kit | bool and dev_coordination_kit_pi_roam_root | length > 0 else []) }}
 dev_nvm_node_bin: "{{ dev_user_home }}/.nvm/versions/node/{{ dev_node_version }}/bin"
 
 dev_llamacpp_mcp_llm_image: >-

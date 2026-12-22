@@ -116,16 +116,9 @@
   tags: virtualbox
   notify: Update initramfs
 
-- name: Import Coordination Kit tasks
-  ansible.builtin.import_tasks: coordination_kit.yml
-  tags: coordination_kit
-  when: dev_install_coordination_kit | bool
-
 - name: Import Pi Roam plugin tasks
   ansible.builtin.import_tasks: pi_roam_plugins.yml
-  tags:
-    - coordination_kit
-    - pi_roam
+  tags: pi_roam
   when: dev_install_pi_roam | bool
 
 - name: Import ai-attributions tasks

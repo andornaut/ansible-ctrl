@@ -90,12 +90,6 @@ dev_llamacpp_mcp_embed_uid: "10103"
 dev_install_antigravity: false
 dev_install_antigravity_cli: false
 
-# Lets other agents of a Coordination Kit workspace send prompts to Pi sessions. See README.
-dev_install_coordination_kit: false
-# The one workspace whose sessions Pi Roam runs: the folder that holds coordination-kit.json.
-# Empty leaves Pi Roam without the plugin.
-dev_coordination_kit_pi_roam_root: ""
-
 # A server that runs commands as dev_user for whoever signs in to its web app. See README.
 dev_install_pi_roam: false
 # Plugin sources as `pi-roam plugin install` takes them: git:, npm: or an absolute folder.

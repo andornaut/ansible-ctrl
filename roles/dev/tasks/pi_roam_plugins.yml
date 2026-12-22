@@ -27,7 +27,7 @@
     - name: Write the Pi Roam configuration
       ansible.builtin.copy:
         dest: "{{ dev_pi_roam_config }}"
-        content: "{{ dev_pi_roam_config_current | combine({'plugins': {'sources': dev_pi_roam_plugin_sources}}, recursive=True) | to_nice_json }}\n"
+        content: "{{ dev_pi_roam_config_current | combine({'plugins': {'sources': dev_pi_roam_plugins}}, recursive=True) | to_nice_json }}\n"
         mode: "0600"
       vars:
         dev_pi_roam_config_current: >-
