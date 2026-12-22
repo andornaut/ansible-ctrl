@@ -36,4 +36,7 @@ GEMINI.md
 
 # Other agents' local state.
 .codex/
-/.coordination-kit/
+
+# Coordination Kit state and worker worktrees.
+/.*-kit/
+/.worktrees/
