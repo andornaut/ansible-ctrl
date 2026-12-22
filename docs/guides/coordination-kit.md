@@ -1,7 +1,7 @@
 # Coordination Kit
 
 Ansible Control is an app in Dev Workspace. Use the workspace's pinned Coordination Kit CLI
-and `--root`, including from linked worktrees. The checkout's package pin is maintained separately.
+and `--root`, including from linked worktrees.
 
 In the agent session that will own the role, start from the primary checkout.
 
