@@ -40,9 +40,10 @@
   become: true
   notify: Reload systemd
 
-- name: Create the user manager's drop-in directory
+# tmux starts each pane in a scope of its own, tmux-spawn-<uuid>.scope, which this prefix matches.
+- name: Create the tmux pane drop-in directory
   ansible.builtin.file:
-    path: /etc/systemd/user.conf.d
+    path: /etc/systemd/user/tmux-spawn-.scope.d
     state: directory
     owner: root
     group: root
@@ -50,12 +51,12 @@
   become: true
 
 # No handler: a running user manager reads this at its next daemon-reload or login.
-- name: Limit the processes of each user unit
+- name: Limit the processes of each tmux pane
   ansible.builtin.copy:
-    dest: /etc/systemd/user.conf.d/60-ansible-role-base.conf
+    dest: /etc/systemd/user/tmux-spawn-.scope.d/60-ansible-role-base.conf
     content: |
-      [Manager]
-      DefaultTasksMax={{ base_user_unit_tasks_max }}
+      [Scope]
+      TasksMax={{ base_tmux_pane_tasks_max }}
     owner: root
     group: root
     mode: "0644"

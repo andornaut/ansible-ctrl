@@ -14,25 +14,25 @@ make base -- --tags filectrl
 
 ## Tags
 
-| Tag                                               | Description                                                                                  |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| btrfs                                             | Scrub, balance and daily snapper snapshots of every btrfs filesystem. See [btrfs](#btrfs)    |
-| cloud-init                                        | Purges and pins `cloud-init`, and removes its state                                          |
-| disk-cleanup                                      | The `disk-cleanup` sweep and its weekly cron entry                                           |
-| fail2ban                                          | fail2ban and the sshd jail, from the `base_fail2ban_*` settings                              |
-| [filectrl](https://github.com/andornaut/filectrl) | File manager, from its newest GitHub release                                                 |
-| [gog](https://github.com/andornaut/gog)           | Dotfiles manager, from its newest GitHub release                                             |
-| lockdown                                          | Home directory modes, the login umask, and key-only SSH. See [Lockdown](#lockdown)           |
-| [mrs](https://github.com/andornaut/mrs)           | Command line secrets manager, from its newest GitHub release                                 |
-| rasdaemon                                         | Hardware error recording, gated on `base_install_rasdaemon`                                  |
-| snap                                              | Purges and pins snapd, and removes what it leaves behind                                     |
-| ssh-client                                        | ssh client defaults: connect timeout, keepalives, GSSAPI                                     |
-| storage-space-alert                               | The alert script and its hourly cron entry                                                   |
-| sysctl                                            | Per-user inotify watch and instance limits, from `base_inotify_max_user_*`                   |
-| systemd                                           | Unit timeout, restart and user task limits, journald retention, and the `/tmp` age           |
-| telemetry                                         | Purges and pins the telemetry and crash-reporting packages, and masks the crash-report units |
-| ubuntu-pro                                        | Turns off the apt-news fetch, leaving the client installed                                   |
-| unwanted                                          | Purges and pins `base_unwanted_packages` ([vars/main.yml](./vars/main.yml))                  |
+| Tag                                               | Description                                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| btrfs                                             | Scrub, balance and daily snapper snapshots of every btrfs filesystem. See [btrfs](#btrfs)              |
+| cloud-init                                        | Purges and pins `cloud-init`, and removes its state                                                    |
+| disk-cleanup                                      | The `disk-cleanup` sweep and its weekly cron entry                                                     |
+| fail2ban                                          | fail2ban and the sshd jail, from the `base_fail2ban_*` settings                                        |
+| [filectrl](https://github.com/andornaut/filectrl) | File manager, from its newest GitHub release                                                           |
+| [gog](https://github.com/andornaut/gog)           | Dotfiles manager, from its newest GitHub release                                                       |
+| lockdown                                          | Home directory modes, the login umask, and key-only SSH. See [Lockdown](#lockdown)                     |
+| [mrs](https://github.com/andornaut/mrs)           | Command line secrets manager, from its newest GitHub release                                           |
+| rasdaemon                                         | Hardware error recording, gated on `base_install_rasdaemon`                                            |
+| snap                                              | Purges and pins snapd, and removes what it leaves behind                                               |
+| ssh-client                                        | ssh client defaults: connect timeout, keepalives, GSSAPI                                               |
+| storage-space-alert                               | The alert script and its hourly cron entry                                                             |
+| sysctl                                            | Per-user inotify watch and instance limits, from `base_inotify_max_user_*`                             |
+| systemd                                           | Unit timeout and restart defaults, the tmux pane process limit, journald retention, and the `/tmp` age |
+| telemetry                                         | Purges and pins the telemetry and crash-reporting packages, and masks the crash-report units           |
+| ubuntu-pro                                        | Turns off the apt-news fetch, leaving the client installed                                             |
+| unwanted                                          | Purges and pins `base_unwanted_packages` ([vars/main.yml](./vars/main.yml))                            |
 
 No tag: the apt configuration and package set, the motd-news opt-out, the timezone, the Caps Lock remap,
 `cache-command` and the editor alternative. A `--tags` run skips them.
@@ -142,7 +142,7 @@ Stop writers before converting. Keep `<path>.old` until the reflink copy succeed
 | Default-branch scripts | cache-command and storage-space-alert are unpinned; every run takes the current file                                                                                                                                                                    |
 | Weekly sweep           | `disk-cleanup` also deletes rotated logs under `/var/log`, login accounts' thumbnail caches, unused flatpak runtimes, and unused Docker images, networks and build cache. It empties the default home Trash as its owner after symlink and mount checks |
 | Unit start limit       | A unit that fails on every start stops after its second restart                                                                                                                                                                                         |
-| User task limit        | `base_user_unit_tasks_max` takes effect at the user's next login, or after `systemctl --user daemon-reload`. An app started by a hotkey daemon shares that daemon's limit                                                                               |
+| tmux pane limit        | `base_tmux_pane_tasks_max` caps the processes and threads each pane runs at the same time. Takes effect at the user's next login, or after `systemctl --user daemon-reload`. A terminal outside tmux has no limit                                       |
 | ssh client timeout     | Applies to ssh started outside Ansible (cron). Bounds the connect and banner exchange only                                                                                                                                                              |
 | rasdaemon              | Off by default: it needs an EDAC memory controller, which non-ECC hardware lacks. On 0.8.4 `ras-mc-ctl`'s machine-check section fails; read the records with `sqlite3`                                                                                  |
 
