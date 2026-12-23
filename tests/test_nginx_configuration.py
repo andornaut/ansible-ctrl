@@ -36,3 +36,11 @@ class NginxConfiguration(unittest.TestCase):
         self.defaults["letsencrypt_nginx_client_max_body_size"] = "60m"
         self.assert_body_limit(self.render({"proxy_port": 8080}), "60m")
         self.assert_body_limit(self.render({"client_max_body_size": "80m", "proxy_port": 8080}), "80m")
+
+    def test_only_a_listed_path_outranks_the_dotfile_rule(self):
+        unlisted = self.render({"proxy_port": 8080}).count("location ^~")
+        rendered = self.render({"proxy_port": 8080, "proxy_dotfile_paths": ["/files/"]})
+        block = rendered.split("    location ^~ /files/ {\n")[1].split("\n    }\n")[0]
+        self.assertIn("proxy_pass http://127.0.0.1:8080;", block)
+        self.assertEqual(rendered.count("location ^~"), unlisted + 1)
+        self.assertIn("    location ~ /\\. {\n        return 404;", rendered)

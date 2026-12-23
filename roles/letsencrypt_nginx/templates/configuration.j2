@@ -173,6 +173,28 @@ server {
     }
 {% endfor %}
 
+{% for dotfile_path in item.item.proxy_dotfile_paths | default([]) %}
+    # `^~` keeps the hidden-path patterns below from matching, so a dotfile reaches the upstream
+    location ^~ {{ dotfile_path }} {
+        include /etc/nginx/conf.d/partial/common_proxy_configuration;
+
+{% if item.item.proxy_https | default(False) %}
+        proxy_pass https://127.0.0.1:{{ item.item.proxy_port }};
+        proxy_redirect ~*^http([^s].*)$ https$1;
+{% else %}
+        proxy_pass http://127.0.0.1:{{ item.item.proxy_port }};
+{% endif %}
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+{% if item.item.proxy_remove_authorization_header | default(False) %}
+        proxy_set_header Authorization "";
+{% endif %}
+{% if item.item.proxy_content is defined %}
+        {{ item.item.proxy_content }}
+{% endif %}
+    }
+{% endfor %}
+
     # Hide dotfiles
     location ~ /\. {
         return 404;
