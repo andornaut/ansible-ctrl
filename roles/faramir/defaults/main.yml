@@ -38,7 +38,8 @@ faramir_allow_sudo: false
 
 faramir_ptrace_scope: 1
 
-# Keep "{id}" off anything that broadcasts: wall reaches every terminal, the agent's included.
+# Runs as the broker, which cannot write to terminals, so use a network request rather than wall.
+# Keep "{id}" off any channel the agent can read.
 faramir_notify_command: []
 
 faramir_sudo_timeout_sec: 600

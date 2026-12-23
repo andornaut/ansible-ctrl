@@ -100,10 +100,10 @@
 - name: Install what the broker execs
   ansible.builtin.import_tasks: sops.yml
 
-# Before the install: init refuses a linked file that is not group-readable by the broker, so
-# a file its own tool has rewritten (npm writes 0600) would stop the run before any later
-# repair. Without the broker's group this is a first install, whose config holds no links for
-# init to check, and the chgrp would fail.
+# Before the install, whose reload is what picks the repair up: the ref of a linked file the
+# broker cannot read, such as one its own tool has rewritten (npm writes 0600), serves nothing
+# until the next reload. Without the broker's group this is a first install, whose config holds
+# no links, and the chgrp would fail.
 - name: Read the group database
   ansible.builtin.getent:
     database: group
@@ -206,6 +206,14 @@
       # check_mode: false with the rest of the block, or every --check leaks an
       # unpacked archive into /tmp.
       check_mode: false
+
+# CLEANUP (added 2026-12-22): remove once every host in the `faramir` group has converged on a
+# release that no longer ships docs/work. init leaves documentation it stopped shipping.
+- name: Remove the work files earlier faramir releases installed
+  ansible.builtin.file:
+    path: /usr/local/share/doc/faramir/docs/work
+    state: absent
+  become: true
 
 # Runs the installed binary, the staging directory being gone, so a first --check run on a
 # fresh host has none and skips.
