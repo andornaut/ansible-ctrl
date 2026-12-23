@@ -22,6 +22,7 @@ make base -- --tags filectrl
 | fail2ban                                          | fail2ban and the sshd jail, from the `base_fail2ban_*` settings                                        |
 | [filectrl](https://github.com/andornaut/filectrl) | File manager, from its newest GitHub release                                                           |
 | [gog](https://github.com/andornaut/gog)           | Dotfiles manager, from its newest GitHub release                                                       |
+| gpg-agent                                         | Lets every account's gpg-agent expand its secure memory                                                |
 | lockdown                                          | Home directory modes, the login umask, and key-only SSH. See [Lockdown](#lockdown)                     |
 | [mrs](https://github.com/andornaut/mrs)           | Command line secrets manager, from its newest GitHub release                                           |
 | rasdaemon                                         | Hardware error recording, gated on `base_install_rasdaemon`                                            |
@@ -143,6 +144,7 @@ Stop writers before converting. Keep `<path>.old` until the reflink copy succeed
 | Weekly sweep           | `disk-cleanup` also deletes rotated logs under `/var/log`, login accounts' thumbnail caches, unused flatpak runtimes, and unused Docker images, networks and build cache. It empties the default home Trash as its owner after symlink and mount checks |
 | Unit start limit       | A unit that fails on every start stops after its second restart                                                                                                                                                                                         |
 | tmux pane limit        | `base_tmux_pane_tasks_max` caps the processes and threads each pane runs at the same time. Takes effect at the user's next login, or after `systemctl --user daemon-reload`. A terminal outside tmux has no limit                                       |
+| gpg-agent memory       | `/etc/gnupg/gpg-agent.conf` takes effect when an account's agent next starts: at its next login, or after `gpgconf --kill gpg-agent`                                                                                                                    |
 | ssh client timeout     | Applies to ssh started outside Ansible (cron). Bounds the connect and banner exchange only                                                                                                                                                              |
 | rasdaemon              | Off by default: it needs an EDAC memory controller, which non-ECC hardware lacks. On 0.8.4 `ras-mc-ctl`'s machine-check section fails; read the records with `sqlite3`                                                                                  |
 

@@ -263,6 +263,10 @@
   ansible.builtin.import_tasks: ssh-client.yml
   tags: ssh-client
 
+- name: Import gpg-agent tasks
+  ansible.builtin.import_tasks: gpg-agent.yml
+  tags: gpg-agent
+
 - name: Import lockdown tasks
   ansible.builtin.import_tasks: lockdown.yml
   tags: lockdown

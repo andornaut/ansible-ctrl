@@ -1,0 +1,28 @@
+---
+# System-wide, so it covers every account and leaves each user's own gpg-agent.conf alone.
+#
+# Many SSH connections at the same time exhaust the agent's fixed secure memory. It then fails to
+# sign, and has pinentry delete the passphrase saved in the login keyring.
+#
+# No handler: the agent allocates secure memory at start, so a reload does not apply this, and a
+# restart would drop every passphrase it holds.
+- name: Let gpg-agent expand its secure memory
+  become: true
+  block:
+    - name: Create the system-wide GnuPG configuration directory
+      ansible.builtin.file:
+        path: /etc/gnupg
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Set the gpg-agent options every account shares
+      ansible.builtin.copy:
+        dest: /etc/gnupg/gpg-agent.conf
+        content: |
+          # Managed by ansible-role-base.
+          auto-expand-secmem 0x30000
+        owner: root
+        group: root
+        mode: "0644"
