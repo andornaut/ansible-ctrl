@@ -32,7 +32,6 @@ Optional components require their `homeautomation_install_*` flags, even when se
 | [memryx](https://memryx.com/)                                     | MemryX MX3 AI accelerator drivers                                                                                                                                                                          |
 | [mosquitto](https://mosquitto.org/)                               | The MQTT broker's config. No flag; also applied by `homeassistant`                                                                                                                                         |
 | otbr                                                              | Host sysctls the border router needs, gated on either Matter flag. The OTBR container is under `matter`                                                                                                    |
-| router-kva-sample                                                 | The [router kernel address space sampler](#router-kernel-address-space-sampler), gated on `homeautomation_install_router_kva_sample`                                                                       |
 | sillytavern                                                       | [SillyTavern](https://docs.sillytavern.app/) with the shared llama.cpp backend                                                                                                                             |
 | stt_bridge                                                        | Private [Wyoming STT Bridge](#shared-speech-recognition) for chat speech, also applied by `voice`                                                                                                          |
 | teardown                                                          | Remove the containers and host files of components this host does not install                                                                                                                              |
@@ -59,7 +58,6 @@ See [defaults/main.yml](./defaults/main.yml). The ones that need a decision per 
 | `homeautomation_install_marketplace`                                   | Enable Marketplace package convergence after onboarding. Default `false` is bootstrap mode, not converged community content                                                                             |
 | `homeautomation_homeassistant_marketplace_token`                       | Administrator token supplied through a credential reference, never a literal in host vars                                                                                                               |
 | `homeautomation_homeassistant_marketplace_repositories`                | Desired `{repository, category, version}` entries; `version` defaults to `latest`                                                                                                                       |
-| `homeautomation_router_kva_sample_*`                                   | See [Router kernel address space sampler](#router-kernel-address-space-sampler)                                                                                                                         |
 | `homeautomation_esphome_username`, `_password`                         | The ESPHome dashboard login. Asserted set unless `homeautomation_esphome_allow_unauthenticated`                                                                                                         |
 | `homeautomation_homeassistant_patch_aioruckus_head`                    | Where the Ruckus integration is used: patches aioruckus to send GET instead of HEAD, which aiohttp 3.14+ rejects. WORKAROUND for [aioruckus#14](https://github.com/ms264556/aioruckus/issues/14)        |
 
@@ -74,8 +72,6 @@ See [defaults/main.yml](./defaults/main.yml). The ones that need a decision per 
 | `/etc/sysctl.conf`                                                                                    | With either Matter flag: the OTBR forwarding and router-advertisement sysctls                    |
 | `/etc/nftables.d/homeautomation-otbr.nft`, `/etc/systemd/system/homeautomation-otbr-firewall.service` | With either Matter flag: the [OTBR REST API firewall](#otbr-rest-api-firewall)                   |
 | `/etc/apt/keyrings/memryx.asc`, `/etc/apt/sources.list.d/memryx.list`                                 | With MemryX: its apt repository                                                                  |
-| `/usr/local/bin/router-kva-sample`                                                                    | [Router kernel address space sampler](#router-kernel-address-space-sampler)                      |
-| `/etc/cron.d/ansible-role-homeautomation`                                                             | Its hourly cron entry                                                                            |
 
 ## Networking
 
@@ -308,20 +304,6 @@ administrator token only through the environment of a `no_log` provisioning task
 | Instance settings                                                                    | Each entry needs `name`, `uid`, `url`, and `token`. Use a credential reference for `token`. Choose a unique `name` and a unique `uid` above 10000. The name identifies the container and service account. |
 | Any local account on the host can reach it                                           | ha-mcp authenticates nobody, so any process on the host can act on Home Assistant with that instance's admin token                                                                                        |
 
-## Router kernel address space sampler
-
-`homeautomation_install_router_kva_sample` installs an hourly cron job that reads `vm.kvm_free` from a pfSense
-router over ssh and writes it to `homeautomation_router_kva_sample_entity_id`, using the token of the
-`homeautomation_router_kva_sample_container` ha-mcp container. It belongs to this role rather than `router`: it runs
-on the Home Assistant host, needs an ha-mcp container and writes an entity, the router being only its data source.
-
-| Constraint                                      | Detail                                                                                                                                     |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Runs as `homeautomation_router_kva_sample_user` | That account needs the key that reaches the router and membership in the docker group                                                      |
-| 32-bit routers only                             | The kernel map only shrinks over an uptime. At zero, rule changes silently stop loading until a reboot. An amd64 router never reaches zero |
-| Unchanged readings                              | A steady figure updates only `last_reported`, so a working sampler looks stale in the UI                                                   |
-| Threshold                                       | Set in a Home Assistant automation, not here                                                                                               |
-
 ## Removing a component
 
 Clearing a `homeautomation_install_*` flag removes the component on the next run: the containers and
@@ -338,7 +320,6 @@ as the `ping_group_range` sysctl drop-in ESPHome needs. An ha-mcp instance dropp
 | adb-auto-enable           | It is installed on the sets rather than on this host: `adb uninstall com.tpn.adbautoenable`                                                                 |
 | OTBR sysctls              | Forwarding and router-advertisement acceptance stay in `/etc/sysctl.conf` when both Matter flags are cleared                                                |
 | Service accounts          | Each container's host account and group stay, so its uid cannot be reused until the account is deleted with `userdel`                                       |
-| router-kva-sample         | Clearing its flag removes the cron entry; `/usr/local/bin/router-kva-sample` stays                                                                          |
 
 ## OTBR REST API firewall
 

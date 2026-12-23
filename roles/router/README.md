@@ -49,7 +49,6 @@ See [defaults/main.yml](./defaults/main.yml), which comments the non-obvious one
 
 | Constraint                         | Detail                                                                                                                                         |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kernel address space sampler       | Not in this role: it is `homeautomation_install_router_kva_sample` in [homeautomation](../homeautomation/README.md)                            |
 | Short silences are ignored         | A resolver silence shorter than `router_dns_healthcheck_confirm_seconds` is left alone: a DNSBL reload stops the resolver for about 30 seconds |
 | Last run                           | Check the lock file's modification time to confirm the job ran. Check syslog for recovery attempts or failures.                                |
 | `router-pingtest` takes addresses  | A name cannot distinguish a dead link from a resolver that stopped answering                                                                   |
