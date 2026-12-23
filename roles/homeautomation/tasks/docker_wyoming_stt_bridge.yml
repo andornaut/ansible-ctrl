@@ -27,7 +27,14 @@
             LISTEN_ADDR: "0.0.0.0:{{ homeautomation_wyoming_stt_bridge_port }}"
             UPSTREAM_URL: http://wyoming-openai-gateway:8555/v1/audio/transcriptions
           healthcheck:
-            test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:{{ homeautomation_wyoming_stt_bridge_port }}/health"]
+            test:
+              [
+                "CMD",
+                "curl",
+                "--fail",
+                "--silent",
+                "http://127.0.0.1:{{ homeautomation_wyoming_stt_bridge_port }}/health",
+              ]
             interval: 30s
             timeout: 5s
             start_period: 5s
