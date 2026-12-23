@@ -40,6 +40,27 @@
   become: true
   notify: Reload systemd
 
+- name: Create the user manager's drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/user.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+# No handler: a running user manager reads this at its next daemon-reload or login.
+- name: Limit the processes of each user unit
+  ansible.builtin.copy:
+    dest: /etc/systemd/user.conf.d/60-ansible-role-base.conf
+    content: |
+      [Manager]
+      DefaultTasksMax={{ base_user_unit_tasks_max }}
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+
 - name: Configure journald SystemMaxUse
   ansible.builtin.lineinfile:
     path: /etc/systemd/journald.conf

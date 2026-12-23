@@ -51,6 +51,11 @@ base_install_rasdaemon: false
 base_inotify_max_user_watches: 65536
 base_inotify_max_user_instances: 1024
 
+# The most processes and threads each unit of a user's systemd manager may hold: a terminal pane,
+# an app, a user service. Bounds a runaway command to its own unit. An app started by a hotkey
+# daemon counts toward the daemon's unit.
+base_user_unit_tasks_max: 2000
+
 # How long an untouched file survives in /tmp. Ubuntu ships 30d, which lets a desktop accumulate
 # several GB.
 base_tmp_max_age: 14d
