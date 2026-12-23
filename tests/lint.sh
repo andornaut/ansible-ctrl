@@ -4,7 +4,7 @@
 # collection, so two runs can differ there.
 # The argument selects one check; `static` leaves out identity and dispatch.
 #
-# Usage: tests/lint.sh [static|ansible-lint|config|shell|python|identity|dispatch|markdown]   (default: all)
+# Usage: tests/lint.sh [static|ansible-lint|config|shell|python|identity|dispatch|markdown|format]   (default: all)
 set -uo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
@@ -158,13 +158,11 @@ check_dispatch() {
     PYTHONPATH=tests python3 -m unittest "${modules[@]}"
 }
 
-# markdownlint-cli2 is pinned in package.json and run out of node_modules/, which
+# The Node tools are pinned by package-lock.json and run out of node_modules/, which
 # tests/container/markdown installs, and a run outside the container installs on first use.
-# Never a bare `npx markdownlint-cli2`: that fetches whatever version is current
-# when nothing is installed, so the local run would gate on a version no commit
-# here names. Passing no arguments leaves the file list to
-# .markdownlint-cli2.yaml, so this and a hand-run markdownlint-cli2 read one list.
-check_markdown() {
+# Never a bare `npx <tool>`: that fetches whatever version is current when nothing is
+# installed, so the local run would gate on a version no commit here names.
+require_node_modules() {
     if ! command -v npm >/dev/null 2>&1; then
         echo "npm not found on PATH" >&2
         return 1
@@ -173,21 +171,34 @@ check_markdown() {
     # from it rather than resolving a new one beside it. npm writes
     # node_modules/.package-lock.json on every install, so a lockfile newer than
     # it names versions the installed tree does not have.
-    if [[ ! -x node_modules/.bin/markdownlint-cli2 || package-lock.json -nt node_modules/.package-lock.json ]]; then
+    if [[ ! -d node_modules/.bin || package-lock.json -nt node_modules/.package-lock.json ]]; then
         npm ci --silent || return 1
     fi
+}
+
+# Passing no arguments leaves the file list to .markdownlint-cli2.yaml, so this and a
+# hand-run markdownlint-cli2 read one list.
+check_markdown() {
+    require_node_modules || return 1
     node_modules/.bin/markdownlint-cli2
+}
+
+# The commit hook formats staged files only, and can be skipped. .prettierignore and
+# .gitignore decide what is left out.
+check_format() {
+    require_node_modules || return 1
+    node_modules/.bin/prettier --check .
 }
 
 main() {
     local checks check result status=0
 
     case "${1:-all}" in
-    all) checks=(ansible-lint config shell python identity dispatch markdown) ;;
-    static) checks=(ansible-lint config shell python markdown) ;;
-    ansible-lint | config | shell | python | identity | dispatch | markdown) checks=("$1") ;;
+    all) checks=(ansible-lint config shell python identity dispatch markdown format) ;;
+    static) checks=(ansible-lint config shell python markdown format) ;;
+    ansible-lint | config | shell | python | identity | dispatch | markdown | format) checks=("$1") ;;
     *)
-        echo "usage: ${0} [static|ansible-lint|config|shell|python|identity|dispatch|markdown]" >&2
+        echo "usage: ${0} [static|ansible-lint|config|shell|python|identity|dispatch|markdown|format]" >&2
         return 2
         ;;
     esac

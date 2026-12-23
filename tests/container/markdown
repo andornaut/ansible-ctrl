@@ -6,4 +6,6 @@ npm ci --prefix /scratch/markdown --ignore-scripts --no-audit --no-fund --maxsoc
 ln -s /scratch/markdown/node_modules node_modules
 # Older than the installed tree, so tests/lint.sh does not run npm ci again.
 touch -d @0 package-lock.json
-exec tests/lint.sh markdown
+status=0
+for phase in markdown format; do tests/lint.sh "${phase}" || status=1; done
+exit "${status}"

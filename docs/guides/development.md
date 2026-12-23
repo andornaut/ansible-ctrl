@@ -11,10 +11,10 @@ make test                                      # Unit and task-identity checks i
 make clean                                     # Remove local tooling and git hooks
 ```
 
-`make check` runs all seven native checks in stock containers. Python installs the pinned tooling and Galaxy
+`make check` runs all eight native checks in stock containers. Python installs the pinned tooling and Galaxy
 collections, then runs Ansible lint, configuration validation, rendered-template ShellCheck, Ruff, task identity
-and unit tests. Node installs the root npm lockfile and runs Markdown lint. The four Galaxy collections in
-`requirements.yml` have no version pins.
+and unit tests. Node installs the root npm lockfile and runs Markdown lint and the Prettier check. The four Galaxy
+collections in `requirements.yml` have no version pins.
 
 Each language uses one non-root container with CPU, memory, file-descriptor and time limits. Dependency installation
 has network access. Checks use a read-only copy of Git-visible inputs and writable container scratch; host homes,
@@ -29,6 +29,7 @@ Git metadata and ignored private files are not mounted.
 | `identity`     | Every task that can change a host declares the account it runs as; read-only modules are exempt ([tests/identity.py](../../tests/identity.py)) |
 | `dispatch`     | Every `tests/test_*.py` but `test_identity.py`                                                                                                 |
 | `markdown`     | Markdown lint using the scope and exclusions in [.markdownlint-cli2.yaml](../../.markdownlint-cli2.yaml)                                       |
+| `format`       | `prettier --check` on every supported file that `.prettierignore` and `.gitignore` leave in. `npm run format` rewrites them                    |
 
 WORKAROUND: the Markdown CLI dependency override selects a patched KaTeX for
 [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7), since `micromark-extension-math` still
