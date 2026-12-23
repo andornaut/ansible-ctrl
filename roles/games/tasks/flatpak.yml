@@ -29,9 +29,6 @@
         method: user
         state: latest
 
-    # The Vulkan layer extensions are flatpak_vulkan.yml, after bedrock.yml: their branches
-    # follow the launchers' runtimes, which the installs above and there can move.
-
     # Lutris is left to the block below: its override carries a PATH read from its manifest.
     - name: Apply flatpak overrides
       ansible.builtin.include_tasks: flatpak_override.yml

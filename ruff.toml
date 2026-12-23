@@ -1,6 +1,4 @@
-# Matches ai-maintainer, keylight and splinter-keyboard, the other repositories
-# linted with ruff here. The sources were written wider than ruff's 88-column
-# default, and reflowing them buys nothing.
+# Matches the other repositories linted with ruff here.
 line-length = 120
 
 # Home Assistant runs a python_script inside a sandbox that injects these and
@@ -58,7 +56,7 @@ ignore = [
 # Local to this repository. These are files a role copies to a host and runs
 # there, not modules this project imports.
 "roles/**/*.py" = [
-    # Running adb, git and npm, finding them on PATH, and exec'ing one in place, is the job.
+    # Running commands off PATH, and exec'ing one in place, is the job.
     "S603",
     "S606",
     "S607",
@@ -69,11 +67,11 @@ ignore = [
 # Commands make invokes by path. Running ansible-playbook, sops and sudo off PATH, and
 # exec'ing one in place, is the job.
 "bin/*.py" = ["INP001", "S603", "S606", "S607"]
-# A gate the lint runner invokes by path. Nothing imports it, so it is not a package.
+# Scripts and test modules run from this directory, which is not a package.
 "tests/*.py" = ["INP001"]
-# The workflow's matrix selector, whose job is running git off PATH.
+# The integration workflow's matrix selector, whose job is running git off PATH.
 "tests/check_matrix.py" = ["INP001", "S603", "S607"]
-# The test beside it is stdlib unittest. PT mandates pytest's idiom, which would mean
+# The tests are stdlib unittest. PT mandates pytest's idiom, which would mean
 # pinning pytest to satisfy a rule about which assert to write, and assertEqual reports the
 # difference between two sets where a bare assert reports only that they differ.
 "tests/test_*.py" = ["PT"]

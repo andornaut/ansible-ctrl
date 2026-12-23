@@ -187,7 +187,7 @@ homeautomation_homeassistant_required_volumes:
 homeautomation_llamacpp_devices: []
 homeautomation_llamacpp_docker_image: ghcr.io/ggml-org/llama.cpp:server-vulkan
 # Router mode spawns a child server per model with no --ctx-size, defaulting each to 4096.
-# The default is 128k per request and one slot. Models that need a different context
+# This sets 128k per request and one slot. Models that need a different context
 # set it in homeautomation_llamacpp_model_presets. See README.
 homeautomation_llamacpp_env:
   LLAMA_ARG_CTX_SIZE: "131072"

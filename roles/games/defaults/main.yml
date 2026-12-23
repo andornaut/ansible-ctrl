@@ -117,7 +117,7 @@ games_lutris_wow_addons:
 # before the machine suspends.
 games_heroic_token_refresh_interval: "3h"
 
-# The sandboxes cannot see the host's and draw the pointer at the wrong size.
+# The sandboxes cannot see the host's cursor theme and draw the pointer at the wrong size.
 # Duplicates desktop_cursor_theme, this role depending on no other.
 games_cursor_theme: Adwaita
 

@@ -90,9 +90,8 @@
   ansible.builtin.import_tasks: gamescope.yml
   tags: [bedrock, lutris]
 
-# Before bedrock.yml and lutris.yml, which put what this installs on their sandbox PATHs.
-# Tagged with both: a flag turned off removes the directory, and the overrides naming it
-# converge under these tags only.
+# Tagged with both launchers, whose overrides name the directory this installs, or removes
+# with the flag off: bedrock.yml writes BedrockOnLinux's and flatpak.yml writes Lutris's.
 - name: Install the gamescope wrapper
   ansible.builtin.import_tasks: gamescope-wrapper.yml
   become: true

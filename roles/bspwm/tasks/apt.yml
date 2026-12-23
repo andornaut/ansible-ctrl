@@ -4,8 +4,7 @@
 - name: Install X11 system packages and build dependencies
   ansible.builtin.apt:
     name:
-      # Xsession.d hook that imports XDG_SESSION_TYPE into systemd --user.
-      # Without it eww hides the bspwm workspace switcher until the next login.
+      # Xsession.d hook that imports the login environment into systemd --user and D-Bus.
       - dbus-x11
       - scrot
       - xbacklight

@@ -33,8 +33,7 @@ desktop_suspend_inactive_managed: "{{ desktop_suspend_inactive_minutes is not no
 desktop_suspend_inactive_seconds: "{{ desktop_suspend_inactive_minutes | default(0, true) | int * 60 }}"
 desktop_suspend_inactive_action: >-
   {{ (desktop_suspend_inactive_seconds | int > 0) | ternary("'suspend'", "'nothing'") }}
-# IdleActionSec counts from the idle hint, set at blank time, so it gets suspend less
-# blank. The floor is a backstop idle.yml's assert makes unreachable.
+# logind's IdleAction under bspwm; logind-idle-action.conf.j2 computes its delay.
 desktop_suspend_idle_action: >-
   {{ (desktop_suspend_inactive_seconds | int > 0) | ternary('suspend', 'ignore') }}
 

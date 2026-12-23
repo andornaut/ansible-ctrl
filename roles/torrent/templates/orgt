@@ -127,8 +127,7 @@ if "${stream_claude_json}"; then
 fi
 
 # Release names are untrusted input, so the list is fenced and labelled as data.
-# The '- ' prefix is load-bearing:
-# it keeps a name from reproducing the end marker.
+# The '- ' prefix keeps a name from reproducing the end marker.
 prompt="$(cat <<EOF
 Organize the completed downloads listed below into the correct media library
 under ${base_dir}. Before moving anything, read ${base_dir}/AGENTS.md and the

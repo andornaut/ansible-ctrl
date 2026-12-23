@@ -8,8 +8,8 @@
 #   dev_npm_ignore_scripts (bool): default false, for a package whose upstream
 #     documents installing without running lifecycle scripts
 #
-# npm is required, not assumed: every caller has its own tag, and none selects the
-# javascript tag that installs node.
+# npm is required, not assumed: a caller's tag does not select the javascript tag that
+# installs node.
 - name: Require npm
   # npm here is the system one, which the install below uses as root.
   become: true
@@ -31,9 +31,8 @@
     ignore_scripts: "{{ dev_npm_ignore_scripts | default(false) }}"
   become: true
 
-# Where this npm installs a global package, asked of npm rather than assumed to be
-# /usr/local: a host whose prefix is elsewhere would have the modes below asserted on
-# a path holding nothing. Read once, every later caller in the run reusing it.
+# Asked of npm rather than assumed to be /usr/local: a host whose prefix is elsewhere would
+# have the modes below set on a path holding nothing.
 - name: Read the npm prefix
   ansible.builtin.command:
     cmd: npm config get prefix
@@ -49,13 +48,8 @@
     dev_npm_prefix: "{{ dev_npm_prefix_probe.stdout | trim }}"
   when: dev_npm_prefix is not defined
 
-# npm creates the package tree with the run's umask, and a restrictive one installs a
-# CLI only root can run: the symlink in <prefix>/bin stays readable and the tree it
-# points into does not. Asserted here rather than left to the umask, which this role
-# does not set and cannot read off the account that will run the CLI.
-#
-# Additive, so nothing npm chose is taken away: the tree is root's, and what this adds
-# is the read and traverse every other account needs to execute it.
+# npm creates the package tree with the run's umask, and a restrictive one installs a CLI only
+# root can run. Additive, so nothing npm chose is taken away.
 - name: Open the directories above {{ dev_npm_package }}
   # Under --check a package not yet installed has no tree to open.
   when: not (ansible_check_mode and dev_npm_install is changed)

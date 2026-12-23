@@ -92,10 +92,9 @@
     HOME: "{{ dev_user_home }}"
     NVM_DIR: "{{ dev_user_home }}/.nvm"
 
-# What a shell gets where no .nvmrc names a version, which is every directory
-# outside these projects. Written rather than set through `nvm alias default`,
-# which reports the same output whether it changed anything or not: nvm keeps
-# the alias as this file, holding the version string and nothing else.
+# What a shell gets where no .nvmrc names a version. Written rather than set through
+# `nvm alias default`, which reports the same output whether it changed anything or not:
+# nvm keeps the alias as this file, holding the version string and nothing else.
 - name: Set the nvm default to Node {{ dev_node_version }}
   ansible.builtin.copy:
     content: "{{ dev_node_version }}\n"

@@ -63,7 +63,7 @@ PREFLIGHT_TIMEOUT = "1"
 # group-writable whichever session started the run.
 RUN_UMASK = 0o002
 
-# The ansible-core floor README.md documents: the local connection gained
+# The ansible-core floor docs/design/requirements.md documents: the local connection gained
 # ansible_local_become_success_timeout (BECOME_PROMPT) in 2.19.
 MIN_ANSIBLE_CORE = (2, 19)
 

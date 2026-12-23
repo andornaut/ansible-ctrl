@@ -1,5 +1,5 @@
 ---
-# The next task purges the host's MTA, so fail here rather than leave it with none.
+# The next task removes the host's MTA, so fail here rather than leave it with none.
 - name: Validate required variables
   ansible.builtin.assert:
     that:

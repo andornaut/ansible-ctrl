@@ -1,32 +1,25 @@
 #!/usr/bin/env bash
-# The checks CI gates on, defined once so a local run and CI check the same things at the
-# same tool versions. The galaxy collections are the exception: requirements.yml pins none,
-# so a local .ansible/collections and CI's cached install can differ.
-# The isolated Make checks select static lint or identity and dispatch tests.
-# The argument selects one check; `static` executes no repository code.
+# The checks CI gates on. `make lint` and `make test` run them in containers, locally and in CI,
+# through tests/container/check and tests/container/markdown. requirements.yml pins no galaxy
+# collection, so two runs can differ there.
+# The argument selects one check; `static` leaves out identity and dispatch.
 #
 # Usage: tests/lint.sh [static|ansible-lint|config|shell|python|identity|dispatch|markdown]   (default: all)
 set -uo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
-# Not packaged for the distro, so a local run keeps it in a venv under .ansible/.
-# CI pip-installs it instead, and under CI this takes whichever is on PATH. Both install
-# from requirements-dev.txt, so the version a local run rejects against is the
-# version the gate rejects against.
+# The venv holding requirements-dev.txt. tests/container/check builds it and links it here; a run
+# outside the container builds it on first use.
 readonly VENV=.ansible/lint-venv
 # The requirements-dev.txt the venv was last installed from. A venv keeps whatever it was
 # built with, so a pin bumped since reinstalls it; an unchanged file skips pip altogether.
 readonly VENV_STAMP=${VENV}/requirements-dev.txt
 
-# The directory every tool from requirements-dev.txt is run out of: ansible-lint, and the
-# ansible-config the config check runs, which comes from the pinned ansible-core beside it.
-# Never bare names off PATH: the distro ships its own ansible-core, whose version no commit
-# here names, so a check taking that one rejects against a version the gate does not.
-#
-# PATH is trusted only under CI, whose workflow pip-installs requirements-dev.txt into the
-# interpreter on PATH. Locally an ansible-lint on PATH is whatever an activated venv or pipx
-# last installed, not what requirements-dev.txt pins, so a local run always uses its own venv.
+# The directory every tool from requirements-dev.txt is run out of, ansible-config and
+# ShellCheck included. Never bare names off PATH, where the distro's or pipx's version is not
+# the pinned one. With CI set, the caller has installed requirements-dev.txt on PATH; the
+# containers leave CI unset and use the venv.
 #
 # Sets LINT_BIN_DIR rather than printing it, so the checks that need it resolve once.
 LINT_BIN_DIR=""
@@ -78,10 +71,7 @@ check_config() {
 # by flattened repo-relative path so a shared basename cannot overwrite. Everything else is
 # checked where it lies, so the path ShellCheck reports is the one to go and edit.
 #
-# From requirements-dev.txt rather than PATH: the distro ships its own ShellCheck, whose
-# version no commit here names, and every other repository pins the same one through the
-# action's version input. A gate rejecting against a version nothing declares is a gate that
-# changes what it rejects on a day nobody touched it.
+# From requirements-dev.txt rather than PATH, whose ShellCheck version no commit here names.
 check_shell() {
     local dir src first dest status
     local -a targets=()
@@ -108,10 +98,8 @@ check_shell() {
     return "${status}"
 }
 
-# ruff, the same version and settings the other Python repositories here run, so one gate
-# governs Python everywhere. The whole tree rather than a list of paths, so a script added
-# outside roles/ is covered without anyone remembering to add it: ruff.toml names the one
-# per-file exception, and ruff reads its own excludes.
+# The whole tree rather than a list of paths, so a script added outside roles/ is covered
+# without an edit here. ruff reads its own excludes.
 #
 # A shebang-only script would need naming here, ruff discovering Python by extension; there
 # are none today, and the roles copy every .py verbatim with no task parsing it, so without
@@ -131,12 +119,11 @@ check_python() {
 # declares neither, which is the case that reads differently on a local connection.
 #
 # identity.py needs PyYAML, which requirements-dev.txt installs beside ansible-core, so the
-# call below builds the venv a fresh checkout does not have yet and its python is the one to
-# run. Under CI the tools come off PATH and may sit beside no python at all, so the distro's
-# is the fallback, and it is checked rather than assumed.
+# venv's python runs it. With CI set, the tools on PATH may sit beside no python, so the
+# fallback is python3, checked for PyYAML first.
 #
 # The unit tests run first and the scan runs whatever they say, on the same reasoning as
-# main(): one run should name everything that needs fixing. They cover the branches this
+# main(): one run should name everything that needs fixing. They include branches this
 # repository's own shape never reaches, so an edit to one of those is red here rather than
 # green on both. stdlib unittest, so there is nothing to pin for it.
 check_identity() {
@@ -157,10 +144,9 @@ check_identity() {
 # Every tests/test_*.py, found by name so a new test file needs no edit here. They cover
 # logic no lint run exercises: bin/playbook.py's argument forwarding, re-entries, preflight and
 # --ask-become-pass decision, and the pure functions of the scripts the roles copy to hosts.
-# stdlib unittest under any python3, apart from the faramir_env plugin's test, which imports
-# ansible as the plugin does, 3ds-intake's, which imports cryptography as the script does, and
-# lutris-launch-game's configuration read, which skips without PyYAML. test_identity.py is left to check_identity, which runs it under the interpreter it
-# checks for PyYAML.
+# stdlib unittest under the python3 on PATH, which needs the packages requirements-dev.txt
+# installs: some tests import ansible, cryptography, Jinja2 or PyYAML, and others skip without
+# tomlkit or PyYAML. test_identity.py is left to check_identity.
 check_dispatch() {
     local test
     local -a modules=()
@@ -172,8 +158,8 @@ check_dispatch() {
     PYTHONPATH=tests python3 -m unittest "${modules[@]}"
 }
 
-# markdownlint-cli2 is pinned in package.json and run out of node_modules/,
-# which a local run installs on first use and CI installs in a step of its own.
+# markdownlint-cli2 is pinned in package.json and run out of node_modules/, which
+# tests/container/markdown installs, and a run outside the container installs on first use.
 # Never a bare `npx markdownlint-cli2`: that fetches whatever version is current
 # when nothing is installed, so the local run would gate on a version no commit
 # here names. Passing no arguments leaves the file list to

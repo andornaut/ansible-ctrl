@@ -1,6 +1,5 @@
 ---
-# Restarts the resolver when it stops answering. Off by default, this being the one thing
-# here that acts on a running service rather than describing one.
+# Restarts the resolver when it stops answering. Off by default.
 - name: Install the resolver health check
   when: router_install_dns_healthcheck | bool
   block:

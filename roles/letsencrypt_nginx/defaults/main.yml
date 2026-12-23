@@ -39,16 +39,13 @@ letsencrypt_nginx_renewal_cron_log: /var/log/ansible-role-letsencrypt_nginx.log
 # The account whose home holds the store. cron.yml resolves the home with getent.
 letsencrypt_nginx_operator: "{{ primary_user }}"
 
-# Where the renewal run reads its credentials. Resolved from primary_user rather than
-# named, this job running as root, whose own ~ is /root. Paired with SOPS_FILE in
-# bin/playbook.py. The job runs from playbook_dir in that same home anyway, so an unmounted home
-# stops it either way; see the role README.
+# Where the renewal run reads its credentials. Under the operator's home because the job runs
+# as root, whose own ~ is /root. Paired with SOPS_FILE in bin/playbook.py.
 letsencrypt_nginx_renewal_cron_sops_file: >-
   {{ letsencrypt_nginx_operator_home }}/.config/faramir/secrets/ansible-ctrl.sops.yml
 # The keeper's key, already a recipient and readable by root whatever its mode, so naming
-# it grants nothing. Beside the broker's config in the same home as the store, so one
-# preflight guards both. SOPS_AGE_KEY_FILE takes a path, not a value, so only sops reads
-# the material.
+# it grants nothing. SOPS_AGE_KEY_FILE takes a path, not a value, so only sops reads the
+# material.
 letsencrypt_nginx_renewal_cron_age_key_file: >-
   {{ letsencrypt_nginx_operator_home }}/.config/faramir/age.key
 # The identity the run connects to the web servers with. Root's own ~/.ssh holds whatever

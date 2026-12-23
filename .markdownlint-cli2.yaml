@@ -1,9 +1,5 @@
-# The Markdown gate. Named .markdownlint-cli2.yaml in a repository, where both
-# the workflow step and a bare local `markdownlint-cli2` read it.
-#
-# The file list lives here rather than in the step, which passes an empty
-# `globs` so this one is used: a step naming its own glob leaves a local run
-# checking a different set of files from the gate.
+# The Markdown gate. `tests/lint.sh markdown` and a bare local `markdownlint-cli2` both take
+# the file list from here, so they check the same files.
 
 # What CI sees is the checkout, which is the tracked files and nothing else: no
 # node_modules, no vendor/, no .venv, no build output. A working copy has all of

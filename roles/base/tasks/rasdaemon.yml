@@ -1,8 +1,6 @@
 ---
 # Persists machine-check exceptions to /var/lib/rasdaemon, where `ras-mc-ctl --errors` reads them
-# back, outliving the journal's vacuum. Off unless a host asks for it: the memory-error half needs
-# an EDAC memory controller, which non-ECC hardware does not register, and the daemon logs a
-# failure for every trace class the hardware lacks. The CPU's machine-check records work regardless.
+# back, outliving the journal's vacuum. defaults/main.yml says why it is off by default.
 - name: Install and enable rasdaemon
   when: base_install_rasdaemon | bool
   block:

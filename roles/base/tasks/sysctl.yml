@@ -2,15 +2,13 @@
 # fs.file-max is deliberately absent: the kernel already leaves it effectively unbounded, and
 # naming it here could only lower it.
 #
-# `sysctl --system` applies /etc/sysctl.conf last, after everything in /etc/sysctl.d, so a host
-# that sets one of these keys there keeps its own value and this task still reports changed. Check
-# /etc/sysctl.conf before believing the value below is what the host runs.
+# `sysctl --system` applies /etc/sysctl.conf after everything in /etc/sysctl.d, so a host that
+# sets one of these keys there keeps that value.
 - name: Configure sysctl tunables
   ansible.builtin.copy:
     dest: /etc/sysctl.d/60-ansible-role-base.conf
     content: |
-      # Ubuntu derives a default from RAM, which lands well below what an editor or a
-      # file-syncing tool needs to watch a large source tree.
+      # Replaces max_user_watches' kernel default, which scales with RAM from 8192 to 1048576.
       fs.inotify.max_user_watches = {{ base_inotify_max_user_watches }}
       fs.inotify.max_user_instances = {{ base_inotify_max_user_instances }}
     owner: root

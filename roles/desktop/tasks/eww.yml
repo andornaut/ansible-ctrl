@@ -89,8 +89,8 @@
       check_mode: false
 
 # eww's systray resolves icons through hicolor only, which does not ship the icon
-# update-notifier publishes. Yaru is the only Ubuntu-packaged theme that has it.
-# The Yaru file is a symlink, so remote_src copies the target.
+# update-notifier publishes. Yaru is the only Ubuntu-packaged theme that has it, there a
+# symlink to the file copied here.
 - name: Install system-software-update-symbolic into the hicolor icon theme
   ansible.builtin.copy:
     src: /usr/share/icons/Yaru/scalable/apps/software-updater-symbolic.svg

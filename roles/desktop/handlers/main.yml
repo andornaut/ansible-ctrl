@@ -3,7 +3,6 @@
 # with no session there is no user bus, and the next login starts the unit fresh. Each also
 # tolerates the bus error the gate is meant to prevent, because handlers flush at the end of the
 # play and the probe is from its start: a logout in between leaves the gate stale.
-# Deferred so it runs after eww.service is installed in a later block.
 - name: Restart eww
   ansible.builtin.include_tasks: restart_user_unit.yml
   vars:
@@ -37,8 +36,6 @@
   become: true
 
 # Reads its drop-ins at start, so the change otherwise waits for the next login.
-# Gated like the rest, and tolerant besides: handlers run at the end of the play, so the probe
-# taken at its start is stale if the desktop user logged out in between.
 - name: Restart WirePlumber
   ansible.builtin.systemd_service:
     name: wireplumber.service

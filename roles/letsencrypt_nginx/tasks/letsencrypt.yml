@@ -42,7 +42,7 @@
   register: letsencrypt_nginx_challenge
   when: item.domain in letsencrypt_nginx_ordering_domains
   become: true
-  # Loop items hold Cloudflare API tokens; the challenge data holds the ACME account key.
+  # Loop items hold a Cloudflare API token and basicauth credentials.
   no_log: true
 
 # The challenge material is removed whether or not the orders complete. Nothing is rescued, so
@@ -64,7 +64,7 @@
       loop: "{{ lookup('ansible.builtin.template', 'dns_challenge_records.j2') | from_json }}"
       register: letsencrypt_nginx_dns_record
       become: true
-      # api_token is the Cloudflare API token.
+      # Loop items hold the whole site entry: a Cloudflare API token and basicauth credentials.
       no_log: true
 
     # Evaluate the condition on every host. The first host may have no DNS changes.
@@ -76,8 +76,8 @@
         | selectattr('changed', 'defined') | selectattr('changed') | list | length > 0
       become: false
 
-    # The resources carry the token and nothing of the site, whose Cloudflare API token a loop item
-    # would print. See templates/http_challenge_resources.j2.
+    # The resources carry the challenge token and nothing of the site, whose Cloudflare API token
+    # a loop item would print. See templates/http_challenge_resources.j2.
     - name: List the HTTP challenge resources
       ansible.builtin.set_fact:
         letsencrypt_nginx_http_resources: >-
@@ -161,5 +161,5 @@
         zone: "{{ item.site.cloudflare_api_zone }}"
       loop: "{{ lookup('ansible.builtin.template', 'dns_challenge_records.j2') | from_json }}"
       become: true
-      # api_token is the Cloudflare API token.
+      # Loop items hold the whole site entry: a Cloudflare API token and basicauth credentials.
       no_log: true

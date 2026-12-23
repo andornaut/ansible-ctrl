@@ -47,8 +47,8 @@ games_flatpak_vulkan_apps:
 # vendored xrandr.
 games_bedrock_helper_dir: "{{ games_user_home }}/.local/share/bol-helpers"
 
-# The gamescope wrapper tasks/gamescope-wrapper.yml installs, which tasks/bedrock.yml and
-# tasks/lutris.yml each grant read-only and put first on their application's sandbox PATH.
+# The gamescope wrapper tasks/gamescope-wrapper.yml installs, granted read-only and put first
+# on the sandbox PATH by tasks/bedrock.yml for BedrockOnLinux and tasks/flatpak.yml for Lutris.
 games_gamescope_helper_dir: "{{ games_user_home }}/.local/share/gamescope-helpers"
 
 # Lutris prefers config/lutris and falls back to data/lutris, which a fresh flatpak
@@ -281,7 +281,7 @@ games_retroarch_systems:
     extensions: [zip]
   # No m3u, unlike the other disc systems: all single-disc, and neocd does not list m3u,
   # so the generator would reject it. Needs the Neo Geo CD BIOS, absent from the cartridge
-  # fbneo set; see the README.
+  # fbneo set.
   SNK - Neo Geo CD:
     core: neocd
     extensions: [chd]
@@ -443,7 +443,7 @@ games_retroarch_required_settings:
   input_state_slot_increase: f7
   input_toggle_fullscreen: f
 
-  # Player 1 on the first pad, left stick as d-pad, menu on held Start (combo 4), so a
+  # Player 1 on the first pad, left stick as d-pad, menu on Start+Select (combo 4), so a
   # controller-only session never needs a keyboard.
   input_player1_joypad_index: "0"
   input_player1_analog_dpad_mode: "1"

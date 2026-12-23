@@ -26,7 +26,7 @@
     definition:
       services:
         pythonmatterserver:
-          # http://pythonmatterserver.internal:5580
+          # http://localhost:5580
           container_name: pythonmatterserver
           hostname: pythonmatterserver-{{ ansible_facts['hostname'] }}
           image: "{{ homeautomation_pythonmatterserver_docker_image }}"

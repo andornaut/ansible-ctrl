@@ -85,7 +85,7 @@
       networks: "{{ homeautomation_external_network }}"
       services:
         esphome:
-          # http://esphome.internal:6052
+          # http://localhost:6052
           container_name: esphome
           environment: "{{ esphome_environment }}"
           image: "{{ homeautomation_esphome_docker_image }}"

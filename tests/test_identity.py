@@ -1,14 +1,6 @@
-# Covers the branches of identity.py that a run against this repository cannot reach.
-#
-# A branch only decides anything when the tree holds the shape that triggers it, and this
-# tree does not hold most of them: every task is declared, so the read-only set and the
-# `uri` dest check never rule on anything; no handler includes a file by a relative name;
-# no play declares an account of its own. Break any of those and `tests/lint.sh identity`
-# stays green, so they are proven here against a fixture tree instead.
-#
-# What the repository itself proves is left out: the include-before-scan pass, the depth
-# ceiling, the module lookup, a block's declaration reaching its children, and a comment in
-# the allowlist all fail the gate today if broken.
+# Covers identity.py against fixture trees. This repository holds no `uri` task with a `dest`
+# and no play that declares an account of its own, so breaking either branch leaves
+# `tests/lint.sh identity`'s scan of the repository green.
 
 import contextlib
 import io

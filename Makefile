@@ -2,7 +2,7 @@ SHELL := /bin/bash
 
 # Arguments after `--` are forwarded to ansible-playbook word by word, so one containing
 # whitespace arrives split; the separator is required, make rejecting bare --flags. See
-# README.
+# docs/guides/usage.md.
 #
 # Every goal but the first, rather than every goal that is not the target: `make desktop
 # -- --limit desktop` would otherwise drop the token from its own argument list.

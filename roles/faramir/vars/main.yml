@@ -7,7 +7,7 @@ faramir_user_home: "{{ ansible_facts['getent_passwd'][faramir_user][4] }}"
 
 # Whether this host is the one the playbooks are run from, which decides the parts of the
 # install that exist for that: the enrolled checkout, the fleet key and the agent's block on
-# running them. False where faramir_controller_host is empty, no host being named '' .
+# running them. False where faramir_controller_host is empty.
 faramir_is_controller: "{{ inventory_hostname == faramir_controller_host }}"
 
 # Debian arch for the sops package, mapped from the kernel name Ansible reports. Not

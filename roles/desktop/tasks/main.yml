@@ -31,10 +31,8 @@
   tags: always
 
 # ecryptfs keeps its configuration beside the home rather than inside it, so this answers whether
-# the home is encrypted whether or not it is mounted now. The markers inside cannot: which of them
-# is visible is what the mount decides. Derived from the resolved home, never a fixed /home:
-# ecryptfs-setup-private writes to $(dirname $HOME)/.ecryptfs/$USER, so a home elsewhere would
-# miss the marker and this would answer "not encrypted", which is the wrong way to be wrong.
+# the home is encrypted whether or not it is mounted now. Derived from the resolved home, never a
+# fixed /home: ecryptfs-setup-private writes to $(dirname $HOME)/.ecryptfs/$USER.
 - name: Check for an encrypted home for {{ desktop_user }}
   ansible.builtin.stat:
     path: "{{ desktop_user_home | dirname }}/.ecryptfs/{{ desktop_user }}"
@@ -233,7 +231,6 @@
       ansible.builtin.import_tasks: file_roller.yml
       tags: file-roller
 
-    # After dconf.yml, which installs the dconf-cli that the GNOME timeouts are set with.
     - name: Configure screen blanking and locking
       ansible.builtin.import_tasks: idle.yml
       tags: idle

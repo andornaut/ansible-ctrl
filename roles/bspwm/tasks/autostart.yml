@@ -15,7 +15,8 @@
         mode: "0755"
       loop: "{{ bspwm_autostart_restart_units }}"
 
-    # The Insync package terminates the client before upgrading it, including clean exits.
+    # always, not on-failure: the Insync package stops the client before upgrading it, which can be
+    # a clean exit.
     - name: Restart Insync and the Polkit agent after exit
       ansible.builtin.copy:
         content: |

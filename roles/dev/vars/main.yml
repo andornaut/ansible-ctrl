@@ -25,8 +25,7 @@ dev_ai_attributions_release_archive: >-
 # Where ruby-install writes for a user, and what chruby's auto.sh switches to.
 dev_ruby_root: "{{ dev_user_home }}/.rubies/ruby-{{ dev_ruby_version }}"
 
-# Stated once, both halves of cron.yml reading it, so a third scheduled component does not
-# have to be added to a condition and to its hand-written negation.
+# Both halves of tasks/cron.yml read it.
 dev_cron_scheduled: "{{ dev_install_ai_attributions | bool or dev_install_ai_maintainer | bool }}"
 
 dev_android_sdk_cmdline_tools_dir: "{{ dev_android_sdk_root }}/cmdline-tools"

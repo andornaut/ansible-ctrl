@@ -8,20 +8,20 @@
       # chdman, for .chd archives.
       - mame-tools
       # Performance overlay for native games; flatpak games use the Vulkan layer
-      # extension from flatpak.yml.
+      # extension from flatpak_vulkan.yml.
       - mangohud
       # retroarch.yml copies the ~600MB BIOS set out of the ROM library with it.
       - rsync
       # udev rules for gamepads.
       - steam-devices
-      # xwininfo, which files/lutris-launch-game.py asks gamescope's nested X server
-      # whether the game has a window yet.
+      # xwininfo, which files/lutris-launch-game.py and files/minecraft-bedrock-launch.sh ask
+      # gamescope's nested X server whether the game has a window yet.
       - x11-utils
-      # gdbus, which the same launcher closes its notification with once a window is up:
+      # gdbus, which both launchers close their notification with once a window is up:
       # notify-send can post and replace one but not take one down.
       - libglib2.0-bin
-      # PyYAML, which the same launcher reads a Lutris entry's exe and args with, to hand a
-      # click to a live Battle.net client.
+      # PyYAML, which files/lutris-launch-game.py reads a Lutris entry's exe and args with, to
+      # hand a click to a live Battle.net client.
       - python3-yaml
       # AES, which files/3ds-intake.py decrypts 3DS images with.
       - python3-cryptography

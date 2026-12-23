@@ -1,33 +1,18 @@
 # Every credential faramir.env names becomes an inventory variable of the same name, so
-# host_vars can reference one without this repo holding a second mapping for it.
-#
-# The names come from faramir.env and the values from the environment. That file already
-# lists every credential this repo uses, one per line, so that `faramir run --env-file` can
-# inject them; reading the same list here is what makes the two routes agree on what a run
-# should have. Only the left of each `=` is read, or the whole of a line that is just a
-# name: the right is a faramir:// ref, and no value is ever in that file.
-#
-# A name rather than a prefix, because the names are the store's keys and `faramir://` has
-# already said what they are. The cost is that a key faramir.env does not name is invisible
-# here, which is the same thing as one list saying what this repo uses.
-#
-# A credential not in the environment is absent rather than empty, so the first task to use
-# it fails naming it rather than applying a blank and reporting success. An empty value
-# counts as absent for the same reason. The file itself is different: one that is not there
-# stops the run naming it, because every credential coming back undefined otherwise reads
-# as a broker that is not serving.
+# host_vars can reference one without this repo holding a second mapping for it. `faramir run
+# --env-file` injects from the same list, so the brokered and sops routes agree on what a run
+# should have. DOCUMENTATION below covers what is read and what is an error.
 #
 # These land at vars-plugin scope, which outranks host_vars and group_vars: ansible.cfg
 # lists this after host_group_vars and the later plugin wins. So a host_vars entry under a
 # name faramir.env declares is dead: the injected value replaces it silently. Give a
-# per-host override a name of its own and map it, which is what the mapping is for.
+# per-host override a name of its own and map it.
 #
 # The file is looked for beside the playbook. An ad-hoc `ansible` run has no playbook and
-# resolves that from the working directory, so one from elsewhere finds no file and reports
-# every credential undefined. Run those from the repository root.
+# resolves that from the working directory, so run those from the repository root.
 #
 # The values arrive from `sops exec-env` or from the broker; nothing here reads the store.
-# See the README.
+# See docs/reference/credential-setup.md.
 import re
 from os import environ
 from pathlib import Path
@@ -60,8 +45,8 @@ ENV_FILE = "faramir.env"
 ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 TRAILING_COMMENT = re.compile(r"\s#.*$")
 
-# How many were injected, so a play can require that credentials arrived without naming each
-# one: the whole env file arrives or nothing does, so one count answers for all.
+# How many were injected. Above zero says an injection ran, not that every name arrived: a
+# degraded ref is left out, which tasks/require_credentials.yml checks per variable.
 #
 # Not itself a credential name. This is a count and safe to print, and
 # `ansible <host> -m debug -a 'var=secrets_injected'` tells an uninjected run from a

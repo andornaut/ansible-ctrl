@@ -28,26 +28,14 @@ dev_brave_search_mcp_docker_image: docker.io/brave/brave-search-mcp-server:v2.2.
 dev_brave_search_mcp_port: 8089
 
 # The Ruby mdtoc and til name in .ruby-version, installed under ~/.rubies where
-# chruby's auto.sh looks. The role installs chruby and ruby-install either way;
-# without a Ruby under that directory, auto.sh has nothing to switch to and
-# neither repository can be built. The Bundler is the one their Gemfile.lock
-# names in BUNDLED WITH, which is what setup-ruby installs in CI, so a local
-# `bundle exec` runs the version the gate ran.
-#
-# Both are copies of a pin held elsewhere, so both have to be raised by hand
-# when those repositories raise theirs.
+# chruby's auto.sh looks, and the Bundler their Gemfile.lock names in BUNDLED WITH,
+# which is what setup-ruby installs in CI. Copies of pins held elsewhere, raised by hand.
 dev_ruby_version: "3.4.13"
 dev_bundler_version: "4.0.13"
 
-# The Node the JavaScript repositories name in .nvmrc, installed under
-# ~/.nvm/versions/node and made nvm's default. The same shape as the Ruby pin
-# above, and the same drift: nvm is installed either way, and with no version
-# under it `nvm use` selects nothing and a shell falls back to the system node,
-# which follows the latest LTS and not what those repositories pin.
-#
-# Go needs no equivalent. It has no per-project version manager here: one
-# toolchain in /usr/local serves every go.mod, and the language downloads a
-# newer one itself when a module asks for one it does not have.
+# The Node installed under ~/.nvm/versions/node and made nvm's default, raised by hand
+# like the Ruby pin above. Go needs no pin: one toolchain in /usr/local serves every go.mod
+# and downloads a newer one itself when a module asks for it.
 dev_node_version: "v26.15.1"
 
 # MCP servers for the homeautomation role's llama.cpp containers, each run per
@@ -129,33 +117,20 @@ dev_ai_attributions_cron_hour: "4"
 dev_ai_attributions_exclude_repositories: []
 dev_ai_attributions_binary_path: "{{ dev_user_home }}/.local/bin/ai-attributions"
 
-# --quiet prints nothing for a repository that found nothing, so cron mails the
-# days that rewrote something and no others. --agents-files opts in to the agent
-# instruction file check, which the tool leaves off, and --emdashes to the dash
-# check, which it also leaves off. Both are on in every repository's CI, and CI
-# scans only what a push added: without them here the two checks have a window
-# one push wide and nothing that looks at settled history. --emdashes reaches
-# commit messages and leaves file content alone, so every rewritten tree is
-# byte-identical and no run of it needs the repository's tests afterwards.
+# --quiet prints nothing for a repository that found nothing, so cron mails only the days
+# that rewrote or failed something. --agents-files and --emdashes opt in to checks the tool
+# leaves off. CI runs both but scans only what a push added, so this is what covers settled
+# history. --emdashes changes commit messages only, never file content.
 #
-# --exit-code is left off deliberately. Nothing here reads the status, and a
-# non-zero one is always printed with the report explaining it, so asking for a
-# status would mail a notice about the same fork every morning. The mail is the
-# signal: a finding prints either way.
+# --exit-code is left off: nothing here reads the status.
 #
-# --base is not passed and cannot be: one command spans every checkout, and the
-# base differs per repository. Each ref is re-emitted from its earliest finding
-# onward, so the hashes change from there and re-emitted signed commits lose
-# their signature. apply saves the pre-rewrite refs under
-# refs/ai-attributions-backup/<timestamp>/ and keeps the last four runs.
+# --base cannot be passed: one command spans every checkout, and the base differs per
+# repository.
 #
-# --push publishes each repository in one atomic push, so any ref it cannot
-# force takes the whole repository with it while the local rewrite stands: a
-# tag ruleset carrying non_fast_forward with no bypass actor, or a rolling tag
-# the remote has moved past, whose lease then reads as stale. Nothing reports
-# the divergence afterwards, the next scan finding nothing left to rewrite.
-# Forcing a version tag also re-triggers whatever the repository runs on tag
-# pushes, re-cutting that release.
+# --push publishes each repository in one atomic push, so any ref it cannot force (a tag
+# ruleset with no bypass actor, a rolling tag the remote has moved past) blocks the whole
+# repository while the local rewrite stands. Later runs do not report the divergence.
+# Forcing a version tag also re-triggers whatever the repository runs on tag pushes.
 dev_ai_attributions_apply_flags: --quiet --agents-files --emdashes
 
 # The cron job runs a coding agent against every checkout beside

@@ -16,7 +16,6 @@
 - name: Read the broker's public key from the controller
   when: inventory_hostname == faramir_controller_host
   block:
-    # 0700 faramir-broker, so become.
     - name: Read the broker's public key
       ansible.builtin.slurp:
         src: "{{ faramir_broker_ssh_key }}.pub"

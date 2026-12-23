@@ -2,9 +2,9 @@
 # Blanking, locking and monitor power-off: one policy, three mechanisms. See the
 # README for which timeouts each honours.
 #
-# Files that may be dotfiles symlinks take blockinfile/lineinfile, which resolve the
-# link where template/copy would corrupt the repo tree. idle_check_dotfile.yml
-# fails first on a dangling one.
+# hypridle.conf may be a dotfiles symlink, so it takes blockinfile, which writes through the
+# link where template or copy would replace it. idle_check_dotfile.yml fails first on a
+# dangling one.
 
 - name: Validate idle timeouts
   ansible.builtin.assert:
@@ -23,18 +23,13 @@
       {{ desktop_screen_lock_minutes }}m, monitor powers off after
       {{ desktop_screen_off_minutes }}m
 
-# Six keys, not lock-enabled alone: a screensaver that does not activate on idle never
-# reaches the lock, and the lockdown key forbids one outright. Neither is visible from
-# lock-enabled, so a host with it set can still be leaving the session open. The timeouts
-# belong to the same guarantee rather than beside it: idle-delay at 0 disables the
-# screensaver, so the session never locks, and a long lock-delay leaves it unlocked for
-# that long after it blanks.
+# Six keys, because lock-enabled alone does not guarantee a lock: the screensaver must activate
+# on idle, the lockdown key must not forbid locking, idle-delay 0 disables the screensaver, and
+# a long lock-delay leaves the session open after it blanks.
 #
-# System-wide and locked, not written into desktop_user's database: every account that logs
-# into GNOME gets the policy and none can turn it off, where a per-account write reaches one
-# account and reports converged beside another whose session never locks. The lock is also
-# what keeps the host's value authoritative, an unlocked default sitting underneath whatever
-# an account has already set.
+# System-wide and locked, not written into desktop_user's database: the policy covers every
+# account that logs into GNOME, and an unlocked default would sit underneath whatever an
+# account has already set.
 - name: Guarantee the GNOME lock and idle policy for every account
   when: desktop_environment == "gnome"
   become: true
@@ -101,8 +96,6 @@
         path: "{{ desktop_hypridle_conf | dirname }}"
         state: directory
 
-    # eww closes its windows when the monitor powers off, so the template reopens
-    # the bar on resume: https://github.com/elkowar/eww/issues/477
     - name: Configure hypridle
       ansible.builtin.blockinfile:
         path: "{{ desktop_hypridle_conf }}"

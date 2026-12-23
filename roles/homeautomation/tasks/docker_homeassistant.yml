@@ -70,7 +70,6 @@
         network_mode: host
         restart: unless-stopped
         security_opt: "{{ homeautomation_no_new_privileges }}"
-        # The image's own govee:govee is 1000:1000, the operator's uid on the host.
         user: "{{ homeautomation_govee2mqtt_uid }}:{{ homeautomation_govee2mqtt_gid }}"
         volumes: "{{ govee2mqtt_volumes }}"
 

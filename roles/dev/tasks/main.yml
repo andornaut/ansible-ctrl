@@ -131,8 +131,8 @@
   tags: ai_maintainer
   when: dev_install_ai_maintainer | bool
 
-# Last, and gated on neither flag: the file it writes holds every scheduled
-# entry the role owns, so it is rendered from the flags rather than skipped.
+# Gated on neither flag: the file it writes holds every scheduled entry the role owns, so
+# it is rendered from the flags rather than skipped.
 - name: Import cron tasks
   ansible.builtin.import_tasks: cron.yml
   tags:

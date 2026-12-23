@@ -7,8 +7,7 @@
   ansible.builtin.apt:
     name:
       - fail2ban
-      # How the systemd backend reads the journal. Only recommended by fail2ban, so an
-      # install without recommends leaves every jail failing to start.
+      # How the systemd backend reads the journal.
       - python3-systemd
     state: present
     update_cache: true

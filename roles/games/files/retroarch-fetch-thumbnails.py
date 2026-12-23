@@ -247,8 +247,6 @@ def resolve(label, indexes):
 def install(source, destination):
     """Write a thumbnail under a temporary name, so an interrupted run leaves no half file."""
     destination.parent.mkdir(parents=True, exist_ok=True)
-    # with_name rather than +: a Path does not concatenate with a string, and
-    # the suffix has to land on the file name rather than on the directory.
     partial = destination.with_name(destination.name + ".part")
     if isinstance(source, bytes):
         partial.write_bytes(source)

@@ -1,6 +1,6 @@
 ---
-# The account whose user manager tasks/session.yml reloads before the next graphical login.
-# The login wrapper starts the session target. The connection account can be root under cron.
+# The account that runs the source builds and whose user manager and home this role configures.
+# Not the connection account, which can be root under cron.
 bspwm_user: "{{ primary_user }}"
 
 bspwm_projects:

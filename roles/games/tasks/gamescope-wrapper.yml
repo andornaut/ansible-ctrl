@@ -2,9 +2,9 @@
 # The gamescope wrapper both game launchers run when games_gamescope_enabled is on, in one
 # directory each sandbox is granted read-only and finds first on PATH. Plain gamescope cannot
 # present a game either launcher runs through umu: the wrapper points the game at gamescope's
-# own display. Each file's header comment explains its part. bedrock.yml and
-# lutris.yml write their own application's grant and PATH, and run under the same tags as
-# this: a flag turned off removes the directory, and an override naming it converges beside.
+# own display. Each file's header comment explains its part. bedrock.yml writes
+# BedrockOnLinux's grant and PATH and flatpak.yml writes Lutris's, each under its launcher's
+# tag, as this is: a flag turned off removes the directory and the overrides naming it.
 #
 # Neither the bedrock nor the lutris tag selects the flatpak tag, and the check below shells
 # out to the binary.
@@ -28,10 +28,6 @@
           The display preload library is built for x86_64 and i386 only, and this host
           reports {{ ansible_facts["architecture"] }}.
         quiet: true
-
-    # The gamescope extension the wrapper execs by path is flatpak_vulkan.yml, after
-    # bedrock.yml under these same tags, so a launcher whose runtime moved gets it in the
-    # same run.
 
     # libc6-dev is a recommend of gcc, and this installs no recommends.
     - name: Install the compiler the display preload library is built with

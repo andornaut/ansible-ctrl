@@ -138,7 +138,7 @@
       become: true
 
     # Only the stale ones: deleting a current one makes its install report changed, which
-    # restarts nginx on every run.
+    # reloads nginx on every run.
     - name: Delete .conf files for removed websites
       ansible.builtin.file:
         path: "{{ item.path }}"

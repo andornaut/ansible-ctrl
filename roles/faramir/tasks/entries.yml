@@ -115,8 +115,8 @@
   register: faramir_block_ls
   changed_when: false
 
-# A kind this role does not know is a faramir that has grown a fourth form, which the removal
-# below would match against no list and leave standing.
+# A kind this role does not know is one faramir has added, which the removal below would
+# match against no list and leave standing.
 - name: Require every declared entry to name a form this role knows
   ansible.builtin.assert:
     that: faramir_block_unknown_kinds | length == 0
@@ -231,24 +231,17 @@
     msg: "{{ item }}"
   loop: "{{ faramir_entry_warnings | reject('search', 'does not exist; the rule holds once it does') | list }}"
 
-# The rest of them, which is one per declared path this host does not have: most of the list
-# under every home, and the summary below is the reading that means anything. Kept behind -v
-# rather than dropped, a run that has to name which path is the run that has just changed one.
-#
-# One message rather than a loop: a debug the verbosity skips still reports per item, so a
-# loop here would print the line it exists to avoid.
+# One per declared path this host does not have, which is most of the list under every home, so
+# kept behind -v. One message rather than a loop: a debug the verbosity skips still reports per
+# item.
 - name: Name the declared paths this host does not have
   ansible.builtin.debug:
     msg: "{{ faramir_entry_warnings | select('search', 'does not exist; the rule holds once it does') | list }}"
     verbosity: 1
 
-# The list is declared under every home and most of it is absent under each, so the warnings
-# above are not something to read entry by entry. Counted per home instead, which is the one
-# reading that separates them: a home with nothing present is what an account name spelled
-# wrong looks like, and a home that is simply new has most of its paths present.
-#
-# Counted from the warnings rather than from the filesystem: an absent path is exactly what
-# the add reported, so this asks the host nothing it was not already told.
+# Counted per home, since most of the list is absent under each: a home with nothing present is
+# what a misspelled account name looks like. Counted from the warnings, which name exactly the
+# absent paths.
 - name: Say how much of the list each home has
   ansible.builtin.debug:
     msg: >-

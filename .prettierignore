@@ -4,14 +4,10 @@ CLAUDE.md
 GEMINI.md
 package-lock.json
 
-# Local-only trees. Named here rather than left to this machine's global git
-# ignore, which a runner does not have: without them a local run passes and CI
-# walks an installed dependency. .ansible/ holds both the lint venv and the
-# galaxy collections ansible-galaxy installs, which are upstream's.
+# Local-only trees. .ansible/ holds the lint venv and the installed galaxy collections.
 node_modules/
 .ansible/
 
-# A lookup table, one rom name per line. Prettier reindents all 7720 of them
-# onto its own wrapping, which turns any future entry into a diff against our
-# formatting rather than against the row that changed.
+# A lookup table, one rom name per line. Prettier would reindent every line, burying a
+# changed entry in the diff.
 roles/games/files/fbneo-arcade-names.json

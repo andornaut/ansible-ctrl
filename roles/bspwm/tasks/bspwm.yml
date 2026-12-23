@@ -52,14 +52,11 @@
         recurse: true
         mode: u=rwX,go=rX
 
-    # tar rather than `cp -a`, which rewrites the mode and ownership of destination
-    # directories that already exist: --no-overwrite-dir leaves those alone and writes only
-    # the files, so a /usr/local/bin that is setgid stays setgid. tar unlinks each target
-    # before extracting, which is what the -f the other five Makefiles lack would do: a
-    # process keeps executing the inode it opened and the replacement lands beside it. -p
-    # keeps the modes named above, tar putting them through the umask otherwise, and the
-    # doc/bspc.1 symlink arrives as a symlink. --no-same-owner, or root's tar would carry
-    # bspwm_user's ownership of the staged files into /usr/local.
+    # tar rather than `cp -a`, which rewrites the mode and ownership of existing destination
+    # directories: --no-overwrite-dir leaves those alone, so a setgid /usr/local/bin stays
+    # setgid. tar unlinks each target before extracting, so a running binary does not block its
+    # replacement. -p keeps the modes set above rather than applying the umask, and
+    # --no-same-owner keeps bspwm_user's ownership of the staged files out of /usr/local.
     - name: Install the staged tree into /usr/local
       ansible.builtin.shell:
         cmd: >-

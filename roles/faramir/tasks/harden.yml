@@ -10,8 +10,7 @@
 - name: Keep the agent home traversable by the client group
   ansible.builtin.file:
     path: "{{ faramir_user_home }}"
-    # No owner: the account owns its own home, and naming it here would be a second answer
-    # to a question passwd has already settled.
+    # No owner: the account owns its own home.
     group: "{{ faramir_client_group }}"
     mode: "{{ faramir_user_home_mode }}"
     follow: false

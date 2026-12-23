@@ -4,8 +4,7 @@
 # installs coexist: the npm one keeps its symlink in the npm prefix's bin and
 # PATH order alone decides which codex runs.
 #
-# The probe is what makes this skippable rather than a new npm dependency: this
-# tag no longer installs node, so a host that never had it has nothing to remove.
+# The probe skips a host without npm: this tag does not install node.
 - name: Remove the npm-managed Codex
   become: true
   block:
@@ -25,10 +24,8 @@
         state: absent
       when: dev_codex_npm_bin.rc == 0
 
-# CODEX_NON_INTERACTIVE answers no to every prompt the installer asks. Without it
-# the run blocks on a tty it may or may not have: the installer offers to launch
-# the TUI when it is done, and offers to uninstall the npm package above, which
-# it must not do here because the block above already has.
+# CODEX_NON_INTERACTIVE answers no to every prompt the installer asks. Without it the run
+# blocks on the offers to launch the TUI and to uninstall the npm package.
 - name: Install Codex CLI
   ansible.builtin.include_tasks: install_user_cli.yml
   vars:

@@ -1,6 +1,6 @@
 ---
-# One host standing in for every Ubuntu group, reached over the local connection. See
-# tests/check.sh.
+# One host in every group the playbooks tests/check_matrix.py covers target, reached over the
+# local connection. See tests/check.sh.
 all:
   hosts:
     check:
@@ -22,7 +22,7 @@ all:
       letsencrypt_nginx_account_email: check@example.com
       msmtp_domain: example.com
       msmtp_user: check@example.com
-      # A credential, which a real run is injected. A placeholder: --diff prints it.
+      # A placeholder for the credential a real run is injected with.
       msmtp_password: placeholder
   children:
     desktop:

@@ -206,8 +206,6 @@
             retries: 3
             start_period: 60s
           logging: "{{ homeautomation_default_logging }}"
-          # ports:
-          #   - "8080:8080"
           restart: unless-stopped
           security_opt: "{{ homeautomation_no_new_privileges }}"
           volumes: "{{ llamacpp_volumes }}"

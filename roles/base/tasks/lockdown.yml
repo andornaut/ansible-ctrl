@@ -53,11 +53,9 @@
     label: "{{ item.path }}"
   become: true
 
-# Subtractive, and only ever subtractive: `other` goes entirely and the group's read goes with
-# it, leaving the traversal a shared group needs. A fixed mode would instead assert bits this
-# role has no view of, overwriting a home another role opened or closed on purpose, and it
-# cannot tell the two apart. Ownership is never named here, so a home keeps whatever group it
-# was given and whoever gave it stays the only one deciding that.
+# Subtractive: `other` goes entirely and the group's read goes with it, leaving the traversal
+# a shared group needs. A fixed mode would overwrite a home another role opened or closed on
+# purpose. Ownership is not set, so a home keeps whatever group it was given.
 - name: Close the existing home directories
   become: true
   block:

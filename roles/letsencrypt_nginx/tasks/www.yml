@@ -6,7 +6,7 @@
       ansible.builtin.file:
         path: "{{ letsencrypt_nginx_docker_required_volumes.www }}/{{ item.domain }}"
         state: directory
-        mode: u=rwX,g=rX,o=rX # Directories: 755, Files: 644
+        mode: u=rwX,g=rX,o=rX
         owner: root
         group: root
       loop: "{{ letsencrypt_nginx_websites }}"

@@ -199,8 +199,8 @@ desktop_flatpak_common:
 # labels Hobbies (tasks/nwg_drawer.yml). GNOME groups by folder, not category.
 #
 # Each role carries the overrides for the applications it installs, in a map of this shape
-# beside its own copy of tasks/app_entries.yml: dev, games and hobbies have theirs. This map
-# names what this role installs; desktop_app_entry_overrides_extra, empty by default, is for
+# beside its own copy of tasks/app_entries.yml: bspwm, dev, games and hobbies have theirs. This
+# map names what this role installs; desktop_app_entry_overrides_extra, empty by default, is for
 # a host's hand-installed applications and belongs in host_vars. Together they are the whole
 # set: an override this role wrote that neither names is removed, and an id with no entry on
 # the host is skipped.
@@ -226,15 +226,13 @@ desktop_app_entry_overrides:
 # Per-host additions to the map above, for applications no role installs.
 desktop_app_entry_overrides_extra: {}
 
-# GNOME app grid folders for desktop_user, {folder name: [.desktop ids]}. The grid shows one
-# icon per folder in place of its members, so what the account does not open goes into one
-# rather than being uninstalled from under it. The map is the whole set: a folder the shell
-# had that is not named here is removed, and empty leaves the shell's own set alone. An id
-# with no entry on the host is ignored by the shell, so the one map names everything this role
-# can install, under both the 24.04 and the 26.04 ids where they differ: System is what serves whoever maintains the host, Utilities the viewers that
-# keep the file associations Files and the browser hand documents to, Graphics the editors.
-# Office is the suite. Whatever is none of these, the games and the browser among them, stays
-# at the top level.
+# GNOME app grid folders for desktop_user, {folder name: [.desktop ids]}. The map is the whole
+# set: a folder the shell had that is not named here is removed, and empty leaves the shell's
+# own set alone. The shell ignores an id with no entry on the host, so the one map names
+# everything this role can install, under both the 24.04 and the 26.04 ids where they differ.
+# System is what serves whoever maintains the host, Utilities the viewers that keep the file
+# associations Files and the browser hand documents to. An application in no folder, the games
+# and the browser among them, stays at the top level.
 desktop_app_grid_folders:
   Graphics:
     - org.audacityteam.Audacity.desktop

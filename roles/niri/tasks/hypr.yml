@@ -37,7 +37,6 @@
 - name: Install hyprwayland-scanner
   tags: [hyprwayland-scanner]
   block:
-    # Takes cmake's default target.
     - name: Build and install hyprwayland-scanner
       ansible.builtin.include_tasks: build_hypr_component.yml
       vars:

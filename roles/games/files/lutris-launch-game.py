@@ -181,10 +181,8 @@ KILL_WAIT_SECONDS = 2.0
 # Proton build is needed; one that outlives this is a download or an unpack.
 PROTON_INSTALL_MIN_SECONDS = 5.0
 
-# Every notification is normal urgency: GNOME Shell shows no banner for a low one. Every one is
-# transient, so none is added to the message list: one left there stays until it is dismissed by
-# hand, and a second run cannot replace it, the id reaching no further than the process that got
-# it. A failure asks for the longer banner, being the one worth reading.
+# Every notification is normal urgency: GNOME Shell shows no banner for a low one. A failure
+# asks for the longer banner, being the one worth reading.
 NOTIFY_EXPIRE_MS = 8000
 NOTIFY_FAILURE_EXPIRE_MS = 20000
 
@@ -584,8 +582,8 @@ def teardown(prefix, app_id, slug, notifier):
         keep()
         log.info("SIGTERM to %d process(es)", len(pids))
         signal_pids(pids, signal.SIGTERM)
-        # Poll the set already signalled rather than walking /proc again: nothing can join it,
-        # and a walk reads the environ of every process on the host.
+        # Poll the set already signalled rather than walking /proc again, which reads the
+        # environ of every process on the host. What starts later is handled below.
         pids = wait_for_exit(pids, TERM_GRACE_SECONDS, keep)
         if pids:
             log.info("SIGKILL to %d process(es) that ignored SIGTERM: %s", len(pids), describe(pids))

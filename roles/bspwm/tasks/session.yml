@@ -1,9 +1,7 @@
 ---
-# The session target and the wrapper that holds it: README.md's Notes. graphical-session.target
-# ships StopWhenUnneeded=yes, so it stays up only while an active unit requires it, and the
-# wrapper's bspwm-session.target is that unit for the length of the session. Nothing else may
-# stand in for it: a bar that Requires= the target takes every unit wanted by the session
-# down with it when it crashes.
+# bspwm-session holds bspwm-session.target, which keeps graphical-session.target up: see
+# files/bspwm-session.target. Nothing else may stand in for it: a bar that Requires= the target
+# takes every unit wanted by the session down with it when it crashes.
 - name: Create the local systemd user unit directory
   ansible.builtin.file:
     path: /usr/local/lib/systemd/user

@@ -51,8 +51,8 @@
 # it, so this answers whether the home is encrypted whether or not it is mounted right now.
 # The markers inside the home cannot: which of them is visible is what the mount decides.
 # Derived from the resolved home, never a fixed /home: ecryptfs-setup-private writes to
-# $(dirname $HOME)/.ecryptfs/$USER, so a home elsewhere would miss the marker and this would
-# answer "not encrypted", which is the wrong way to be wrong.
+# $(dirname $HOME)/.ecryptfs/$USER, so a home elsewhere would miss the marker and read as
+# not encrypted.
 - name: Check whether the operator's home is encrypted
   ansible.builtin.stat:
     path: "{{ faramir_user_home | dirname }}/.ecryptfs/{{ faramir_user }}"
@@ -66,8 +66,7 @@
 # as absent. What that costs is in README.md.
 #
 # Only where the home is encrypted, a plain home being a mount point on no host.
-# `| default([])` fails closed: without the mounts fact this cannot answer, and answering
-# "not encrypted" is the wrong way to be wrong.
+# `| default([])` fails closed: without the mounts fact the assert refuses the run.
 - name: Require an encrypted home to be mounted
   ansible.builtin.assert:
     that: faramir_user_home in (ansible_facts['mounts'] | default([]) | map(attribute='mount'))

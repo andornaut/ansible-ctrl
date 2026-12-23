@@ -2,11 +2,9 @@
 - name: Install Ruby system packages
   ansible.builtin.apt:
     name:
-      # What building an interpreter from source needs, for the ruby-install
-      # below. ruby-dev covers native extensions built against the system Ruby,
-      # which is a different job. libffi-dev is named here as well as in
-      # python.yml, so `--tags ruby` on its own still has it. make installs chruby
-      # and ruby-install as well.
+      # What ruby-install needs to build an interpreter from source. ruby-dev is for
+      # native extensions built against the system Ruby. libffi-dev is also in python.yml,
+      # repeated so `--tags ruby` alone has it. make also installs chruby and ruby-install.
       - gcc
       - libffi-dev
       - libgdbm-dev

@@ -1,6 +1,6 @@
 ---
 # One Android TV. Included per set from adb_auto_enable.yml, which declares the account
-# every task here runs as and holds the vars they read.
+# every task here runs as and sets the release fact they read.
 #
 # Required vars:
 #   homeautomation_adb_auto_enable_host (str): the set, as adb addresses it
@@ -57,7 +57,7 @@
   register: homeautomation_adb_auto_enable_dumpsys
   changed_when: false
   # A set that answered above and has since left the network reports `device offline`, and
-  # one that stalls returns 124. Neither is this run's failure to have.
+  # one that stalls returns 124. Neither fails the run.
   failed_when: false
   check_mode: false
   when: homeautomation_adb_auto_enable_alive.rc | default(1) == 0
@@ -141,8 +141,8 @@
       when: homeautomation_adb_auto_enable_tmp.path is defined
       check_mode: false
 
-# It holds no permission a manifest can ask for, and the app needs it to turn wireless
-# debugging on. A reinstall preserves the grant, so this is for a set that has just taken a
+# The app needs this to turn wireless debugging on, and requesting it in the manifest does not
+# grant it. A reinstall preserves the grant, so this is for a set that has just taken a
 # first install, or one whose grant was taken away since.
 - name: Grant WRITE_SECURE_SETTINGS on {{ homeautomation_adb_auto_enable_host }}
   ansible.builtin.command:

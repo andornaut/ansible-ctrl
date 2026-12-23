@@ -88,7 +88,7 @@ OVERRIDE_EXTENSIONS = (".cfg", ".opt", ".slangp")
 
 
 def load_yaml(path):
-    # Imported here so the script runs where PyYAML is absent.
+    # Imported here so --help works where PyYAML is absent.
     import yaml  # PyYAML; ships with Ansible, which the dev host already has.  # noqa: PLC0415
 
     with Path(path).open(encoding="utf-8") as handle:
@@ -1253,8 +1253,7 @@ def main():
             device.push_text(merged, cfg_path)
             section("overrides/options", "push always + prune")
             if config_stage.is_dir():
-                # f-string, not +: the trailing "/." is adb's "contents of", and
-                # a Path does not concatenate with a string.
+                # The trailing "/." is adb's "contents of".
                 device.push(f"{config_stage}/.", config_dir)
         except subprocess.CalledProcessError:
             keep_staging = True

@@ -190,15 +190,11 @@
           xkb-options=['caps:escape']
         mode: "0644"
 
-# Both of the above act on the keysym, and a program that reads the key by position (a game
-# through raw input, where a scan code is the key's place on the board) still sees Caps
-# Lock. udev's keyboard builtin remaps the key at the input device, so every consumer gets
-# Escape. A udev rule rather than a hardware database entry: the database matches by bus
-# and vendor, not by what a device is, and a bus-wide entry reaches mice and buttons, whose
-# keycode ioctl then fails on every boot. The rule runs after input_id has classified the
-# device, keys on ID_INPUT_KEYBOARD, and re-runs the builtin with the entry set: USB and
-# Bluetooth keyboards key on the HID usage, PS/2 and laptop ones on the AT scan code. The
-# handler re-triggers every input device, so no reboot or replug is needed.
+# Both of the above act on the keysym, so a program that reads raw scan codes, as some games
+# do, still sees Caps Lock. udev's keyboard builtin remaps the key at the input device. A udev
+# rule rather than a hardware database entry: the database matches by bus and vendor, and a
+# bus-wide entry reaches mice and buttons, whose keycode ioctl then fails on every boot. USB
+# and Bluetooth keyboards key on the HID usage, PS/2 and laptop ones on the AT scan code.
 - name: Re-map capslock key to escape key at the input device
   ansible.builtin.copy:
     dest: /etc/udev/rules.d/61-ansible-role-base-keyboard-caps-escape.rules
@@ -263,7 +259,6 @@
     base_tool_name: mrs
   tags: mrs
 
-# Above lockdown, whose proofs reach other hosts over ssh and so want the bound in place.
 - name: Import ssh client tasks
   ansible.builtin.import_tasks: ssh-client.yml
   tags: ssh-client

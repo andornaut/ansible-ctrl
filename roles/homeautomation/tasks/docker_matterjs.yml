@@ -24,7 +24,7 @@
     definition:
       services:
         matterjs:
-          # http://matterjs.internal:5580
+          # http://localhost:5580
           container_name: matterjs
           hostname: matterjs-{{ ansible_facts['hostname'] }}
           image: "{{ homeautomation_matterjs_docker_image }}"
@@ -43,7 +43,6 @@
           # apparmor=unconfined for Bluetooth via dbus.
           security_opt: >-
             {{ homeautomation_no_new_privileges + ["apparmor=unconfined"] }}
-          # The image's own 1000:1000 is the operator's uid on the host.
           user: "{{ homeautomation_matterjs_uid }}:{{ homeautomation_matterjs_gid }}"
           volumes: "{{ matterjs_volumes }}"
   notify: Update /etc/hosts
