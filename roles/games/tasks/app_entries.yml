@@ -1,5 +1,5 @@
 ---
-# Copied per role because roles share no task files; keep the copies in sync.
+# Copied per role; keep the copies in sync.
 #
 # Override copies of desktop entries in games_user's ~/.local/share/applications, which every
 # launcher reads ahead of the system and flatpak directories. A copy is the packaged entry

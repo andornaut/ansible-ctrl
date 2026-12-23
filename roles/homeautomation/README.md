@@ -16,26 +16,26 @@ make homeautomation -- --tags frigate
 Optional components require their `homeautomation_install_*` flags, even when selected by tag. See
 [Removing a component](#removing-a-component).
 
-| Tag                                                               | Description                                                                                                                                                                              |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [adb_auto_enable](https://github.com/mouldybread/adb-auto-enable) | Installs the newest stable adb-auto-enable release on configured Android TVs that respond to adb. See [Android TV adb](docs/troubleshooting.md#android-tv-adb)                           |
-| [avahi](https://avahi.org/)                                       | mDNS reflector between the interfaces in `homeautomation_avahi_interfaces`; installs nothing while that is empty                                                                         |
-| bluetooth                                                         | BLE access for the Home Assistant container. No flag; always applied                                                                                                                     |
-| customizations                                                    | Marketplace integrations and cards, the compatibility theme, and `frontend.yaml`                                                                                                         |
-| docker                                                            | All Docker container tasks                                                                                                                                                               |
-| [esphome](https://esphome.io/)                                    | ESP device firmware and dashboard                                                                                                                                                        |
-| [frigate](https://github.com/blakeblackshear/frigate)             | Video surveillance with AI detection                                                                                                                                                     |
-| [hamcp](https://github.com/homeassistant-ai/ha-mcp)               | Home Assistant MCP server                                                                                                                                                                |
-| homeassistant                                                     | [Home Assistant](https://www.home-assistant.io/) and [Mosquitto](https://mosquitto.org/), plus [Govee2MQTT](https://github.com/wez/govee2mqtt) when enabled                              |
-| llm                                                               | [llama.cpp](https://github.com/ggml-org/llama.cpp) and [Open WebUI](https://github.com/open-webui/open-webui)                                                                            |
-| matter                                                            | [Matter.js](https://github.com/matter-js/matter.js) or [Python Matter Server](https://github.com/matter-js/python-matter-server), and [OTBR](https://openthread.io/guides/border-router) |
-| [memryx](https://memryx.com/)                                     | MemryX MX3 AI accelerator drivers                                                                                                                                                        |
-| [mosquitto](https://mosquitto.org/)                               | The MQTT broker's config. No flag; also applied by `homeassistant`                                                                                                                       |
-| otbr                                                              | Host sysctls the border router needs, gated on either Matter flag. The OTBR container is under `matter`                                                                                  |
-| router-kva-sample                                                 | The [router kernel address space sampler](#router-kernel-address-space-sampler), gated on `homeautomation_install_router_kva_sample`                                                     |
-| sillytavern                                                       | [SillyTavern](https://docs.sillytavern.app/) with the shared llama.cpp backend                                                                                                           |
-| stt_bridge                                                        | Private [Wyoming STT Bridge](#shared-speech-recognition) for chat speech, also applied by `voice`                                                                                       |
-| teardown                                                          | Remove the containers and host files of components this host does not install                                                                                                            |
+| Tag                                                               | Description                                                                                                                                                                                                |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [adb_auto_enable](https://github.com/mouldybread/adb-auto-enable) | Installs the newest stable adb-auto-enable release on configured Android TVs that respond to adb. See [Android TV adb](docs/troubleshooting.md#android-tv-adb)                                             |
+| [avahi](https://avahi.org/)                                       | mDNS reflector between the interfaces in `homeautomation_avahi_interfaces`; installs nothing while that is empty                                                                                           |
+| bluetooth                                                         | BLE access for the Home Assistant container. No flag; always applied                                                                                                                                       |
+| customizations                                                    | Marketplace integrations and cards, the compatibility theme, and `frontend.yaml`                                                                                                                           |
+| docker                                                            | All Docker container tasks                                                                                                                                                                                 |
+| [esphome](https://esphome.io/)                                    | ESP device firmware and dashboard                                                                                                                                                                          |
+| [frigate](https://github.com/blakeblackshear/frigate)             | Video surveillance with AI detection                                                                                                                                                                       |
+| [hamcp](https://github.com/homeassistant-ai/ha-mcp)               | Home Assistant MCP server                                                                                                                                                                                  |
+| homeassistant                                                     | [Home Assistant](https://www.home-assistant.io/) and [Mosquitto](https://mosquitto.org/), plus [Govee2MQTT](https://github.com/wez/govee2mqtt) when enabled                                                |
+| llm                                                               | [llama.cpp](https://github.com/ggml-org/llama.cpp) and [Open WebUI](https://github.com/open-webui/open-webui)                                                                                              |
+| matter                                                            | [Matter.js](https://github.com/matter-js/matter.js) or [Python Matter Server](https://github.com/matter-js/python-matter-server), and [OTBR](https://openthread.io/guides/border-router)                   |
+| [memryx](https://memryx.com/)                                     | MemryX MX3 AI accelerator drivers                                                                                                                                                                          |
+| [mosquitto](https://mosquitto.org/)                               | The MQTT broker's config. No flag; also applied by `homeassistant`                                                                                                                                         |
+| otbr                                                              | Host sysctls the border router needs, gated on either Matter flag. The OTBR container is under `matter`                                                                                                    |
+| router-kva-sample                                                 | The [router kernel address space sampler](#router-kernel-address-space-sampler), gated on `homeautomation_install_router_kva_sample`                                                                       |
+| sillytavern                                                       | [SillyTavern](https://docs.sillytavern.app/) with the shared llama.cpp backend                                                                                                                             |
+| stt_bridge                                                        | Private [Wyoming STT Bridge](#shared-speech-recognition) for chat speech, also applied by `voice`                                                                                                          |
+| teardown                                                          | Remove the containers and host files of components this host does not install                                                                                                                              |
 | voice                                                             | [Piper](https://github.com/rhasspy/piper) TTS, [Whisper](https://github.com/OHF-Voice/wyoming-faster-whisper) STT, optional [Wyoming OpenAI Gateway](https://github.com/Archmonger/Wyoming-OpenAI-Gateway) |
 
 ## Variables
@@ -85,38 +85,38 @@ See [defaults/main.yml](./defaults/main.yml). The ones that need a decision per 
 | `homeautomation_default` (`br-ha`) bridge | everything else but ha-mcp                                  | Containers reach each other by container name via Docker's DNS. One that must reach a host-networked service uses `extra_hosts: ["host.docker.internal:host-gateway"]`    |
 | `homeautomation-<name>_default` bridge    | the ha-mcp instances                                        | One per instance, created by its compose project, so no other container reaches a server that authenticates nobody. `<name>.internal` still resolves from the Docker host |
 
-| Constraint        | Detail                                                                                                                                                                                                                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.internal` names | Every container resolves from the Docker host as `{container_name}.internal`, via [docker_etc_hosts](https://github.com/andornaut/docker_etc_hosts). A bridge container's name resolves to its bridge IP, so use the internal port: openwebui listens on 8080 and publishes host port 3000 |
+| Constraint        | Detail                                                                                                                                                                                                                                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.internal` names | A bridge container resolves from the Docker host as `{container_name}.internal`, via [docker_etc_hosts](https://github.com/andornaut/docker_etc_hosts), and a host-networked one does not. The name resolves to the bridge IP, so use the internal port: openwebui listens on 8080 and publishes host port 3000 |
 
 ### Container ports
 
 The table lists ports inside each container. For a bridge container, `homeautomation_*_port` sets the
 published host port. A loopback bind in the table describes that host publication.
 
-| Container          | Network | Port  | Protocol | Description                                                                        |
-| ------------------ | ------- | ----- | -------- | ---------------------------------------------------------------------------------- |
-| homeassistant      | host    | 8123  | HTTP     | Web UI and API                                                                     |
-| esphome            | host    | 6052  | HTTP     | Dashboard                                                                          |
-| govee2mqtt         | host    | 8056  | HTTP     | Web UI and API; UDP LAN discovery                                                  |
-| otbr               | host    | 8080  | HTTP     | Thread Border Router web UI, loopback only                                         |
-| otbr               | host    | 8081  | REST     | Thread Border Router REST API, loopback only by nftables                           |
-| matterjs           | host    | 5580  | HTTP/WS  | Web UI and WebSocket API, loopback only                                            |
-| pythonmatterserver | host    | 5580  | HTTP/WS  | As matterjs (legacy)                                                               |
-| mosquitto          | bridge  | 1883  | MQTT     | MQTT broker                                                                        |
-| frigate            | bridge  | 5000  | HTTP     | Web UI (unauthenticated), loopback only                                            |
-| frigate            | bridge  | 8971  | HTTPS    | Web UI (authenticated), loopback only                                              |
-| frigate            | bridge  | 8554  | RTSP     | RTSP restream, unauthenticated; loopback unless `homeautomation_frigate_bind_rtsp` |
-| frigate            | bridge  | 8555  | WebRTC   | WebRTC streams                                                                     |
-| llamacpp           | bridge  | 8080  | HTTP     | Web UI and OpenAI-compatible API                                                   |
-| llamacpp-embed     | bridge  | 8080  | HTTP     | OpenAI-compatible `/v1/embeddings`, CPU only                                       |
-| openwebui          | bridge  | 8080  | HTTP     | Web UI, published on host loopback port 3000                                       |
-| sillytavern        | bridge  | 8000  | HTTP     | Chat UI, published on host loopback port 8000                                      |
-| hamcp              | bridge  | 8086  | HTTP     | MCP server                                                                         |
-| piper              | bridge  | 10200 | Wyoming  | Text-to-speech, also on host loopback                                              |
-| whisper            | bridge  | 10300 | Wyoming  | Speech-to-text, also on host loopback                                              |
-| wyoming-openai-gateway | bridge | 8555 | HTTP    | OpenAI-compatible transcription and synthesis using Wyoming servers              |
-| wyoming-stt-bridge | bridge | 8080 | HTTP | Chat client speech adapter |
+| Container              | Network | Port  | Protocol | Description                                                                        |
+| ---------------------- | ------- | ----- | -------- | ---------------------------------------------------------------------------------- |
+| homeassistant          | host    | 8123  | HTTP     | Web UI and API                                                                     |
+| esphome                | host    | 6052  | HTTP     | Dashboard                                                                          |
+| govee2mqtt             | host    | 8056  | HTTP     | Web UI and API; UDP LAN discovery                                                  |
+| otbr                   | host    | 8080  | HTTP     | Thread Border Router web UI, loopback only                                         |
+| otbr                   | host    | 8081  | REST     | Thread Border Router REST API, loopback only by nftables                           |
+| matterjs               | host    | 5580  | HTTP/WS  | Web UI and WebSocket API, loopback only                                            |
+| pythonmatterserver     | host    | 5580  | HTTP/WS  | As matterjs (legacy)                                                               |
+| mosquitto              | bridge  | 1883  | MQTT     | MQTT broker                                                                        |
+| frigate                | bridge  | 5000  | HTTP     | Web UI (unauthenticated), loopback only                                            |
+| frigate                | bridge  | 8971  | HTTPS    | Web UI (authenticated), loopback only                                              |
+| frigate                | bridge  | 8554  | RTSP     | RTSP restream, unauthenticated; loopback unless `homeautomation_frigate_bind_rtsp` |
+| frigate                | bridge  | 8555  | WebRTC   | WebRTC streams                                                                     |
+| llamacpp               | bridge  | 8080  | HTTP     | Web UI and OpenAI-compatible API                                                   |
+| llamacpp-embed         | bridge  | 8080  | HTTP     | OpenAI-compatible `/v1/embeddings`, CPU only                                       |
+| openwebui              | bridge  | 8080  | HTTP     | Web UI, published on host loopback port 3000                                       |
+| sillytavern            | bridge  | 8000  | HTTP     | Chat UI, published on host loopback port 8000                                      |
+| hamcp                  | bridge  | 8086  | HTTP     | MCP server                                                                         |
+| piper                  | bridge  | 10200 | Wyoming  | Text-to-speech, also on host loopback                                              |
+| whisper                | bridge  | 10300 | Wyoming  | Speech-to-text, also on host loopback                                              |
+| wyoming-openai-gateway | bridge  | 8555  | HTTP     | OpenAI-compatible transcription and synthesis using Wyoming servers                |
+| wyoming-stt-bridge     | bridge  | 8080  | HTTP     | Chat client speech adapter                                                         |
 
 The gateway has no published port and uses the same recognizer and synthesizer as Home Assistant.
 Its released image decodes WAV, MP3, FLAC and Ogg Vorbis. Clients recording Opus or AAC need to
@@ -140,7 +140,7 @@ Each model runs in its own `llama-server` child, which defaults to a 4096-token 
 
 | Variable                                | Scope       | Holds                                                                                                                                        |
 | --------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `homeautomation_llamacpp_models`        | one file    | A URL per file. Named shards download to `<model id>/`. Supplementary `.gguf_file` tables can be referenced from the `ple` preset option    |
+| `homeautomation_llamacpp_models`        | one file    | A URL per file. Named shards download to `<model id>/`. Supplementary `.gguf_file` tables can be referenced from the `ple` preset option     |
 | `homeautomation_llamacpp_env`           | every model | `LLAMA_ARG_CTX_SIZE` (per-request context), `LLAMA_ARG_N_PARALLEL: "1"` (one slot) and `LLAMA_ARG_MODELS_MAX: "1"` (models resident at once) |
 | `homeautomation_llamacpp_model_presets` | one model   | Any `llama-server` long option. A section name must match the model id: the file name without `.gguf`, or a split model's directory          |
 | `homeautomation_llamacpp_mmprojs`       | one model   | A vision projector URL per model id, downloaded as `<model id>.mmproj.gguf` and named as that model's `mmproj`                               |

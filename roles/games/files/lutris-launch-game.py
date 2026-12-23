@@ -4,107 +4,40 @@
     lutris-launch-game.py <wine-prefix> <flatpak-app-id> <lutris-slug> [<display-name>]
 
 Lutris cannot do this itself. Its ProcessWatcher never signals a process named in the game's
-`exclude_processes`, nor any of its own SYSTEM_PROCESSES (wineserver among them), and its comment
-on iterate_children concedes it misses processes systemd reparented. A Battle.net prefix therefore
-survives "stop": Agent.exe and the wineserver keep running, and with them the umu pressure-vessel
-container they sit in.
+`exclude_processes`, nor any of its own SYSTEM_PROCESSES (wineserver among them), and it misses
+processes systemd reparented. A Battle.net prefix therefore survives "stop": Agent.exe and the
+wineserver keep running, and with them the umu pressure-vessel container they sit in.
 
 That container holds an exclusive lock on the Steam runtime's `.ref`. A later launch cannot rebuild
 the runtime's merged ld.so.cache while the lock is held, falls back to the LD_LIBRARY_PATH it
 already had, and Proton's python then fails to resolve libffi.so.8, which the runtime ships only as
 libffi.so.8.1.4 with no SONAME symlink. The game stops launching until the host reboots.
 
-This runs on the host rather than inside the sandbox, which is the only place it works: each
-`flatpak run` is its own bubblewrap instance with its own PID namespace, so a Lutris prelaunch hook
-sees neither the previous launch's processes nor its own container's. The host sees every one of
-them, and they carry WINEPREFIX in their environment whatever namespace they run in. A process
-matches when its WINEPREFIX or STEAM_COMPAT_DATA_PATH, read from /proc/<pid>/environ, equals the
-prefix exactly, so a sibling prefix sharing a path prefix is left alone. Matches get SIGTERM, then
-SIGKILL five seconds later.
+This runs on the host because each `flatpak run` has its own PID namespace: a Lutris prelaunch hook
+sees neither the previous launch's processes nor its own container's. On the host every one is
+visible, with the prefix in its environment.
 
-Lutris is single-instance: a second `flatpak run` hands its `lutris:rungame` to the instance already
-on the bus. The instance that ran the session just torn down is shutting itself down at that moment
-(a `rungame` instance quits once its game stops), and a request handed to it is lost. So the
-hand-off waits for that instance, found as the sandbox ancestors of what was killed and as any
-instance running this slug's `rungame`, to exit. An instance the user opened as a window does not
-exit, and the wait ends at its deadline. An instance stopping its game runs `wineboot -k` on the
-prefix, which starts a new Wine session once the old one is gone and can hang there, the instance
-waiting on it. Halfway through the wait, whatever then carries the prefix is therefore killed too.
-The launcher that started the previous session is still waiting on its Lutris, and is terminated
-before that Lutris is, so it does not report the teardown as a failure.
+One launch at a time per prefix, under PrefixLock. session_state() then decides what a click does:
 
-A desktop entry has no other channel, and a launch can run for minutes with nothing on screen,
-so one notification is kept current through it: re-sent every three seconds for as long as
-something is being waited for, ten minutes at most, its body naming what that is (the lock, the
-previous session's teardown, the previous Lutris instance's exit, Lutris starting, the Wine session
-starting, a Proton update, the game's window). It reports a launch that did not happen with a
-twenty-second banner. A clean exit gets nothing, Lutris showing its own errors in dialogs. Every
-one is transient, so none reaches the message list: an entry left there stays until dismissed by
-hand, and a later run cannot replace it because the id is known only to the process that posted
-it. The banner is closed through the notification daemon's CloseNotification bus method;
-`notify-send` can post and replace a notification but not close one. The icon is the one the games
-role installs for the slug.
+  * running: nothing but a notification. Without gamescope, a game installed inside the client's
+    own directory is not recognised and counts as idle, and a helper the client runs from
+    elsewhere counts as a game.
+  * idle, the client up with no game: handoff() runs the entry's command in that session. A second
+    container would break on the `.ref` lock. An entry entry_launch() returns None for is left alone.
+  * stopped: teardown(), then Lutris. Lutris is single-instance, and a request handed to an
+    instance that is shutting down is lost, so the teardown waits for the previous one to exit.
 
-The long silence is umu fetching a Proton build: Lutris names `PROTONPATH=GE-Proton`, so a new
-GE-Proton release is downloaded and unpacked on the first launch after it ships, and the
-sandbox's stderr reaches no screen. The tarball lands in the sandbox's private /tmp, which the
-host cannot see, but umu holds a `tmp*` directory under the flatpak's umu cache for exactly the
-fetch-and-unpack span, so one that appears after the launch began and stays is the banner's cue.
-
-The wait ends when the game has a window, which is what the banner stands in for. gamescope
-gives the game a nested X server of its own, whose display the role's `gamescope-child` wrapper
-exports into the game's environment, so the host reads it out of `/proc` and asks that server
-what it is showing, taking a mapped child at least 64 pixels on both sides. The nested server is
-an Xwayland either way, so this works on an X11 host
-and a Wayland one alike, unlike a query against the host display. The banner is closed the
-moment a window is up, not left to expire. Where the entry goes through a client (Battle.net),
-that window is the client's, and the launch is done with it: what the client does next is its
-own business.
-
-Lutris exits 0 whatever became of the launch, and a second instance exits 0 at once having
-handed its request to the first, so a clean exit ends nothing by itself: the wait also ends when
-no process of the application's sandbox is left, or at a deadline, which is reported as a
-failure. A launch with no gamescope puts the game's window among the desktop's own where it
-cannot be told apart, so that one ends at the prefix's wineserver instead.
-
-One launch at a time per prefix, held under a lock in the runtime directory from the click until
-the game has a window or the wait for one has ended: a second activation would otherwise tear
-down what the first has just started, the teardown having no way to tell a stale session from a
-sibling run's. A click while the lock is held is reported as already running at once when the
-holder's session is running; otherwise it waits up to thirty seconds, then reports the launch that
-never happened. Once the lock is released the session belongs to whoever clicks next: a running one
-is left alone as already running, an idle one is handed the launch, and any other is torn down and
-relaunched.
-
-Under gamescope a session is running while its nested display shows a window, so one whose window
-has closed, the stale Battle.net session above among them, is torn down. Without gamescope no
-process of the prefix carries a nested display, and the game's window cannot be told from the
-desktop's, so the prefix's processes decide instead. Wine names each Windows process on its command
-line by its Windows path, and a process whose path is outside `C:\\windows`, `C:\\ProgramData` and
-the directory of the entry's executable is a game: the session is running while one is up, and idle
-while the wineserver has only the client beside Wine's own services. With the client gone too,
-nothing is left that could start a game, and the session is torn down like any other stale one. A
-game installed inside the client's directory is not seen, and a click on it hands the launch to the
-client, which already has it; a helper the client runs from anywhere else counts as a game, and the
-click is left alone.
-
-A click on an idle session hands the launch to it rather than tearing it down, the client being
-what keeps the wineserver up after the game quits. The entry's own command, its `exe` and `args`
-from its Lutris configuration split the way Lutris splits them, runs through `flatpak enter` in the
-sandbox of the prefix's wineserver, with that process's environment: the Proton build's `wine`
-first on PATH, WINEPREFIX, and whatever else Proton and Lutris set. That is Proton's `runinprefix`
-verb without the script around it, and it needs no second container, which the lock on `.ref`
-would break. Battle.net's `--exec="launch <product>"` reaches the running client that way. An
-entry with no `--exec=` argument, a host without PyYAML to read the configuration, or an
-executable given by a relative path keeps the idle session as already running.
+A desktop entry has no other channel and a launch can run for minutes with nothing on screen, so
+one notification says what is being waited for until wait_for_window() returns. Every notification
+is transient: one left in the message list could not be replaced by a later run, which does not know
+its id. With gamescope the window is looked for on the nested X server, which is an Xwayland on X11
+and Wayland hosts alike. For an entry that goes through a client, that window is the client's.
 
 Every decision is logged to `$XDG_STATE_HOME/lutris-launch-game/<slug>.log` (default
-`~/.local/state`), since a desktop entry's stderr goes nowhere: the lock's state, every
-process found and signalled, every change of the banner, what the nested display shows, and
-how Lutris exited. Rotated at 1 MiB.
+`~/.local/state`), since a desktop entry's stderr goes nowhere.
 
-Exits with whatever Lutris returns, 0 for a launch the running session took, or 1 for a launch
-that was not attempted or a hand-off that failed.
+Exits with whatever Lutris returns, 0 for a launch the running session took or a session left
+alone, or 1 for a launch that was not attempted, showed no window or was not handed off.
 """
 
 import contextlib

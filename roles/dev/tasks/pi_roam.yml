@@ -1,20 +1,28 @@
 ---
-# Installed as dev_user, into dev_node_version's nvm tree. --ignore-scripts
+# Installed as dev_user, into dev_pi_roam_node_version's nvm tree. --ignore-scripts
 # is upstream's own flag for its packages: nothing needs a build step.
 - name: Install Pi Roam
   become: true
   become_user: "{{ dev_user }}"
   environment:
     HOME: "{{ dev_user_home }}"
-    PATH: "{{ dev_nvm_node_bin }}:/usr/local/bin:/usr/bin:/bin"
+    PATH: "{{ dev_pi_roam_node_bin }}:/usr/local/bin:/usr/bin:/bin"
   block:
-    - name: Probe for Node {{ dev_node_version }}
+    - name: Probe for nvm
       ansible.builtin.include_tasks: ../../base/tasks/require_tools.yml
       vars:
         require_tools:
-          - name: node {{ dev_node_version }} and its npm
-            probe: "{{ dev_nvm_node_bin }}/node --version && {{ dev_nvm_node_bin }}/npm --version"
+          - name: nvm
+            probe: "test -s {{ dev_user_home }}/.nvm/nvm.sh"
             hint: "It comes from this role's javascript tag: make dev -- --tags javascript"
+
+    - name: Install the Pi Roam Node {{ dev_pi_roam_node_version }}
+      ansible.builtin.shell: # noqa: command-instead-of-module
+        cmd: source {{ dev_user_home }}/.nvm/nvm.sh && nvm install {{ dev_pi_roam_node_version }}
+        creates: "{{ dev_pi_roam_node_bin }}/node"
+        executable: /bin/bash
+      environment:
+        NVM_DIR: "{{ dev_user_home }}/.nvm"
 
     - name: Install the latest Pi Roam
       community.general.npm:
@@ -22,7 +30,7 @@
         global: true
         state: latest
         ignore_scripts: true
-        executable: "{{ dev_nvm_node_bin }}/npm"
+        executable: "{{ dev_pi_roam_node_bin }}/npm"
       register: dev_pi_roam_npm
 
     - name: Create the directory for the Pi Roam command
@@ -39,8 +47,8 @@
         content: |
           #!/bin/sh
           # Managed by ansible: roles/dev/tasks/pi_roam.yml. Edits are lost.
-          exec "{{ dev_nvm_node_bin }}/node" \
-            "{{ dev_nvm_node_bin | dirname }}/lib/node_modules/@earendil-works/pi-roam/dist/pi-roam.js" "$@"
+          exec "{{ dev_pi_roam_node_bin }}/node" \
+            "{{ dev_pi_roam_node_bin | dirname }}/lib/node_modules/@earendil-works/pi-roam/dist/pi-roam.js" "$@"
         mode: "0755"
       register: dev_pi_roam_command
 

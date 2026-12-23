@@ -47,8 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           matrix=$(
-            tests/check_matrix.py '' "$GITHUB_SHA" |
-              sed -n 's/^matrix=//p' |
+            tests/check_matrix.py |
               jq -ce --arg playbook "$PLAYBOOK" '
                 .include |= map(select($playbook == "all" or .playbook == $playbook)) |
                 select(.include | length > 0)

@@ -48,7 +48,7 @@ base_install_rasdaemon: false
 
 # Per-user ceilings, not allocations: each watch costs about 1 KB of kernel memory. Enough for an
 # editor or a file-syncing daemon over a large tree. Override per host in host_vars.
-base_inotify_max_user_watches: 65536
+base_inotify_max_user_watches: 524288
 base_inotify_max_user_instances: 1024
 
 # The most processes and threads one tmux pane may run at the same time, so a runaway command

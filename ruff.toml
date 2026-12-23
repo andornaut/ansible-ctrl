@@ -1,12 +1,6 @@
 # Matches the other repositories linted with ruff here.
 line-length = 120
 
-# Home Assistant runs a python_script inside a sandbox that injects these and
-# rejects the file if it imports anything at all, so there is no spelling of
-# them ruff can resolve. Named rather than turning F821 off for the file, which
-# would forgive a genuine typo in the same breath.
-builtins = ["data", "hass", "logger"]
-
 # The oldest interpreter the deployed scripts run on, Ubuntu 24.04's, rather than
 # the newer one .python-version pins for the gate: ruff rewrites syntax up to the
 # target. Left unset ruff falls back to an older default, so a version-dependent
@@ -69,8 +63,6 @@ ignore = [
 "bin/*.py" = ["INP001", "S603", "S606", "S607"]
 # Scripts and test modules run from this directory, which is not a package.
 "tests/*.py" = ["INP001"]
-# The integration workflow's matrix selector, whose job is running git off PATH.
-"tests/check_matrix.py" = ["INP001", "S603", "S607"]
 # The tests are stdlib unittest. PT mandates pytest's idiom, which would mean
 # pinning pytest to satisfy a rule about which assert to write, and assertEqual reports the
 # difference between two sets where a bare assert reports only that they differ.

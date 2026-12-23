@@ -1,5 +1,5 @@
 ---
-# Copied per role because roles share no task files; keep the copies in sync.
+# Copied per role; keep the copies in sync.
 #
 # One override: desktop_app_entry is {key: <id>.desktop, value: {hidden: bool} or {categories: [..]}}.
 # The source is the first copy along the data path a launcher would fall back to, the user's

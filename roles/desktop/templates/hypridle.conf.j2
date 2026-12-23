@@ -3,14 +3,7 @@
 general {
     lock_cmd = hyprlock
     before_sleep_cmd = loginctl lock-session
-    #after_sleep_cmd = brightnessctl -r
 }
-
-#listener {
-#    timeout = 180 # 3min.
-#    on-timeout = brightnessctl -s set 5%
-#    on-resume = brightnessctl -r
-#}
 
 listener {
     timeout = {{ desktop_screen_lock_seconds }} # {{ desktop_screen_lock_minutes }}min

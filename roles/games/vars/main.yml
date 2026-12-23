@@ -517,8 +517,11 @@ games_retroarch_core_overrides:
     rewind_enable: "false"
 
   # Every core declaring "deterministic" savestates, less Beetle PSX HW and Beetle
-  # Saturn, where re-running a frame per input change costs real framerate.
+  # Saturn, where re-running a frame per input change costs real framerate, and Virtual
+  # Jaguar, where it is untested.
   fbneo:
+    preemptive_frames_enable: "true"
+  mednafen_ngp:
     preemptive_frames_enable: "true"
   mednafen_pce:
     preemptive_frames_enable: "true"
@@ -543,9 +546,6 @@ games_retroarch_core_overrides:
   # (mupen64plus-libretro-nx#370).
   mupen64plus_next:
     video_driver: vulkan
-  # No savestates, so no rewind. No analog stick either, so the pad bindings stay.
-  virtualjaguar:
-    rewind_enable: "false"
 
 # The core's own settings, not RetroArch's, so a different file from
 # games_retroarch_core_overrides: config/<library_name>/<library_name>.opt, with

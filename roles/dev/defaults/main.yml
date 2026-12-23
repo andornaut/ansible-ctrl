@@ -36,7 +36,7 @@ dev_bundler_version: "4.0.13"
 # The Node installed under ~/.nvm/versions/node and made nvm's default, raised by hand
 # like the Ruby pin above. Go needs no pin: one toolchain in /usr/local serves every go.mod
 # and downloads a newer one itself when a module asks for it.
-dev_node_version: "v26.15.1"
+dev_node_version: "v24.24.0"
 
 # MCP servers for the homeautomation role's llama.cpp containers, each run per
 # session as a container of its own: local-llm and local-embed (mcp-ollama-vllm) and
@@ -80,6 +80,9 @@ dev_install_antigravity_cli: false
 
 # A server that runs commands as dev_user for whoever signs in to its web app. See README.
 dev_install_pi_roam: false
+# The Node Pi Roam runs on, installed with nvm beside dev_node_version, raised by hand when a
+# release or a plugin needs a newer one.
+dev_pi_roam_node_version: "v26.15.1"
 # Plugin sources as `pi-roam plugin install` takes them: git:, npm: or an absolute folder.
 dev_pi_roam_plugins: []
 

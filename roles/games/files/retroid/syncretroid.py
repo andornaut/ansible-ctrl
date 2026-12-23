@@ -44,7 +44,7 @@ RetroArch and ES-DE are force-stopped for the run, both rewriting what they own 
 network downloads (the core .info set and the shader pack) run first, so a download failure
 exits with the apps still running and nothing on the device changed.
 
-The device library_names and the pad indices are the two things this cannot derive.
+The device library_names, the pad indices and the refresh rate cannot be derived (README.md).
 """
 
 import argparse

@@ -127,7 +127,6 @@
           # crashes. The session's own target holds it; the bar follows.
           PartOf=graphical-session.target
           After=graphical-session.target
-          #ConditionEnvironment=WAYLAND_DISPLAY
 
           [Service]
           Type=exec
