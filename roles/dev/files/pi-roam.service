@@ -10,6 +10,11 @@ Restart=always
 RestartSec=5
 # Each start prints an owner sign-in link, which the journal would keep. Errors go to stderr.
 StandardOutput=null
+# Agents run their commands inside this unit. The limit stops a runaway command from using up the host's memory, and
+# OOMPolicy keeps the server and the other commands running when the kernel kills that one.
+MemoryMax=8G
+MemorySwapMax=0
+OOMPolicy=continue
 
 [Install]
 WantedBy=graphical-session.target
