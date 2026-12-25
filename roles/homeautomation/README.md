@@ -4,6 +4,8 @@ Installs [Home Assistant](https://www.home-assistant.io/), related Docker servic
 
 [![homeassistant](https://raw.githubusercontent.com/andornaut/homeassistant-ibm1970-theme/main/screenshots/dark-colors-small.png)](https://github.com/andornaut/homeassistant-ibm1970-theme/blob/main/screenshots/dark-colors.png)
 
+Reasons for past decisions: [Local models](../../docs/summaries/local-models.md), [chat applications](../../docs/summaries/chat-applications.md) and [speech](../../docs/summaries/speech.md).
+
 ## Usage
 
 ```bash

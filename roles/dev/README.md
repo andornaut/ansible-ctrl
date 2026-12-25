@@ -2,6 +2,8 @@
 
 Installs development tools and programming languages on Ubuntu.
 
+Reasons for past decisions: [Agent tools](../../docs/summaries/agent-tools.md).
+
 ## Usage
 
 ```bash

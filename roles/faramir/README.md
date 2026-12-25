@@ -4,6 +4,8 @@ Installs the [faramir](https://github.com/andornaut/faramir) secret broker, so a
 the credentials kept there. faramir's own [README](https://github.com/andornaut/faramir#readme) covers its threat
 model, accounts, units, config model and store; this covers what is specific to this repo.
 
+Reasons for past decisions: [Credential broker](../../docs/summaries/credential-broker.md).
+
 ## Usage
 
 ```bash

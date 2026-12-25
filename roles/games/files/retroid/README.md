@@ -7,6 +7,8 @@ flags, and the module docstring of [`syncretroid.py`](syncretroid.py) what it ow
 
 Follow [Initialize Retroid Pocket](initialize.md) for a new or replacement handheld.
 
+Reasons for past decisions: [Handheld setup](../../../../docs/summaries/handheld-setup.md).
+
 ## Prerequisites
 
 Install RetroArch, ES-DE, and the standalone emulators on the device. Use Dolphin for GameCube and ARMSX2 for PS2,

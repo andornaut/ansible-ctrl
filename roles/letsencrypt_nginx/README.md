@@ -2,6 +2,8 @@
 
 Installs NGINX as a Docker container with Let's Encrypt HTTPS certificates.
 
+Reasons for past decisions: [Web sites](../../docs/summaries/web-sites.md).
+
 ## Usage
 
 ```bash

@@ -4,6 +4,8 @@ The development checks need Docker, Bash, Git and Make.
 The [.python-version](../../.python-version) and [.nvmrc](../../.nvmrc) pins select the stock containers.
 The containers install check dependencies in disposable scratch space.
 
+Reasons for the checks and version holds: [Repository checks and versions](../summaries/repository-checks-and-versions.md).
+
 ```bash
 make check                                     # Full local gate (also the default)
 make lint                                      # Static checks in a container

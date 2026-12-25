@@ -6,6 +6,7 @@
 Provision Ubuntu workstations and servers with [Ansible](https://www.redhat.com/en/ansible-collaborative).
 
 - [Documentation index](docs/README.md)
+- [Summaries of past decisions](docs/summaries/README.md)
 - <a name="requirements"></a>[Requirements](docs/design/requirements.md)
 - <a name="usage"></a>[Install Ansible and run playbooks](docs/guides/usage.md)
 - <a name="playbooks"></a>[Playbooks](docs/reference/playbooks.md)
