@@ -80,7 +80,7 @@ desktop session. It has its own sessions and does not show those of the `pi` CLI
 | Faramir        | The [faramir role](../faramir/README.md#agents) guards its agents through a plugin. Without it nothing is refused or redacted                                                                                                                                |
 | Memory         | The server and its agents' commands share 8 GB (`MemoryMax`) and no swap. At the limit the kernel kills a process in the unit, normally the largest, and the rest keep running                                                                               |
 | Plugins        | `dev_pi_roam_plugins` lists sources such as `git:github.com/andornaut/pi-roam-llama-cpp`. Each run updates every plugin, and one removed from the list is uninstalled. Plugins added in the app stay. They run as `dev_user`, so list only sources you trust |
-| Upgrade        | Each run installs the latest release from npm and restarts the unit, which interrupts running sessions. `make dev -- --tags pi_roam` upgrades only Pi Roam. `pi-roam restart` can start it outside the unit, which then retries until that server stops      |
+| Upgrade        | Each run installs the latest release from npm and restarts the unit, which interrupts running sessions. `make dev -- --tags pi_roam` upgrades only Pi Roam. `pi-roam restart` restarts the unit when it is running                                           |
 
 ## ai-maintainer agent
 

@@ -47,10 +47,31 @@
         content: |
           #!/bin/sh
           # Managed by ansible: roles/dev/tasks/pi_roam.yml. Edits are lost.
-          exec "{{ dev_pi_roam_node_bin }}/node" \
+          arguments="$*"
+          set -- "{{ dev_pi_roam_node_bin }}/node" \
             "{{ dev_pi_roam_node_bin | dirname }}/lib/node_modules/@earendil-works/pi-roam/dist/pi-roam.js" "$@"
+          # Pi Roam's own restart starts the server outside the unit, which then cannot start.
+          # The stop ends a server that already runs outside it.
+          case "$arguments" in
+          restart | "restart --pi default")
+            case "$(systemctl --user is-active pi-roam.service 2>/dev/null)" in
+            active | activating)
+              "$1" "$2" stop
+              exec systemctl --user restart pi-roam.service
+              ;;
+            esac
+            ;;
+          esac
+          exec "$@"
         mode: "0755"
       register: dev_pi_roam_command
+
+    # npm's own command comes first on PATH in a shell that uses this Node version, and would
+    # bypass the one above.
+    - name: Remove npm's Pi Roam command
+      ansible.builtin.file:
+        path: "{{ dev_pi_roam_node_bin }}/pi-roam"
+        state: absent
 
 # Pi Roam refuses plugins in a directory that others can write to.
 - name: Create the private Pi Roam configuration directories

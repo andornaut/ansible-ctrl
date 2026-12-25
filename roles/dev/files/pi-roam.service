@@ -5,7 +5,8 @@ Documentation=https://docs.earendil.com/pi/latest/roam
 [Service]
 # In the foreground, so systemd supervises it. It listens on 127.0.0.1:8799.
 ExecStart=%h/.local/bin/pi-roam server
-# `pi-roam restart` and `pi-roam stop` end this server with status 0.
+# `pi-roam stop` ends this server with status 0. To restart it, run `systemctl --user restart pi-roam.service`, which
+# is also what the installed `pi-roam restart` does.
 Restart=always
 RestartSec=5
 # Each start prints an owner sign-in link, which the journal would keep. Errors go to stderr.
