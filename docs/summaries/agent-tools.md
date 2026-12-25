@@ -42,7 +42,8 @@ through an internal NGINX site. The [Faramir role](credential-broker.md) guards 
 - It is published through NGINX on the trusted networks, not through its vendor's cloud gateway (ac-0065).
 - The unit restarts after any exit, because `pi-roam stop` ends the supervised server cleanly (ac-0076).
 - The installed `pi-roam restart` restarts the unit, because Pi Roam's own restart starts a server outside it.
-  The role removes npm's own `pi-roam`, which would bypass this command in a shell on the same Node version.
+  The role removes npm's own `pi-roam`, which would bypass this command in a shell on the same Node version
+  ([pi_roam.yml](../../roles/dev/tasks/pi_roam.yml)).
 - Its standard output is discarded, because each start prints a sign-in link for the owner. Errors reach the journal
   ([pi-roam.service](../../roles/dev/files/pi-roam.service)).
 - Each run installs the latest release from npm, because the shell installer's stable channel lags behind (ac-0079).
