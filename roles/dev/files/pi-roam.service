@@ -13,7 +13,7 @@ RestartSec=5
 StandardOutput=null
 # Agents run their commands inside this unit. The limit stops a runaway command from using up the host's memory, and
 # OOMPolicy keeps the server and the other commands running when the kernel kills that one.
-MemoryMax=8G
+MemoryMax=16G
 MemorySwapMax=0
 OOMPolicy=continue
 
