@@ -23,8 +23,9 @@
         state: latest
         executable: "{{ dev_nvm_node_bin }}/npm"
 
-# Pulled here because the agent tools time out while a first `docker run` pulls it. A host
-# without Docker for this account keeps the entry, which fails to start.
+# One container for every session, each with its own browser profile. Nothing authenticates to
+# it, so it is published on loopback only and refuses other host names. A host without Docker
+# for this account keeps the entry, which fails to connect.
 - name: Probe for docker access for Playwright
   ansible.builtin.command:
     cmd: docker info
@@ -35,18 +36,44 @@
   become: true
   become_user: "{{ dev_user }}"
 
-- name: Pull the Playwright MCP image
-  community.docker.docker_image_pull:
-    name: "{{ dev_playwright_mcp_docker_image }}"
-    pull: not_present
+- name: Run the Playwright MCP server
+  community.docker.docker_container:
+    name: playwright-mcp
+    image: "{{ dev_playwright_mcp_docker_image }}"
+    command:
+      - --isolated
+      - --host=0.0.0.0
+      - --port=8931
+      - --allowed-hosts=127.0.0.1:{{ dev_playwright_mcp_port }}
+      - --idle-timeout={{ dev_playwright_mcp_idle_minutes | int * 60000 }}
+    state: healthy
+    healthy_wait_timeout: 60
+    restart_policy: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opts: ["no-new-privileges:true"]
+    cpus: "{{ dev_playwright_mcp_cpus }}"
+    memory: "{{ dev_playwright_mcp_memory }}"
+    network_mode: "{{ dev_playwright_mcp_network }}"
+    published_ports: ["127.0.0.1:{{ dev_playwright_mcp_port }}:8931"]
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - require('net').connect(8931,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 6
   when: dev_playwright_mcp_docker.rc == 0
   become: true
   become_user: "{{ dev_user }}"
 
-# Each server runs per session as a container of its own account, reaching the
-# homeautomation role's llama.cpp containers by name on its network: local-llm takes any
-# model the router lists and is text only, local-embed serves embeddings, and local-vision
-# reads images and PDFs under read-only mounts of its allowed roots. The image tags carry a
+# Each server runs as a container of its own account, reaching the homeautomation role's
+# llama.cpp containers by name on its network: local-llm takes any model the router lists and
+# is text only, and local-embed serves embeddings, each from one container for every session.
+# local-vision reads images and PDFs under read-only mounts of its allowed roots, in a
+# container per session. The image tags carry a
 # hash of the Dockerfile, so editing one rebuilds it and updates the servers using it.
 - name: Install the llama.cpp MCP servers
   when: dev_install_llamacpp_mcp | bool
@@ -143,6 +170,39 @@
             state: absent
           when: dev_llamacpp_mcp_build_tmp.path is defined
           check_mode: false
+
+    # Nothing authenticates to these, so they are published on loopback only.
+    - name: Run the shared llama.cpp MCP servers
+      community.docker.docker_container:
+        name: "{{ item.name }}-mcp"
+        image: "{{ dev_llamacpp_mcp_llm_image }}"
+        state: healthy
+        healthy_wait_timeout: 60
+        restart_policy: unless-stopped
+        init: true
+        read_only: true
+        tmpfs: [/tmp]
+        cap_drop: [ALL]
+        security_opts: ["no-new-privileges:true"]
+        memory: 512m
+        user: "{{ item.uid }}:{{ item.uid }}"
+        network_mode: "{{ dev_llamacpp_mcp_network }}"
+        published_ports: ["127.0.0.1:{{ item.port }}:8000"]
+        env: "{{ item.env }}"
+        healthcheck:
+          test:
+            - CMD
+            - python
+            - -c
+            - import socket; socket.create_connection(('127.0.0.1', 8000), 3)
+          interval: 10s
+          timeout: 5s
+          retries: 6
+      loop: "{{ dev_llamacpp_mcp_servers | selectattr('port', 'defined') }}"
+      loop_control:
+        label: "{{ item.name }}"
+      become: true
+      become_user: "{{ dev_user }}"
 
 # One long-running container that holds the key, because Pi Roam's mcp.json accepts neither
 # headers nor env. Nothing authenticates to it, so it is published on loopback only.

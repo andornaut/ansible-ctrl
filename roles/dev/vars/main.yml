@@ -78,33 +78,31 @@ dev_llamacpp_mcp_run_args:
   - --tmpfs=/tmp
   - --network={{ dev_llamacpp_mcp_network }}
 dev_llamacpp_mcp_servers:
+  # The ones with a port are shared: one long-running container each, for every session.
   - name: local-llm
     account: mcp-local-llm
     uid: "{{ dev_llamacpp_mcp_llm_uid }}"
+    port: "{{ dev_llamacpp_mcp_llm_port }}"
+    env:
+      LOCAL_BACKEND: openai
+      LOCAL_HOST: "{{ dev_llamacpp_mcp_url }}"
+      LOCAL_TIMEOUT: "{{ dev_llamacpp_mcp_timeout }}"
     server:
-      command: /usr/bin/docker
+      url: http://127.0.0.1:{{ dev_llamacpp_mcp_llm_port }}/mcp
       timeout: "{{ dev_llamacpp_mcp_timeout | int }}"
-      args: >-
-        {{ dev_llamacpp_mcp_run_args
-           + ['--user=' ~ dev_llamacpp_mcp_llm_uid ~ ':' ~ dev_llamacpp_mcp_llm_uid,
-              '--env=LOCAL_BACKEND=openai',
-              '--env=LOCAL_HOST=' ~ dev_llamacpp_mcp_url,
-              '--env=LOCAL_TIMEOUT=' ~ dev_llamacpp_mcp_timeout,
-              dev_llamacpp_mcp_llm_image] }}
   - name: local-embed
     account: mcp-local-embed
     uid: "{{ dev_llamacpp_mcp_embed_uid }}"
+    port: "{{ dev_llamacpp_mcp_embed_port }}"
+    env:
+      LOCAL_BACKEND: openai
+      LOCAL_HOST: "{{ dev_llamacpp_mcp_embed_url }}"
+      LOCAL_EMBED_MODEL: "{{ dev_llamacpp_mcp_embed_model }}"
+      LOCAL_TIMEOUT: "{{ dev_llamacpp_mcp_timeout }}"
     server:
-      command: /usr/bin/docker
+      url: http://127.0.0.1:{{ dev_llamacpp_mcp_embed_port }}/mcp
       timeout: "{{ dev_llamacpp_mcp_timeout | int }}"
-      args: >-
-        {{ dev_llamacpp_mcp_run_args
-           + ['--user=' ~ dev_llamacpp_mcp_embed_uid ~ ':' ~ dev_llamacpp_mcp_embed_uid,
-              '--env=LOCAL_BACKEND=openai',
-              '--env=LOCAL_HOST=' ~ dev_llamacpp_mcp_embed_url,
-              '--env=LOCAL_EMBED_MODEL=' ~ dev_llamacpp_mcp_embed_model,
-              '--env=LOCAL_TIMEOUT=' ~ dev_llamacpp_mcp_timeout,
-              dev_llamacpp_mcp_llm_image] }}
+  # Per session: over HTTP it answers any web page's origin, and it reads files.
   - name: local-vision
     account: mcp-local-vision
     uid: "{{ dev_llamacpp_mcp_vision_uid }}"
@@ -138,16 +136,7 @@ dev_mcp_servers: >-
                  '--ignoreDefaultChromeArg=--enable-automation',
                  '--no-usage-statistics',
                  '--no-performance-crux']},
-      'playwright': {
-        'command': '/usr/bin/docker',
-        'args': ['run', '-i', '--rm', '--init',
-                 '--network=' ~ dev_playwright_mcp_network,
-                 '--cap-drop=ALL',
-                 '--security-opt=no-new-privileges:true',
-                 '--cpus=' ~ dev_playwright_mcp_cpus,
-                 '--memory=' ~ dev_playwright_mcp_memory,
-                 dev_playwright_mcp_docker_image,
-                 '--isolated']}}
+      'playwright': {'url': 'http://127.0.0.1:' ~ dev_playwright_mcp_port ~ '/mcp'}}
      | combine(dict(dev_llamacpp_mcp_servers | map(attribute='name')
                     | zip(dev_llamacpp_mcp_servers | map(attribute='server')))
                if dev_install_llamacpp_mcp | bool else {})

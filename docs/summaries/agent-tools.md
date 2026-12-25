@@ -1,7 +1,7 @@
 ---
 title: Agent tools
 read-when: You change the coding agents, Pi Roam, their MCP servers, provider keys or the Node versions they run on
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 ## Current state
@@ -23,8 +23,11 @@ through an internal NGINX site. The [Faramir role](credential-broker.md) guards 
   `env`. The tools get only its address (ac-0086).
 - That container has no authentication, so its port is published on loopback only and it refuses other host names
   (ac-0086).
-- It offers web and news search only, and a script loaded into it caps the number of results, because the server has no
-  setting for their size (ac-0088).
+- Playwright, local-llm and local-embed also run as one container each, because a container per session added up to about
+  a hundred with many agents open. Local-vision stays per session, because its HTTP mode accepts requests from any web
+  page and it reads files ([MCP servers](../../roles/dev/README.md#mcp-servers)).
+- Brave Search offers web and news search only, and a script loaded into it caps the number of results, because the
+  server has no setting for their size (ac-0088).
 - LibreChat keeps a Brave container of its own on its isolated network (ac-0086).
 
 ### Provider keys and trust

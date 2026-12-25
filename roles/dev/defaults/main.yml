@@ -16,8 +16,12 @@ dev_ai_api_keys: {}
 # In a directory the faramir role blocks for agents.
 dev_ai_api_keys_dir: "{{ dev_user_home }}/.private/api-keys"
 
+# One container serves every session, so these limits cover all their browsers together.
 dev_playwright_mcp_cpus: 4
-dev_playwright_mcp_memory: 4g
+dev_playwright_mcp_memory: 8g
+# Minutes without a tool call before a session's browser closes. The next call opens a new one.
+dev_playwright_mcp_idle_minutes: 30
+dev_playwright_mcp_port: 8090
 # An existing Docker network with internet access.
 dev_playwright_mcp_network: bridge
 dev_playwright_mcp_docker_image: mcr.microsoft.com/playwright/mcp:v0.0.88
@@ -38,9 +42,9 @@ dev_bundler_version: "4.0.13"
 # and downloads a newer one itself when a module asks for it.
 dev_node_version: "v24.24.0"
 
-# MCP servers for the homeautomation role's llama.cpp containers, each run per
-# session as a container of its own: local-llm and local-embed (mcp-ollama-vllm) and
-# local-vision (mcp-local-vision). See README.
+# MCP servers for the homeautomation role's llama.cpp containers: local-llm and local-embed
+# (mcp-ollama-vllm), one container each for every session, and local-vision
+# (mcp-local-vision), a container per session. See README.
 dev_install_llamacpp_mcp: false
 # The homeautomation role's bridge network, on which its containers resolve by name.
 dev_llamacpp_mcp_network: homeautomation_default
@@ -49,6 +53,8 @@ dev_llamacpp_mcp_embed_url: http://llamacpp-embed:8080
 # llamacpp-embed's model id: homeautomation_llamacpp_embed_model's file name without .gguf.
 dev_llamacpp_mcp_embed_model: Qwen3-Embedding-0.6B-Q8_0
 dev_llamacpp_mcp_llm_version: "1.1.1"
+dev_llamacpp_mcp_llm_port: 8091
+dev_llamacpp_mcp_embed_port: 8092
 # Seconds, for every server. A request naming an unloaded model waits for the router to load it.
 dev_llamacpp_mcp_timeout: "600"
 # Upstream publishes no tags or npm package, so it is built at a commit raised by hand.

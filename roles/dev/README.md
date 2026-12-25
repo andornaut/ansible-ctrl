@@ -108,16 +108,16 @@ and Pi Roam directly.
 | Vibe        | `~/.vibe/config.toml`                    |
 | The list    | `~/.agents/mcp.json`, rewritten each run |
 
-| Subject         | Detail                                                                                                                                                                            |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Your own        | A server the list does not name stays, and so do other settings, such as `env` or `enabled`, on one it does                                                                       |
-| Removal         | A server dropped from the list is removed from every tool. `~/.agents/mcp.json` records which ones the role added                                                                 |
-| Extra servers   | `dev_mcp_extra_servers: {name: {url: http://...}}`. Never put a credential in it. Pi Roam refuses headers and `env`                                                               |
-| Reach           | Each server is available in every project, to every tool above. One without authentication, such as ha-mcp, is open to all these tools                                            |
-| Brave Search    | `dev_install_brave_search_mcp` runs one container that holds `brave_search_api_key`. It listens on loopback only. It offers web and news search, 10 and 5 short results at a time |
-| Playwright      | `dev_playwright_mcp_*` sets its image, CPUs, memory and Docker network                                                                                                            |
-| Running session | A session started before the change keeps its servers                                                                                                                             |
-| Check           | `agy mcp list`, `claude mcp list`, `codex mcp list`, `pi mcp list`, `pi-roam config check`                                                                                        |
+| Subject         | Detail                                                                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Your own        | A server the list does not name stays, and so do other settings, such as `env` or `enabled`, on one it does                                                                                      |
+| Removal         | A server dropped from the list is removed from every tool. `~/.agents/mcp.json` records which ones the role added                                                                                |
+| Extra servers   | `dev_mcp_extra_servers: {name: {url: http://...}}`. Never put a credential in it. Pi Roam refuses headers and `env`                                                                              |
+| Reach           | Each server is available in every project, to every tool above. One without authentication, such as ha-mcp, is open to all these tools                                                           |
+| Brave Search    | `dev_install_brave_search_mcp` runs one container that holds `brave_search_api_key`. It listens on loopback only. It offers web and news search, 10 and 5 short results at a time                |
+| Playwright      | One container, `playwright-mcp`, serves every session on loopback, each with its own browser profile. `dev_playwright_mcp_*` sets its limits, which all sessions share, and closes idle browsers |
+| Running session | A session started before the change keeps its servers                                                                                                                                            |
+| Check           | `agy mcp list`, `claude mcp list`, `codex mcp list`, `pi mcp list`, `pi-roam config check`                                                                                                       |
 
 ## Trusted projects
 
@@ -131,8 +131,10 @@ A trusted project's hooks and MCP servers run without a prompt, so list only dir
 ## llama.cpp MCP
 
 Gated on `dev_install_llamacpp_mcp` under the `mcp` tag. Three servers reach the
-[homeautomation](../homeautomation/README.md) role's llama.cpp containers. Each runs per session as
-`docker run --rm` of a locally built image, under a host account of its own:
+[homeautomation](../homeautomation/README.md) role's llama.cpp containers. Each runs from a locally built image under a
+host account of its own. `local-llm` and `local-embed` are one container each for every session, `local-llm-mcp` and
+`local-embed-mcp`, on loopback. `local-vision` runs per session as `docker run --rm`: over HTTP it would accept requests
+from any web page, and it reads files.
 
 | Server         | Account            | Project                                                                     | Tools                                                                                           |
 | -------------- | ------------------ | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
