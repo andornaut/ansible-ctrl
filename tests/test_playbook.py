@@ -86,7 +86,7 @@ class Operator(unittest.TestCase):
     def test_broker_key_named_only_where_it_exists(self):
         self.assertEqual(
             playbook.root_defaults("/home/op", lambda _: False),
-            {"SOPS_AGE_KEY_FILE": "/home/op/.config/faramir/age.key"},
+            {"SOPS_AGE_KEY_FILE": "/home/op/.config/faramir/age.key", "PYTHONDONTWRITEBYTECODE": "1"},
         )
         self.assertEqual(
             playbook.root_defaults("/home/op", lambda _: True)["ANSIBLE_PRIVATE_KEY_FILE"],

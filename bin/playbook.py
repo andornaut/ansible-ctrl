@@ -145,9 +145,10 @@ def root_defaults(home: str, exists: Callable[[str], bool]) -> dict[str, str]:
     The broker's key is the identity the fleet authorizes, faramir.yml having put it there;
     root's own ~/.ssh holds whatever it was given by hand. Named only where it exists, ssh
     warning per host about an identity file it cannot open. Host keys need nothing,
-    /etc/ssh/ssh_known_hosts being read for every uid.
+    /etc/ssh/ssh_known_hosts being read for every uid. No bytecode, which root would own in
+    the operator's checkout.
     """
-    defaults = {"SOPS_AGE_KEY_FILE": f"{home}/{AGE_KEY_FILE}"}
+    defaults = {"SOPS_AGE_KEY_FILE": f"{home}/{AGE_KEY_FILE}", "PYTHONDONTWRITEBYTECODE": "1"}
     if exists(f"{home}/{BROKER_KEY}"):
         defaults["ANSIBLE_PRIVATE_KEY_FILE"] = f"{home}/{BROKER_KEY}"
     return defaults
