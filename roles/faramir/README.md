@@ -205,26 +205,26 @@ named explicitly because faramir's `auto` covers an agent only after it has run 
 Enrolment writes one combined credentials section for all enabled harnesses into the project's shared
 instructions. Global instructions keep each harness's native location.
 
-| Agent       | Project hook or rules                                                     | Account-wide hook or rules                                 |
-| ----------- | ------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| claude      | routing `PreToolUse` hook and deny rules in `.claude/settings.local.json` | deny rules and a deny-only hook in `.claude/settings.json` |
-| codex       | routing `PreToolUse` hook in `.codex/hooks.json`                          | deny-only hook in `.codex/hooks.json`                      |
-| mistral     | routing hook in `.vibe/hooks.toml`                                        | deny-only hook in `.vibe/hooks.toml`                       |
-| pi          | none                                                                      | extension in `.pi/agent/extensions/`                       |
-| pi-roam     | none                                                                      | plugin in `.config/pi/plugins/faramir/`                    |
-| antigravity | none                                                                      | `PreToolUse` hook in `.gemini/config/hooks.json`           |
+| Agent       | Project hook or rules                                                     | Account-wide hook or rules                                  |
+| ----------- | ------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| claude      | routing `PreToolUse` hook and deny rules in `.claude/settings.local.json` | deny rules and a deny-only hook in `.claude/settings.json`  |
+| codex       | routing `PreToolUse` hook in `.codex/hooks.json`                          | deny-only hook in `.codex/hooks.json`                       |
+| mistral     | routing hook in `.vibe/hooks.toml`                                        | deny-only hook in `.vibe/hooks.toml`                        |
+| pi          | none                                                                      | extension in `.pi/agent/extensions/`                        |
+| pi-roam     | none                                                                      | plugin that the policy `/etc/pi/pi.d/faramir.json` requires |
+| antigravity | none                                                                      | `PreToolUse` hook in `.gemini/config/hooks.json`            |
 
 Every one routes commands through the broker and redacts their output: claude, codex and mistral (Vibe) only in an enrolled tree, the
 others everywhere.
 
-| Constraint                     | Detail                                                                                                                                                                                 |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Antigravity rules load late    | Project instructions load only after the tree is opened as a project. The account-wide hook applies before that                                                                        |
-| Codex must trust the hook      | Open `/hooks` in each affected project, review and trust new or changed hooks. Codex must run without its own sandbox                                                                  |
-| Vibe must trust the project    | Trust the project folder in Vibe. Until then only the account-wide hook runs, and output is not redacted                                                                               |
-| Pi Roam loads plugins at start | The role runs `pi-roam apply` on a running server and fails unless the guard is loaded. Its Plugins page shows whether Faramir is on. A terminal opened in the browser is not redacted |
-| Bash prompts (claude, codex)   | The hook approves every command the deny list does not name                                                                                                                            |
-| Deny-list pruning              | Temporary migration (`tasks/prune.yml`): deletes every deny entry faramir's record does not name, hand-added ones included, keeping a `.bak` copy                                      |
+| Constraint                     | Detail                                                                                                                                                                                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Antigravity rules load late    | Project instructions load only after the tree is opened as a project. The account-wide hook applies before that                                                                                                                                                                 |
+| Codex must trust the hook      | Open `/hooks` in each affected project, review and trust new or changed hooks. Codex must run without its own sandbox                                                                                                                                                           |
+| Vibe must trust the project    | Trust the project folder in Vibe. Until then only the account-wide hook runs, and output is not redacted                                                                                                                                                                        |
+| Pi Roam loads plugins at start | The role restarts a running server after a change to the guard, which interrupts its sessions, and fails unless the guard is loaded. Restart Pis other than the default by hand. Its Plugins page shows whether Faramir is on. A terminal opened in the browser is not redacted |
+| Bash prompts (claude, codex)   | The hook approves every command the deny list does not name                                                                                                                                                                                                                     |
+| Deny-list pruning              | Temporary migration (`tasks/prune.yml`): deletes every deny entry faramir's record does not name, hand-added ones included, keeping a `.bak` copy                                                                                                                               |
 
 ## Notes
 

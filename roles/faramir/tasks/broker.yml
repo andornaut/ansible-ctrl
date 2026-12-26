@@ -223,16 +223,30 @@
   register: faramir_binary_stat
   become: false
 
-# A running server keeps the plugins it started with, so without this its agents stay
-# unguarded. Every run, not only after a change: apply does nothing when none is needed, and
-# a run that failed before this point must not leave it undone.
+# A server reads the device policy, which requires the guard, only at its start. The policy's age is
+# compared too, to make up for a run that failed before this point.
 - name: Load the guard into a running Pi Roam
   when: "'pi-roam' in faramir_agents"
   become: true
   become_user: "{{ faramir_user }}"
   environment:
     HOME: "{{ faramir_user_home }}"
+    # Without it the command cannot see the user unit, and restarts the server outside it.
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts['getent_passwd'][faramir_user][1] }}"
   block:
+    - name: Check for the device policy that requires the guard
+      ansible.builtin.stat:
+        path: /etc/pi/pi.d/faramir.json
+      register: faramir_pi_roam_policy
+
+    # CLEANUP (added 2026-12-26): the guard's previous folder, which init no longer writes. Delete
+    # once every host in the `faramir` group has converged.
+    - name: Remove the guard from the account's own plugins
+      ansible.builtin.file:
+        path: "{{ faramir_user_home }}/.config/pi/plugins/faramir"
+        state: absent
+      when: faramir_pi_roam_policy.stat.exists
+
     - name: Check for a running Pi Roam
       ansible.builtin.command:
         argv:
@@ -244,15 +258,27 @@
       failed_when: false
       check_mode: false
 
-    - name: Apply the plugins of the running Pi Roam
+    # Interrupts the running sessions.
+    - name: Restart a Pi Roam older than its guard
       ansible.builtin.command:
         argv:
           - "{{ faramir_user_home }}/.local/bin/pi-roam"
-          - apply
-      changed_when: faramir_init is changed
-      when: faramir_pi_roam_status.rc == 0
+          - restart
+      vars:
+        faramir_pi_roam_started: >-
+          {{ faramir_pi_roam_status.stdout | default('')
+             | regex_findall('started +([0-9T:-]+)') | default([''], true) | first }}
+        faramir_pi_roam_policy_written: >-
+          {{ '%Y-%m-%dT%H:%M:%S' | strftime(faramir_pi_roam_policy.stat.mtime | default(0), utc=True) }}
+        faramir_agent_config_changed: >-
+          {{ faramir_report.steps | default([]) | selectattr('step', 'equalto', 'agent config')
+             | selectattr('changed') | list | length > 0 }}
+      changed_when: true
+      when:
+        - faramir_pi_roam_status.rc == 0
+        - faramir_agent_config_changed or faramir_pi_roam_policy_written >= faramir_pi_roam_started
 
-    # apply exits 0 when a plugin does not build, and new sessions then run unguarded.
+    # The server starts without a complaint when the guard does not build, and then runs no agent.
     - name: Verify that Pi Roam loaded the guard
       ansible.builtin.command:
         argv:
