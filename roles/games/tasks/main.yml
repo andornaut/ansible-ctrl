@@ -118,6 +118,12 @@
   become_user: "{{ games_user }}"
   tags: heroic
 
+- name: Configure Steam
+  ansible.builtin.import_tasks: steam.yml
+  become: true
+  become_user: "{{ games_user }}"
+  tags: steam
+
 - name: Configure Lutris
   ansible.builtin.import_tasks: lutris.yml
   become: true

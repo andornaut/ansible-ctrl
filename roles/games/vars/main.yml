@@ -31,6 +31,10 @@ games_user_uid: "{{ ansible_facts['getent_passwd'][games_user][1] }}"
 games_heroic_app_id: com.heroicgameslauncher.hgl
 games_heroic_config_file: "{{ games_user_home }}/.var/app/{{ games_heroic_app_id }}/config/heroic/config.json"
 
+# tasks/steam.yml installs the layout under this name, which Steam lists by its title.
+games_steam_dir: "{{ games_user_home }}/.var/app/com.valvesoftware.Steam/.local/share/Steam"
+games_steam_controller_layout: controller_neptune_wow_forever.vdf
+
 # Installed by tasks/bedrock.yml from its release bundle, so not in games_flatpak_apps.
 games_bedrock_app_id: io.github.wyze3306.BedrockOnLinux
 

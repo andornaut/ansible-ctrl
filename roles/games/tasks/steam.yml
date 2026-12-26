@@ -1,0 +1,63 @@
+---
+# Steam creates these directories itself: controller_base on its first run, userdata/<account>
+# at the first sign-in.
+- name: Check for Steam's controller templates directory
+  ansible.builtin.stat:
+    path: "{{ games_steam_dir }}/controller_base/templates"
+  register: games_steam_templates
+
+- name: Warn when Steam has not run
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: {{ games_steam_dir }} holds no controller templates yet (Steam has not run on
+      this host), so the controller layout was not installed. Sign in to Steam once, then re-run.
+  when: not games_steam_templates.stat.exists
+
+- name: Install and select the Steam controller layout
+  when: games_steam_templates.stat.exists
+  block:
+    - name: Install the World of Warcraft Forever controller layout
+      ansible.builtin.copy:
+        src: steam-controller-wow-forever.vdf
+        dest: "{{ games_steam_templates.stat.path }}/{{ games_steam_controller_layout }}"
+        mode: "0644"
+
+    # 0 and anonymous are Steam's own, not accounts.
+    - name: Find the Steam accounts used on this host
+      ansible.builtin.find:
+        paths: "{{ games_steam_dir }}/userdata"
+        file_type: directory
+        patterns: "^[1-9][0-9]*$"
+        use_regex: true
+      register: games_steam_accounts
+      when: games_steam_controller_serial | length > 0
+
+    - name: Create each account's controller configuration directory
+      ansible.builtin.file:
+        path: "{{ games_steam_dir }}/steamapps/common/Steam Controller Configs/{{ item.path | basename }}/config"
+        state: directory
+        mode: "0755"
+      loop: "{{ games_steam_accounts.files | default([]) }}"
+      loop_control:
+        label: "{{ item.path | basename }}"
+
+    # force: false, the file being Steam's once it exists: it holds the layouts picked in Steam.
+    - name: Select the layout for a controller with no saved choice
+      ansible.builtin.copy:
+        dest:
+          "{{ games_steam_dir }}/steamapps/common/Steam Controller Configs/{{ item.path | basename }}/config/\
+          configset_{{ games_steam_controller_serial }}.vdf"
+        # 413080 is Steam's application ID for the Desktop Layout.
+        content: |
+          "controller_config"
+          {
+          	"413080"
+          	{
+          		"template"		"{{ games_steam_controller_layout }}"
+          	}
+          }
+        force: false
+        mode: "0644"
+      loop: "{{ games_steam_accounts.files | default([]) }}"
+      loop_control:
+        label: "{{ item.path | basename }}"

@@ -23,6 +23,7 @@ make games -- --tags retroarch
 | lutris      | Lutris default install path, gamescope settings, `DXVK_HUD=0` for every game, the launcher, the World of Warcraft entry and its addons: [Lutris](#lutris) |
 | retroarch   | Libretro cores, BIOS, settings, per-core overrides, playlists and thumbnails: [RetroArch](#retroarch)                                                     |
 | retroid     | `syncretroid`, the handheld sync command, installed on the controller: [Handheld sync](#handheld-sync-retroid-pocket-flip-2)                              |
+| steam       | The Steam Controller layout for World of Warcraft Forever: [Steam Controller](#steam-controller)                                                          |
 
 ## Variables
 
@@ -159,6 +160,24 @@ publishes for that version.
 | Nothing is removed | An addon dropped from the list stays installed                                                                                     |
 | Unreachable        | A warning; installed releases stay as they are                                                                                     |
 | New game version   | A directory missing from `games_lutris_wow_flavors` gets no addons                                                                 |
+
+## Steam Controller
+
+The role installs a "WoW Forever" layout beside Steam's own templates, for WoW's Gamepad (Alpha) mode. It is Steam's
+"Gamepad with Mouse Trackpad" with these changes:
+
+| Control                    | Action                                                   |
+| -------------------------- | -------------------------------------------------------- |
+| Right pad                  | Moves the mouse. Press for left click, twice for right   |
+| Left pad                   | Swipe up or down for the mouse wheel (zoom), press for M |
+| Upper left back button, L4 | Escape                                                   |
+
+| Constraint   | Detail                                                                                                                                                               |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Selection    | Automatic for `games_steam_controller_serial` on an account that has not used that controller. Otherwise pick it in Steam under Settings, Controller, Desktop Layout |
+| First run    | Steam creates the directories, so sign in to Steam once before running the `steam` tag                                                                               |
+| Steam closed | Steam reads new layouts at startup. Restart it after a change                                                                                                        |
+| Desktop use  | The Desktop Layout applies outside WoW too, so A is a gamepad button there instead of Enter                                                                          |
 
 ## Handheld sync (Retroid Pocket Flip 2)
 
