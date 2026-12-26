@@ -166,17 +166,20 @@ publishes for that version.
 The role installs a "WoW Forever" layout beside Steam's own templates, for WoW's Gamepad (Alpha) mode. It is Steam's
 "Gamepad with Mouse Trackpad" with these changes:
 
-| Control                    | Action                                                   |
-| -------------------------- | -------------------------------------------------------- |
-| Right pad                  | Moves the mouse. Press for left click, twice for right   |
-| Left pad                   | Swipe up or down for the mouse wheel (zoom), press for M |
-| Upper left back button, L4 | Escape                                                   |
+| Control                     | Action                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| Right pad                   | Moves the mouse. Tap or press for left click, twice for right                      |
+| Left pad                    | Swipe up or down for the mouse wheel (zoom). Press for left click, twice for right |
+| Upper left back button, L4  | Escape                                                                             |
+| Upper right back button, R4 | M, the map                                                                         |
 
 | Constraint   | Detail                                                                                                                                                               |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Selection    | Automatic for `games_steam_controller_serial` on an account that has not used that controller. Otherwise pick it in Steam under Settings, Controller, Desktop Layout |
 | First run    | Steam creates the directories, so sign in to Steam once before running the `steam` tag                                                                               |
 | Steam closed | Steam reads new layouts at startup. Restart it after a change                                                                                                        |
+| Select only  | In WoW, clear Options, Controls, Interact on Left Click, or a single click also uses the target                                                                      |
+| Tap timing   | A touch longer than 200 ms moves the mouse without clicking. A single click waits 250 ms for a second one                                                            |
 | Desktop use  | The Desktop Layout applies outside WoW too, so A is a gamepad button there instead of Enter                                                                          |
 
 ## Handheld sync (Retroid Pocket Flip 2)

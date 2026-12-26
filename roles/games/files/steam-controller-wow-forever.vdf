@@ -2,7 +2,7 @@
 {
 	"version"		"3"
 	"title"		"WoW Forever"
-	"description"		"Gamepad for WoW. Right pad: mouse, press selects, double press uses. Left pad: swipe zooms, press opens the map. L4: Escape."
+	"description"		"Gamepad for WoW. Right pad: mouse. Tap it or press either pad: left click, twice: right click. Left pad: swipe zooms. L4: Escape. R4: map."
 	"controller_type"		"controller_neptune"
 	"group"
 	{
@@ -237,6 +237,45 @@
 						{
 							"binding"		"mouse_button RIGHT"
 						}
+						"settings"
+						{
+							"double_tap_time"		"250"
+						}
+					}
+				}
+			}
+			"touch"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mouse_button LEFT"
+						}
+					}
+					"Double_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mouse_button RIGHT"
+						}
+						"settings"
+						{
+							"double_tap_time"		"250"
+						}
+					}
+					"Long_Press"
+					{
+						"bindings"
+						{
+							"binding"		"controller_action empty_binding"
+						}
+						"settings"
+						{
+							"long_press_time"		"200"
+						}
 					}
 				}
 			}
@@ -282,7 +321,18 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press M"
+							"binding"		"mouse_button LEFT"
+						}
+					}
+					"Double_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mouse_button RIGHT"
+						}
+						"settings"
+						{
+							"double_tap_time"		"250"
 						}
 					}
 				}
@@ -360,6 +410,19 @@
 						"bindings"
 						{
 							"binding"		"key_press ESCAPE"
+						}
+					}
+				}
+			}
+			"button_back_right_upper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press M"
 						}
 					}
 				}
