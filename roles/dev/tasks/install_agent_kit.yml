@@ -1,0 +1,72 @@
+---
+# Install the latest GitHub release of one of andornaut's npm-packaged kits, skipped when the
+# installed command already prints that version.
+#
+# Required vars:
+#   dev_agent_kit (str): the repository, package and command name
+- name: Get the latest release of {{ dev_agent_kit }}
+  ansible.builtin.include_tasks: ../../base/tasks/get_latest_release.yml
+  vars:
+    release_repo: andornaut/{{ dev_agent_kit }}
+    release_fact: dev_agent_kit_release
+
+# From the home directory, because a kit works on the project in its working directory.
+- name: Probe the installed version of {{ dev_agent_kit }}
+  ansible.builtin.command:
+    argv:
+      - "{{ dev_user_home }}/.local/bin/{{ dev_agent_kit }}"
+      - --version
+    chdir: "{{ dev_user_home }}"
+  register: dev_agent_kit_installed
+  changed_when: false
+  # Fails where it is not installed yet.
+  failed_when: false
+  check_mode: false
+
+- name: Install {{ dev_agent_kit ~ ' ' ~ dev_agent_kit_release.tag_name }}
+  vars:
+    dev_agent_kit_version: "{{ dev_agent_kit_release.tag_name | regex_replace('^v', '') }}"
+    dev_agent_kit_archive: "{{ dev_agent_kit }}-{{ dev_agent_kit_version }}.tgz"
+    dev_agent_kit_url: https://github.com/andornaut/{{ dev_agent_kit }}/releases/download/{{ dev_agent_kit_release.tag_name }}
+  when: dev_agent_kit_installed.stdout | default('') | trim != dev_agent_kit_version
+  block:
+    - name: Create a temporary directory for {{ dev_agent_kit }}
+      ansible.builtin.tempfile:
+        state: directory
+      register: dev_agent_kit_tmp
+      check_mode: false
+
+    - name: Download {{ dev_agent_kit }}
+      ansible.builtin.get_url:
+        url: "{{ dev_agent_kit_url }}/{{ dev_agent_kit_archive }}"
+        dest: "{{ dev_agent_kit_tmp.path }}/{{ dev_agent_kit_archive }}"
+        checksum: "sha256:{{ dev_agent_kit_url }}/SHA256SUMS"
+        mode: "0644"
+      register: dev_agent_kit_download
+      retries: 3
+      delay: 5
+      until: dev_agent_kit_download is succeeded
+      check_mode: false
+
+    # --legacy-peer-deps: Workspace Kit names the other two as peers, which npm would look for
+    # in its registry, where they are not published.
+    - name: Install the package of {{ dev_agent_kit }}
+      ansible.builtin.command:
+        argv:
+          - "{{ dev_nvm_node_bin }}/npm"
+          - install
+          - --global
+          - --prefix={{ dev_user_home }}/.local
+          - --ignore-scripts
+          - --legacy-peer-deps
+          - --no-audit
+          - --no-fund
+          - "{{ dev_agent_kit_tmp.path }}/{{ dev_agent_kit_archive }}"
+      changed_when: true
+  always:
+    - name: Remove the temporary directory for {{ dev_agent_kit }}
+      ansible.builtin.file:
+        path: "{{ dev_agent_kit_tmp.path }}"
+        state: absent
+      when: dev_agent_kit_tmp.path is defined
+      check_mode: false

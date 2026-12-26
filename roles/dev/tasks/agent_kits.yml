@@ -1,0 +1,26 @@
+---
+# Installed as dev_user into ~/.local, not an nvm tree, so the commands stay on PATH whichever
+# Node a project selects.
+- name: Install the agent kits
+  become: true
+  become_user: "{{ dev_user }}"
+  environment:
+    HOME: "{{ dev_user_home }}"
+    PATH: "{{ dev_nvm_node_bin }}:/usr/local/bin:/usr/bin:/bin"
+  block:
+    - name: Probe for Node {{ dev_node_version }}
+      ansible.builtin.include_tasks: ../../base/tasks/require_tools.yml
+      vars:
+        require_tools:
+          - name: node {{ dev_node_version }} and its npm
+            probe: "{{ dev_nvm_node_bin }}/node --version && {{ dev_nvm_node_bin }}/npm --version"
+            hint: "It comes from this role's javascript tag: make dev -- --tags javascript"
+
+    - name: Install each agent kit
+      ansible.builtin.include_tasks: install_agent_kit.yml
+      loop:
+        - coordination-kit
+        - delivery-kit
+        - workspace-kit
+      loop_control:
+        loop_var: dev_agent_kit

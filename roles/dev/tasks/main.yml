@@ -91,6 +91,10 @@
   ansible.builtin.import_tasks: vibe.yml
   tags: vibe
 
+- name: Import agent kit tasks
+  ansible.builtin.import_tasks: agent_kits.yml
+  tags: agent_kits
+
 - name: Import ai_api_keys tasks
   ansible.builtin.import_tasks: ai_api_keys.yml
   tags: ai_api_keys
