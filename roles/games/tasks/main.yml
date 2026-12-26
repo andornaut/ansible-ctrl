@@ -118,8 +118,8 @@
   become_user: "{{ games_user }}"
   tags: heroic
 
-- name: Fetch Steam Skill Mapper
-  ansible.builtin.import_tasks: steam_skill_mapper.yml
+- name: Fetch Gamepad Auto Bars
+  ansible.builtin.import_tasks: gamepad_auto_bars.yml
   become: true
   become_user: "{{ games_user }}"
   tags: [steam, lutris]

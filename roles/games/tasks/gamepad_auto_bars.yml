@@ -1,22 +1,22 @@
 ---
 # The addon and the Steam layout share one checkout: steam.yml and lutris.yml each install their half.
-- name: Update the Steam Skill Mapper checkout
+- name: Update the Gamepad Auto Bars checkout
   ansible.builtin.git:
-    repo: https://github.com/andornaut/SteamSkillMapper.git
-    dest: "{{ games_steam_skill_mapper_dir }}"
+    repo: https://github.com/andornaut/GamepadAutoBars.git
+    dest: "{{ games_gamepad_auto_bars_dir }}"
     version: main
     depth: 1
     force: true
-  register: games_steam_skill_mapper_checkout
+  register: games_gamepad_auto_bars_checkout
   retries: 3
   delay: 5
-  until: games_steam_skill_mapper_checkout is succeeded
+  until: games_gamepad_auto_bars_checkout is succeeded
   # A dry run compares the installed files with it, and nothing runs from it.
   check_mode: false
 
-# CLEANUP (added 2026-12-26): the checkout's previous directory name. Delete once every host in
+# CLEANUP (added 2026-12-26): the checkout's previous name. Delete once every host in
 # the games group has converged.
 - name: Remove the checkout under its previous name
   ansible.builtin.file:
-    path: "{{ games_user_home }}/.local/share/steam-skill-mapper"
+    path: "{{ games_user_home }}/.local/share/SteamSkillMapper"
     state: absent
