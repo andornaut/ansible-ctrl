@@ -167,10 +167,10 @@ publishes for that version.
 [Gamepad Auto Bars](https://github.com/andornaut/GamepadAutoBars) covers World of Warcraft Forever's Gamepad (Alpha)
 mode. Its README describes the controls and options. The role installs both parts from its `main` branch:
 
-| Tag      | Part                                                                                                                                                                          |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `steam`  | The "WoW Forever" controller layout, beside Steam's own templates                                                                                                             |
-| `lutris` | The addon, whose options are at `/gab`. Turn on "Use the Steam layout" there for the controller layout. Files it no longer has are removed. Restart WoW after files are added |
+| Tag      | Part                                                                                                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `steam`  | The "WoW Forever" controller layout, beside Steam's own templates                                                                                                            |
+| `lutris` | The addon, whose options are at `/gab`. Turn on "Enable Steam layout" there for the controller layout. Files it no longer has are removed. Restart WoW after files are added |
 
 | Constraint    | Detail                                                                                                                                                               |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
