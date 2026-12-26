@@ -1,0 +1,13 @@
+---
+# The addon and the Steam layout share one checkout: steam.yml and lutris.yml each install their half.
+- name: Update the Steam Skill Mapper checkout
+  ansible.builtin.git:
+    repo: https://github.com/andornaut/steam-skill-mapper.git
+    dest: "{{ games_steam_skill_mapper_dir }}"
+    version: main
+    depth: 1
+    force: true
+  register: games_steam_skill_mapper_checkout
+  retries: 3
+  delay: 5
+  until: games_steam_skill_mapper_checkout is succeeded

@@ -34,6 +34,7 @@ games_heroic_config_file: "{{ games_user_home }}/.var/app/{{ games_heroic_app_id
 # tasks/steam.yml installs the layout under this name, which Steam lists by its title.
 games_steam_dir: "{{ games_user_home }}/.var/app/com.valvesoftware.Steam/.local/share/Steam"
 games_steam_controller_layout: controller_neptune_wow_forever.vdf
+games_steam_skill_mapper_dir: "{{ games_user_home }}/.local/share/steam-skill-mapper"
 
 # Installed by tasks/bedrock.yml from its release bundle, so not in games_flatpak_apps.
 games_bedrock_app_id: io.github.wyze3306.BedrockOnLinux

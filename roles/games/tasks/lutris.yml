@@ -278,10 +278,11 @@
           Installed addons are unchanged until a re-run succeeds.
 
 # The addon half of the Steam Controller layout: README.md, "Steam Controller".
-- name: Install the Steam Controller Pad addon
+- name: Install the Steam Skill Mapper addon
   ansible.builtin.copy:
-    src: steam-controller-pad/
-    dest: "{{ games_lutris_wow_prefix }}/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/SteamControllerPad/"
+    src: "{{ games_steam_skill_mapper_dir }}/SteamSkillMapper/"
+    remote_src: true
+    dest: "{{ games_lutris_wow_prefix }}/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/SteamSkillMapper/"
     mode: "0644"
     directory_mode: "0755"
   when:

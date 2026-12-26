@@ -118,6 +118,12 @@
   become_user: "{{ games_user }}"
   tags: heroic
 
+- name: Fetch Steam Skill Mapper
+  ansible.builtin.import_tasks: steam_skill_mapper.yml
+  become: true
+  become_user: "{{ games_user }}"
+  tags: [steam, lutris]
+
 - name: Configure Steam
   ansible.builtin.import_tasks: steam.yml
   become: true

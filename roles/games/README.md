@@ -163,45 +163,19 @@ publishes for that version.
 
 ## Steam Controller
 
-Two parts, for WoW's Gamepad (Alpha) mode. The `steam` tag installs a "WoW Forever" layout beside Steam's own templates,
-based on its "Gamepad with Mouse Trackpad". The `lutris` tag installs the Steam Controller Pad addon, whose options are
-at `/scp`.
+[Steam Skill Mapper](https://github.com/andornaut/steam-skill-mapper) covers World of Warcraft Forever's Gamepad (Alpha)
+mode. Its README describes the controls and options. The role installs both parts from its `main` branch:
 
-| Control                       | Action                                                                                | Provided by                                           |
-| ----------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Right pad                     | Moves the mouse. Tap or press for left click, twice for right                         | Layout                                                |
-| Right pad, on press           | Selects the unit under the pointer without waiting for a second press                 | Ctrl+F11, bound by the addon                          |
-| Left pad                      | Swipe up or down for the mouse wheel (zoom)                                           | Layout                                                |
-| L4                            | Escape                                                                                | Layout                                                |
-| R4, L5, R5                    | Map, travel (mount, travel form or auto-run), bags. Set in the addon's options        | Ctrl+F12, Shift+F11 and Shift+F12, bound by the addon |
-| A without a trigger or bumper | Selects the unit under the pointer, instead of WoW's jump. Set in the addon's options | `[`, sent with A and bound by the addon               |
-| Y without a trigger or bumper | Jump, instead of WoW's target menu. Set in the addon's options                        | Numpad *, sent with Y and bound by the addon          |
-
-The addon fills the gamepad bars from the normal action bars, which it never changes. The first eight abilities on each
-bar go to A, X, Y, B, then D-pad up, right, down, left. Empty buttons are skipped, so only the order matters.
-
-| Action bar | Trigger | Meant for                                        |
-| ---------- | ------- | ------------------------------------------------ |
-| 1          | RT      | Attacks. The active form or stance has its own   |
-| 2          | LT      | Heals and defensives                             |
-| 3          | LT + RT | Class abilities such as totems, buffs and travel |
-
-The D-pad without a trigger holds the best usable items in the bags, as English item text describes them:
-
-| D-pad            | First available of                         |
-| ---------------- | ------------------------------------------ |
-| Up, then down    | Healing potion, healthstone, bandage, food |
-| Right, then left | Mana potion, drink                         |
-
-A direction left empty takes any remaining item. Nothing else is copied. WoW has its own menus for druid forms and paladin auras (LB + LT) and warrior stances (RB + RT).
+| Tag      | Part                                                                  |
+| -------- | --------------------------------------------------------------------- |
+| `steam`  | The "WoW Forever" controller layout, beside Steam's own templates     |
+| `lutris` | The addon, whose options are at `/ssm`. Restart WoW after a first run |
 
 | Constraint   | Detail                                                                                                                                                               |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Selection    | Automatic for `games_steam_controller_serial` on an account that has not used that controller. Otherwise pick it in Steam under Settings, Controller, Desktop Layout |
 | First run    | Steam creates the directories, so sign in to Steam once before running the `steam` tag                                                                               |
 | Steam closed | Steam reads new layouts at startup. Restart it after a change                                                                                                        |
-| Select only  | The addon clears Options, Controls, Interact on Left Click once per account. With it on, a single click also uses the target                                         |
-| Gamepad bars | Per character, outside combat, and they overwrite changes made on the gamepad bars. Restore in `/scp` stops copying and puts back the earlier bars                   |
 | Tap timing   | A touch longer than 200 ms moves the mouse without clicking. A single click waits 250 ms for a second one                                                            |
 | Desktop use  | The Desktop Layout applies outside WoW too, so A is a gamepad button there instead of Enter                                                                          |
 

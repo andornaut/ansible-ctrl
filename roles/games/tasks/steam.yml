@@ -18,7 +18,8 @@
   block:
     - name: Install the World of Warcraft Forever controller layout
       ansible.builtin.copy:
-        src: steam-controller-wow-forever.vdf
+        src: "{{ games_steam_skill_mapper_dir }}/SteamSkillMapper/SteamLayout/{{ games_steam_controller_layout }}"
+        remote_src: true
         dest: "{{ games_steam_templates.stat.path }}/{{ games_steam_controller_layout }}"
         mode: "0644"
 
