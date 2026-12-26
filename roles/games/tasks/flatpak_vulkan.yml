@@ -37,6 +37,22 @@
     | list | length == 0
   changed_when: true
 
+# An application's update need not reach these: the install above skips a present extension, and
+# the graphics drivers belong to the runtime. GE-Proton needs no task, umu fetching its newest
+# release when a Lutris game starts.
+- name: Update the Vulkan layer extensions and the sandboxes' graphics drivers
+  vars:
+    games_flatpak_graphics_refs: >-
+      {{ games_flatpak_refs.stdout_lines
+         | select('match', '^org[.]freedesktop[.]Platform[.](GL|GL32|VulkanLayer)[.]') | list }}
+  ansible.builtin.command:
+    argv: "{{ ['flatpak', 'update', '--user', '--noninteractive'] + games_flatpak_graphics_refs }}"
+  environment:
+    LC_ALL: C
+  register: games_flatpak_graphics_update
+  changed_when: "'Nothing to do' not in games_flatpak_graphics_update.stdout"
+  when: games_flatpak_graphics_refs | length > 0
+
 # Installed by name, so pinned, so never unused by flatpak.yml's --unused. The uninstall keeps
 # the pin, which is removed beside it: a pin outlives its ref.
 - name: Uninstall the Vulkan layer extensions of the branches nothing mounts
