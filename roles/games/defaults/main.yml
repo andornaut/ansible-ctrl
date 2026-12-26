@@ -77,6 +77,10 @@ games_heroic_dir: "{{ games_user_home }}/.local/games/Heroic"
 # tasks/lutris.yml. No override needed: the flatpak already has `home` access.
 games_lutris_dir: "{{ games_user_home }}/.local/games/Lutris"
 
+# The game family the World of Warcraft entry asks Battle.net for: WoWF is World of Warcraft
+# Forever, WoW is retail. The client's version selector still offers the others.
+games_lutris_wow_family: WoWF
+
 # World of Warcraft addons, kept at their newest CurseForge release in every game version
 # Battle.net's prefix holds and the addon publishes for. `curseforge_id` is the "Project ID" on
 # the addon's curseforge.com page; `name` labels its marker file and output line, and renaming
@@ -87,9 +91,6 @@ games_lutris_wow_addons:
     curseforge_id: 6124
   - name: baganator
     curseforge_id: 914482
-  # Controller bindings, action bars and menus.
-  - name: consoleport
-    curseforge_id: 91376
   - name: platynator
     curseforge_id: 1361299
   - name: plumber

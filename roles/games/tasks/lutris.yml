@@ -151,7 +151,10 @@
 
 - name: Check for a World of Warcraft install in the Battle.net prefix
   ansible.builtin.stat:
-    path: "{{ games_lutris_wow_prefix }}/drive_c/Program Files (x86)/World of Warcraft/_retail_/Wow.exe"
+    path: "{{ games_lutris_wow_prefix }}/drive_c/Program Files (x86)/World of Warcraft/{{ item }}/Wow.exe"
+  loop:
+    - _forever_
+    - _retail_
   register: games_lutris_wow
   changed_when: false
   when: games_lutris_wow_prefix | length > 0
@@ -161,13 +164,13 @@
 - name: Warn when the Battle.net prefix holds no World of Warcraft
   ansible.builtin.debug:
     msg: >-
-      WARNING: {{ games_lutris_wow_prefix }} holds no
-      drive_c/Program Files (x86)/World of Warcraft/_retail_/Wow.exe, so the game was not
+      WARNING: {{ games_lutris_wow_prefix }} holds no Wow.exe in _forever_ or _retail_ under
+      drive_c/Program Files (x86)/World of Warcraft, so the game was not
       registered with Lutris. Install it through Battle.net, then re-run.
-  when: games_lutris_wow_prefix | length > 0 and not games_lutris_wow.stat.exists
+  when: games_lutris_wow_prefix | length > 0 and not (games_lutris_wow.results | selectattr('stat.exists') | length > 0)
 
 - name: Register World of Warcraft as its own Lutris game
-  when: games_lutris_wow_prefix | length > 0 and games_lutris_wow.stat.exists
+  when: games_lutris_wow_prefix | length > 0 and games_lutris_wow.results | selectattr('stat.exists') | length > 0
   vars:
     games_lutris_wow_icon_dir: "{{ games_user_home }}/.local/share/icons/hicolor/128x128/apps"
     games_lutris_wow_launch_script: "{{ games_user_home }}/.local/bin/{{ games_lutris_wow_slug }}-launch.sh"
@@ -191,7 +194,7 @@
               'source_slug': games_lutris_wow_source_slug,
               'slug': games_lutris_wow_slug,
               'name': 'World of Warcraft',
-              'game': {'args': '--exec="launch WoW"'}} | to_json }}
+              'game': {'args': '--exec="launch ' ~ games_lutris_wow_family ~ '"'}} | to_json }}
       register: games_lutris_wow_register
       changed_when: games_lutris_wow_register.stdout | length > 0
 
