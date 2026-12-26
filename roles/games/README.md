@@ -167,24 +167,32 @@ Two parts, for WoW's Gamepad (Alpha) mode. The `steam` tag installs a "WoW Forev
 based on its "Gamepad with Mouse Trackpad". The `lutris` tag installs the Steam Controller Pad addon, whose options are
 at `/scp`.
 
-| Control             | Action                                                                | Provided by                                           |
-| ------------------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
-| Right pad           | Moves the mouse. Tap or press for left click, twice for right         | Layout                                                |
-| Right pad, on press | Selects the unit under the pointer without waiting for a second press | Ctrl+F11, bound by the addon                          |
-| Left pad            | Swipe up or down for the mouse wheel (zoom)                           | Layout                                                |
-| L4                  | Escape                                                                | Layout                                                |
-| R4, L5, R5          | Map, nothing, nothing. Set in the addon's options                     | Ctrl+F12, Shift+F11 and Shift+F12, bound by the addon |
+| Control                       | Action                                                                         | Provided by                                           |
+| ----------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Right pad                     | Moves the mouse. Tap or press for left click, twice for right                  | Layout                                                |
+| Right pad, on press           | Selects the unit under the pointer without waiting for a second press          | Ctrl+F11, bound by the addon                          |
+| Left pad                      | Swipe up or down for the mouse wheel (zoom)                                    | Layout                                                |
+| L4                            | Escape                                                                         | Layout                                                |
+| R4, L5, R5                    | Map, travel (mount, travel form or auto-run), bags. Set in the addon's options | Ctrl+F12, Shift+F11 and Shift+F12, bound by the addon |
+| Y without a trigger or bumper | Jump, instead of WoW's target menu. Set in the addon's options                 | Numpad *, sent with Y and bound by the addon          |
 
-The addon copies the normal action bars to the gamepad bars, never the other way, so arrange the normal bars to match:
+The addon fills the gamepad bars from the normal action bars, which it never changes. The first eight abilities on each
+bar go to A, X, Y, B, then D-pad up, right, down, left. Empty buttons are skipped, so only the order matters.
 
-| Action bar | Buttons 1 to 4       | Buttons 5 to 8                   | Meant for                                             |
-| ---------- | -------------------- | -------------------------------- | ----------------------------------------------------- |
-| 1          | RT + A, X, Y, B      | RT + D-pad up, right, down, left | Attacks. The active form or stance has its own        |
-| 2          | LT + A, X, Y, B      | LT + D-pad                       | Heals, then defensives                                |
-| 3          | LT + RT + A, X, Y, B | LT + RT + D-pad                  | Class abilities such as totems, then buffs and travel |
-| 4          | D-pad                | Not copied                       | Potions, food and drink                               |
+| Action bar | Trigger | Meant for                                        |
+| ---------- | ------- | ------------------------------------------------ |
+| 1          | RT      | Attacks. The active form or stance has its own   |
+| 2          | LT      | Heals and defensives                             |
+| 3          | LT + RT | Class abilities such as totems, buffs and travel |
 
-Nothing else is copied. WoW has its own menus for druid forms and paladin auras (LB + LT) and warrior stances (RB + RT).
+The D-pad without a trigger holds the best usable items in the bags, as English item text describes them:
+
+| D-pad            | First available of                         |
+| ---------------- | ------------------------------------------ |
+| Up, then down    | Healing potion, healthstone, bandage, food |
+| Right, then left | Mana potion, drink                         |
+
+A direction left empty takes any remaining item. Nothing else is copied. WoW has its own menus for druid forms and paladin auras (LB + LT) and warrior stances (RB + RT).
 
 | Constraint   | Detail                                                                                                                                                               |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -192,7 +200,7 @@ Nothing else is copied. WoW has its own menus for druid forms and paladin auras 
 | First run    | Steam creates the directories, so sign in to Steam once before running the `steam` tag                                                                               |
 | Steam closed | Steam reads new layouts at startup. Restart it after a change                                                                                                        |
 | Select only  | The addon clears Options, Controls, Interact on Left Click once per account. With it on, a single click also uses the target                                         |
-| Bar copies   | Per character, outside combat, and they overwrite changes made on the gamepad bars. Restore in `/scp` stops copying and puts back the earlier bars                   |
+| Gamepad bars | Per character, outside combat, and they overwrite changes made on the gamepad bars. Restore in `/scp` stops copying and puts back the earlier bars                   |
 | Tap timing   | A touch longer than 200 ms moves the mouse without clicking. A single click waits 250 ms for a second one                                                            |
 | Desktop use  | The Desktop Layout applies outside WoW too, so A is a gamepad button there instead of Enter                                                                          |
 

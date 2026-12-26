@@ -1,14 +1,14 @@
--- Copies the normal action bars to the gamepad bars, never the other way.
+-- Fills the gamepad bars from the normal action bars and the bags. The normal bars never change.
 local _, ns = ...
 
 -- Positions on a gamepad bar: 1 to 4 are D-pad left, up, right, down, and 5 to 8 are X, Y, B, A.
-local FACE = { 8, 5, 6, 7 } -- A, X, Y, B
 local DPAD = { 2, 3, 4, 1 } -- up, right, down, left
+local FACE_THEN_DPAD = { 8, 5, 6, 7, 2, 3, 4, 1 } -- A, X, Y, B, then the D-pad
+local BUTTONS_PER_BAR = 12
 local BARS = {
-	{ name = "Action Bar 1", first = 1, gamepad = 16, groups = { FACE, DPAD } }, -- RT
-	{ name = "Action Bar 2", first = 61, gamepad = 8, groups = { FACE, DPAD } }, -- LT
-	{ name = "Action Bar 3", first = 49, gamepad = 24, groups = { FACE, DPAD } }, -- LT and RT
-	{ name = "Action Bar 4", first = 25, gamepad = 0, groups = { DPAD } }, -- No trigger. X, Y, B and A are WoW's.
+	{ name = "Action Bar 1", first = 1, gamepad = 16 }, -- RT
+	{ name = "Action Bar 2", first = 61, gamepad = 8 }, -- LT
+	{ name = "Action Bar 3", first = 49, gamepad = 24 }, -- LT and RT
 }
 local STANCE_CVAR = "GamepadStanceBarOverride"
 
@@ -89,30 +89,40 @@ local function Write(slot, action)
 	return copied
 end
 
-local function Copy(bar, source, target)
+local function WriteWithBackup(slot, action)
 	local backup = SteamControllerPadCharDB.backup
-	local index = 0
-	for _, group in ipairs(bar.groups) do
-		for _, position in ipairs(group) do
-			local from, to = source + index, target(position)
-			index = index + 1
-			if to then
-				if not backup[to] then
-					backup[to] = Read(to)
-				end
-				if not Write(to, Read(from)) and not reported[from] then
-					reported[from] = true
-					Say(("%s, button %d cannot be copied to the gamepad."):format(bar.name, index))
-				end
-			end
+	if not backup[slot] then
+		backup[slot] = Read(slot)
+	end
+	return Write(slot, action)
+end
+
+local function GetGamepadSlot(position)
+	return GamepadActionBarBindingUtil.GetGamepadStorageSlotIndexFromPageAndPageUnitSlotID(1, position)
+end
+
+-- Copies in order and skips empty buttons: a button's place on the keyboard means nothing on a gamepad.
+local function Copy(bar, source, target)
+	local filled = {}
+	for index = 1, BUTTONS_PER_BAR do
+		if GetActionInfo(source + index - 1) then
+			table.insert(filled, index)
+		end
+	end
+	for order, position in ipairs(FACE_THEN_DPAD) do
+		local index = filled[order]
+		local from = index and source + index - 1
+		if not WriteWithBackup(target(position), from and Read(from) or {}) and not reported[from] then
+			reported[from] = true
+			Say(("%s, button %d cannot be copied to the gamepad."):format(bar.name, index))
 		end
 	end
 end
 
 local function HasActions()
 	for _, bar in ipairs(BARS) do
-		for index = 0, #bar.groups * 4 - 1 do
-			if GetActionInfo(bar.first + index) then
+		for slot = bar.first, bar.first + BUTTONS_PER_BAR - 1 do
+			if GetActionInfo(slot) then
 				return true
 			end
 		end
@@ -137,8 +147,14 @@ local function Sync()
 	end
 	for _, bar in ipairs(BARS) do
 		Copy(bar, bar.first, function(position)
-			return GamepadActionBarBindingUtil.GetGamepadStorageSlotIndexFromPageAndPageUnitSlotID(1, bar.gamepad + position)
+			return GetGamepadSlot(bar.gamepad + position)
 		end)
+	end
+	local consumables = ns.GetConsumables()
+	if consumables then
+		for index, position in ipairs(DPAD) do
+			WriteWithBackup(GetGamepadSlot(position), consumables[index])
+		end
 	end
 	-- In a form or stance, its own bar takes the place of the RT bar, as it does for Action Bar 1.
 	if not SteamControllerPadCharDB.stanceBar then
@@ -148,7 +164,7 @@ local function Sync()
 	local stance = C_ActionBar.HasBonusActionBar()
 		and C_GamepadUI.GetFirstGamepadActionBarStorageSlotIndexForActiveStance()
 	if stance then
-		Copy(BARS[1], (C_ActionBar.GetBonusBarIndex() - 1) * 12 + 1, function(position)
+		Copy(BARS[1], (C_ActionBar.GetBonusBarIndex() - 1) * BUTTONS_PER_BAR + 1, function(position)
 			return stance + position - 1
 		end)
 	end
@@ -189,7 +205,7 @@ local function IsSource(slot)
 		return true
 	end
 	for _, bar in ipairs(BARS) do
-		if slot >= bar.first and slot < bar.first + #bar.groups * 4 then
+		if slot >= bar.first and slot < bar.first + BUTTONS_PER_BAR then
 			return true
 		end
 	end
@@ -201,7 +217,7 @@ frame:SetScript("OnEvent", function(_, event, slot)
 	if event == "PLAYER_LOGIN" then
 		SteamControllerPadCharDB = SteamControllerPadCharDB or { sync = true, backup = {} }
 		for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "ACTIONBAR_SLOT_CHANGED", "UPDATE_BONUS_ACTIONBAR",
-			"PLAYER_REGEN_ENABLED", "CURSOR_CHANGED" }) do
+			"PLAYER_REGEN_ENABLED", "CURSOR_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP" }) do
 			frame:RegisterEvent(name)
 		end
 	elseif event == "PLAYER_REGEN_ENABLED" or event == "CURSOR_CHANGED" then

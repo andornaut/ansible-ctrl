@@ -2,11 +2,72 @@
 {
 	"version"		"3"
 	"title"		"WoW Forever"
-	"description"		"Gamepad for WoW with the Steam Controller Pad addon. Right pad: mouse, tap or press selects, twice uses. Left pad: swipe zooms. L4: Escape. R4, L5, R5: set in the addon."
+	"description"		"Gamepad for WoW with the Steam Controller Pad addon. Right pad: mouse, tap or press selects, twice uses. Left pad: swipe zooms. L4: Escape. Y, R4, L5, R5: set in the addon."
 	"controller_type"		"controller_neptune"
 	"group"
 	{
 		"id"		"0"
+		"mode"		"four_buttons"
+		"inputs"
+		{
+			"button_a"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"xinput_button A"
+						}
+					}
+				}
+			}
+			"button_b"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"xinput_button B"
+						}
+					}
+				}
+			}
+			"button_x"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"xinput_button X"
+						}
+					}
+				}
+			}
+			"button_y"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"xinput_button Y"
+							"binding"		"key_press KEYPAD_ASTERISK"
+						}
+					}
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"20"
 		"mode"		"four_buttons"
 		"inputs"
 		{
@@ -95,6 +156,19 @@
 		"mode"		"trigger"
 		"inputs"
 		{
+			"edge"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mode_shift button_diamond 20"
+						}
+					}
+				}
+			}
 		}
 		"settings"
 		{
@@ -107,6 +181,19 @@
 		"mode"		"trigger"
 		"inputs"
 		{
+			"edge"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mode_shift button_diamond 20"
+						}
+					}
+				}
+			}
 		}
 		"settings"
 		{
@@ -382,6 +469,7 @@
 						"bindings"
 						{
 							"binding"		"xinput_button shoulder_left"
+							"binding"		"mode_shift button_diamond 20"
 						}
 					}
 				}
@@ -395,6 +483,7 @@
 						"bindings"
 						{
 							"binding"		"xinput_button shoulder_right"
+							"binding"		"mode_shift button_diamond 20"
 						}
 					}
 				}
@@ -464,6 +553,7 @@
 		{
 			"7"		"switch active"
 			"0"		"button_diamond active"
+			"20"		"button_diamond active modeshift"
 			"18"		"left_trackpad active"
 			"12"		"right_trackpad active"
 			"3"		"joystick active"
