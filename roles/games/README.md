@@ -166,10 +166,10 @@ publishes for that version.
 [Steam Skill Mapper](https://github.com/andornaut/steam-skill-mapper) covers World of Warcraft Forever's Gamepad (Alpha)
 mode. Its README describes the controls and options. The role installs both parts from its `main` branch:
 
-| Tag      | Part                                                                  |
-| -------- | --------------------------------------------------------------------- |
-| `steam`  | The "WoW Forever" controller layout, beside Steam's own templates     |
-| `lutris` | The addon, whose options are at `/ssm`. Restart WoW after a first run |
+| Tag      | Part                                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------------------- |
+| `steam`  | The "WoW Forever" controller layout, beside Steam's own templates                                             |
+| `lutris` | The addon, whose options are at `/ssm`. Files it no longer has are removed. Restart WoW after files are added |
 
 | Constraint   | Detail                                                                                                                                                               |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

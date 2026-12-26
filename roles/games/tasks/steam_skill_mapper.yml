@@ -11,3 +11,5 @@
   retries: 3
   delay: 5
   until: games_steam_skill_mapper_checkout is succeeded
+  # A dry run compares the installed files with it, and nothing runs from it.
+  check_mode: false
