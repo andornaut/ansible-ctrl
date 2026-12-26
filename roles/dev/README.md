@@ -127,6 +127,9 @@ record trust per project, so the `mcp` tag adds an entry for each and a new clon
 project marked `untrusted` in Codex stays so, and removing a directory from the list revokes nothing. Pi and Vibe trust
 everything under one entry, which their own trust prompt saves.
 
+Coordination Kit trusts everything below these directories when it starts a session, including new clones. The
+`agent_kits` tag writes the list to `~/.config/coordination-kit/config.json`, with `dev_coordination_kit_launch`.
+
 A trusted project's hooks and MCP servers run without a prompt, so list only directories whose repositories you control.
 
 ## llama.cpp MCP

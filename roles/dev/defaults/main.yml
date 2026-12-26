@@ -9,6 +9,9 @@ dev_mcp_extra_servers: {}
 # Existing directories whose every direct subdirectory Codex and Claude Code trust, later ones from
 # the next run on. A trusted project's own hooks and MCP servers run without a prompt.
 dev_trusted_project_parents: []
+# How Coordination Kit starts agent sessions, as its `launch` setting: {mode, harnesses}. A
+# workspace can override each value.
+dev_coordination_kit_launch: {}
 
 # API keys by variable name for Pi and the dotfiles' `ai --api`, such as
 # ANTHROPIC_API_KEY: "{{ anthropic_api_key }}".

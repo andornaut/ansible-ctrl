@@ -23,3 +23,21 @@
         - delivery-kit
       loop_control:
         loop_var: dev_agent_kit
+
+    - name: Create the Coordination Kit configuration directory
+      ansible.builtin.file:
+        path: "{{ dev_user_home }}/.config/coordination-kit"
+        state: directory
+        mode: "0700"
+
+    # Outside every project, because none may declare itself trusted. The kit refuses a file that
+    # others can write, and one with a key it does not know.
+    - name: Configure the folders Coordination Kit trusts and its launch defaults
+      ansible.builtin.copy:
+        dest: "{{ dev_user_home }}/.config/coordination-kit/config.json"
+        content: "{{ dev_coordination_kit_config | to_nice_json }}\n"
+        mode: "0600"
+      vars:
+        dev_coordination_kit_config: >-
+          {{ {'schema': 1, 'trustedParents': dev_trusted_project_parents}
+             | combine({'launch': dev_coordination_kit_launch} if dev_coordination_kit_launch else {}) }}
