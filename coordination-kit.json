@@ -1,10 +1,18 @@
 {
-  "schema": 3,
-  "apps": {
+  "schema": 4,
+  "projects": {
     "ansible-ctrl": {
       "path": ".",
       "short": "ansictrl",
       "workSync": true
+    }
+  },
+  "launch": {
+    "mode": "bypass",
+    "harnesses": {
+      "claude": {
+        "remoteControl": true
+      }
     }
   }
 }
