@@ -164,7 +164,7 @@ publishes for that version.
 
 ## Steam Controller
 
-[Steam Skill Mapper](https://github.com/andornaut/steam-skill-mapper) covers World of Warcraft Forever's Gamepad (Alpha)
+[Steam Skill Mapper](https://github.com/andornaut/SteamSkillMapper) covers World of Warcraft Forever's Gamepad (Alpha)
 mode. Its README describes the controls and options. The role installs both parts from its `main` branch:
 
 | Tag      | Part                                                                                                          |

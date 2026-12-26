@@ -2,7 +2,7 @@
 # The addon and the Steam layout share one checkout: steam.yml and lutris.yml each install their half.
 - name: Update the Steam Skill Mapper checkout
   ansible.builtin.git:
-    repo: https://github.com/andornaut/steam-skill-mapper.git
+    repo: https://github.com/andornaut/SteamSkillMapper.git
     dest: "{{ games_steam_skill_mapper_dir }}"
     version: main
     depth: 1
@@ -13,3 +13,10 @@
   until: games_steam_skill_mapper_checkout is succeeded
   # A dry run compares the installed files with it, and nothing runs from it.
   check_mode: false
+
+# CLEANUP (added 2026-12-26): the checkout's previous directory name. Delete once every host in
+# the games group has converged.
+- name: Remove the checkout under its previous name
+  ansible.builtin.file:
+    path: "{{ games_user_home }}/.local/share/steam-skill-mapper"
+    state: absent
