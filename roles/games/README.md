@@ -163,22 +163,24 @@ publishes for that version.
 
 ## Steam Controller
 
-The role installs a "WoW Forever" layout beside Steam's own templates, for WoW's Gamepad (Alpha) mode. It is Steam's
-"Gamepad with Mouse Trackpad" with these changes:
+Two parts, for WoW's Gamepad (Alpha) mode. The `steam` tag installs a "WoW Forever" layout beside Steam's own templates,
+based on its "Gamepad with Mouse Trackpad". The `lutris` tag installs the Steam Controller Pad addon, whose options are
+at `/scp`.
 
-| Control                     | Action                                                                             |
-| --------------------------- | ---------------------------------------------------------------------------------- |
-| Right pad                   | Moves the mouse. Tap or press for left click, twice for right                      |
-| Left pad                    | Swipe up or down for the mouse wheel (zoom). Press for left click, twice for right |
-| Upper left back button, L4  | Escape                                                                             |
-| Upper right back button, R4 | M, the map                                                                         |
+| Control             | Action                                                                | Provided by                                           |
+| ------------------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
+| Right pad           | Moves the mouse. Tap or press for left click, twice for right         | Layout                                                |
+| Right pad, on press | Selects the unit under the pointer without waiting for a second press | Ctrl+F11, bound by the addon                          |
+| Left pad            | Swipe up or down for the mouse wheel (zoom)                           | Layout                                                |
+| L4                  | Escape                                                                | Layout                                                |
+| R4, L5, R5          | Map, nothing, nothing. Set in the addon's options                     | Ctrl+F12, Shift+F11 and Shift+F12, bound by the addon |
 
 | Constraint   | Detail                                                                                                                                                               |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Selection    | Automatic for `games_steam_controller_serial` on an account that has not used that controller. Otherwise pick it in Steam under Settings, Controller, Desktop Layout |
 | First run    | Steam creates the directories, so sign in to Steam once before running the `steam` tag                                                                               |
 | Steam closed | Steam reads new layouts at startup. Restart it after a change                                                                                                        |
-| Select only  | In WoW, clear Options, Controls, Interact on Left Click, or a single click also uses the target                                                                      |
+| Select only  | The addon clears Options, Controls, Interact on Left Click once per account. With it on, a single click also uses the target                                         |
 | Tap timing   | A touch longer than 200 ms moves the mouse without clicking. A single click waits 250 ms for a second one                                                            |
 | Desktop use  | The Desktop Layout applies outside WoW too, so A is a gamepad button there instead of Enter                                                                          |
 

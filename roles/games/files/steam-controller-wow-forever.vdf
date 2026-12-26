@@ -2,7 +2,7 @@
 {
 	"version"		"3"
 	"title"		"WoW Forever"
-	"description"		"Gamepad for WoW. Right pad: mouse. Tap it or press either pad: left click, twice: right click. Left pad: swipe zooms. L4: Escape. R4: map."
+	"description"		"Gamepad for WoW with the Steam Controller Pad addon. Right pad: mouse, tap or press selects, twice uses. Left pad: swipe zooms. L4: Escape. R4, L5, R5: set in the addon."
 	"controller_type"		"controller_neptune"
 	"group"
 	{
@@ -224,11 +224,27 @@
 			{
 				"activators"
 				{
+					"Start_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press LEFT_CONTROL"
+							"binding"		"key_press F11"
+						}
+						"settings"
+						{
+							"interruptable"		"0"
+						}
+					}
 					"Full_Press"
 					{
 						"bindings"
 						{
 							"binding"		"mouse_button LEFT"
+						}
+						"settings"
+						{
+							"haptic_intensity"		"1"
 						}
 					}
 					"Double_Press"
@@ -240,6 +256,7 @@
 						"settings"
 						{
 							"double_tap_time"		"250"
+							"haptic_intensity"		"1"
 						}
 					}
 				}
@@ -280,6 +297,10 @@
 				}
 			}
 		}
+		"settings"
+		{
+			"haptic_intensity"		"1"
+		}
 	}
 	"group"
 	{
@@ -313,34 +334,11 @@
 					}
 				}
 			}
-			"click"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"mouse_button LEFT"
-						}
-					}
-					"Double_Press"
-					{
-						"bindings"
-						{
-							"binding"		"mouse_button RIGHT"
-						}
-						"settings"
-						{
-							"double_tap_time"		"250"
-						}
-					}
-				}
-			}
 		}
 		"settings"
 		{
 			"scroll_type"		"2"
+			"haptic_intensity"		"1"
 		}
 	}
 	"group"
@@ -422,7 +420,36 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press M"
+							"binding"		"key_press LEFT_CONTROL"
+							"binding"		"key_press F12"
+						}
+					}
+				}
+			}
+			"button_back_left"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press LEFT_SHIFT"
+							"binding"		"key_press F11"
+						}
+					}
+				}
+			}
+			"button_back_right"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press LEFT_SHIFT"
+							"binding"		"key_press F12"
 						}
 					}
 				}

@@ -276,3 +276,14 @@
         msg: >-
           WARNING: {{ ansible_failed_result.stderr | default(ansible_failed_result.msg, true) }}.
           Installed addons are unchanged until a re-run succeeds.
+
+# The addon half of the Steam Controller layout: README.md, "Steam Controller".
+- name: Install the Steam Controller Pad addon
+  ansible.builtin.copy:
+    src: steam-controller-pad/
+    dest: "{{ games_lutris_wow_prefix }}/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/SteamControllerPad/"
+    mode: "0644"
+    directory_mode: "0755"
+  when:
+    - games_lutris_wow_prefix | length > 0
+    - games_lutris_wow.results | selectattr('stat.exists') | selectattr('item', 'equalto', '_forever_') | length > 0
