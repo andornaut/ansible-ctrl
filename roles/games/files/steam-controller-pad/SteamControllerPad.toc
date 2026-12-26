@@ -1,8 +1,10 @@
 ## Interface: 16001
 ## Title: Steam Controller Pad
-## Notes: Selects as soon as the right pad is pressed, and binds the back buttons. /scp opens the options.
-## Version: 3.0
+## Notes: Selects as soon as the right pad is pressed, binds the back buttons and copies the action bars to the gamepad bars. /scp opens the options.
+## Version: 4.0
 ## IconTexture: Interface\AddOns\SteamControllerPad\Icon
 ## SavedVariables: SteamControllerPadDB
+## SavedVariablesPerCharacter: SteamControllerPadCharDB
 
+ActionBars.lua
 SteamControllerPad.lua

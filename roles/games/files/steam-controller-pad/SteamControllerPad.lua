@@ -1,3 +1,5 @@
+local _, ns = ...
+
 -- The WoW Forever layout in Steam sends these keys. The addon cannot see the pads themselves.
 local SELECT_KEY = "CTRL-F11"
 local BUTTONS = {
@@ -55,7 +57,8 @@ local function GetActions()
 end
 
 local function CreateOptions()
-	category = Settings.RegisterVerticalLayoutCategory("Steam Controller Pad")
+	local layout
+	category, layout = Settings.RegisterVerticalLayoutCategory("Steam Controller Pad")
 	for _, button in ipairs(BUTTONS) do
 		local variable = "SteamControllerPad_" .. button.id
 		local setting = Settings.RegisterAddOnSetting(category, variable, button.id, SteamControllerPadDB,
@@ -65,6 +68,18 @@ local function CreateOptions()
 	end
 	Settings.SetupCVarCheckbox(category, LEFT_CLICK_CVAR, INTERACT_ON_LEFT_CLICK_TEXT,
 		OPTION_TOOLTIP_INTERACT_ON_LEFT_CLICK)
+	local copySetting = Settings.RegisterAddOnSetting(category, "SteamControllerPad_sync", "sync",
+		SteamControllerPadCharDB, Settings.VarType.Boolean, "Copy action bars to the gamepad", true)
+	Settings.SetOnValueChangedCallback("SteamControllerPad_sync", ns.ScheduleSync)
+	Settings.CreateCheckbox(category, copySetting, "Bar 1: RT. Bar 2: LT. Bar 3: LT and RT together. "
+		.. "Buttons 1 to 4 go to A, X, Y, B and 5 to 8 to the D-pad: up, right, down, left. "
+		.. "Buttons 1 to 4 of bar 4 go to the D-pad without a trigger. "
+		.. "Changes made on the gamepad bars are overwritten. This character only.")
+	layout:AddInitializer(CreateSettingsButtonInitializer("Gamepad bars", "Restore", function()
+		if ns.RestoreGamepadBars() then
+			copySetting:SetValue(false)
+		end
+	end, "Stops copying and puts back what the gamepad bars held before.", true))
 	Settings.RegisterAddOnCategory(category)
 end
 

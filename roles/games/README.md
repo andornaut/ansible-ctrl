@@ -175,12 +175,24 @@ at `/scp`.
 | L4                  | Escape                                                                | Layout                                                |
 | R4, L5, R5          | Map, nothing, nothing. Set in the addon's options                     | Ctrl+F12, Shift+F11 and Shift+F12, bound by the addon |
 
+The addon copies the normal action bars to the gamepad bars, never the other way, so arrange the normal bars to match:
+
+| Action bar | Buttons 1 to 4       | Buttons 5 to 8                   | Meant for                                             |
+| ---------- | -------------------- | -------------------------------- | ----------------------------------------------------- |
+| 1          | RT + A, X, Y, B      | RT + D-pad up, right, down, left | Attacks. The active form or stance has its own        |
+| 2          | LT + A, X, Y, B      | LT + D-pad                       | Heals, then defensives                                |
+| 3          | LT + RT + A, X, Y, B | LT + RT + D-pad                  | Class abilities such as totems, then buffs and travel |
+| 4          | D-pad                | Not copied                       | Potions, food and drink                               |
+
+Nothing else is copied. WoW has its own menus for druid forms and paladin auras (LB + LT) and warrior stances (RB + RT).
+
 | Constraint   | Detail                                                                                                                                                               |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Selection    | Automatic for `games_steam_controller_serial` on an account that has not used that controller. Otherwise pick it in Steam under Settings, Controller, Desktop Layout |
 | First run    | Steam creates the directories, so sign in to Steam once before running the `steam` tag                                                                               |
 | Steam closed | Steam reads new layouts at startup. Restart it after a change                                                                                                        |
 | Select only  | The addon clears Options, Controls, Interact on Left Click once per account. With it on, a single click also uses the target                                         |
+| Bar copies   | Per character, outside combat, and they overwrite changes made on the gamepad bars. Restore in `/scp` stops copying and puts back the earlier bars                   |
 | Tap timing   | A touch longer than 200 ms moves the mouse without clicking. A single click waits 250 ms for a second one                                                            |
 | Desktop use  | The Desktop Layout applies outside WoW too, so A is a gamepad button there instead of Enter                                                                          |
 
