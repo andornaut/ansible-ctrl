@@ -87,6 +87,9 @@ games_lutris_wow_addons:
     curseforge_id: 6124
   - name: baganator
     curseforge_id: 914482
+  # Controller bindings, action bars and menus.
+  - name: consoleport
+    curseforge_id: 91376
   - name: platynator
     curseforge_id: 1361299
   - name: plumber
