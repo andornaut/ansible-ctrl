@@ -2,7 +2,7 @@
 {
 	"version"		"3"
 	"title"		"WoW Forever"
-	"description"		"Gamepad for WoW with the Steam Controller Pad addon. Right pad: mouse, tap or press selects, twice uses. Left pad: swipe zooms. L4: Escape. Y, R4, L5, R5: set in the addon."
+	"description"		"Gamepad for WoW with the Steam Controller Pad addon. Right pad: mouse, tap or press selects, twice uses. Left pad: swipe zooms. L4: Escape. A, Y, R4, L5, R5: set in the addon."
 	"controller_type"		"controller_neptune"
 	"group"
 	{
@@ -19,6 +19,7 @@
 						"bindings"
 						{
 							"binding"		"xinput_button A"
+							"binding"		"key_press LEFT_BRACKET"
 						}
 					}
 				}

@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Steam Controller Pad
 ## Notes: Selects as soon as the right pad is pressed, binds the back buttons and fills the gamepad bars from the action bars and bags. /scp opens the options.
-## Version: 5.0
+## Version: 5.1
 ## IconTexture: Interface\AddOns\SteamControllerPad\Icon
 ## SavedVariables: SteamControllerPadDB
 ## SavedVariablesPerCharacter: SteamControllerPadCharDB

@@ -3,7 +3,8 @@ local _, ns = ...
 -- The WoW Forever layout in Steam sends these keys. The addon cannot see the pads themselves.
 local SELECT_KEY = "CTRL-F11"
 local BUTTONS = {
-	{ id = "y", key = "NUMPADMULTIPLY", name = "Y without a trigger", default = "JUMP" },
+	{ id = "a", key = "[", name = "A without a trigger", default = "TARGETMOUSEOVER", onScreen = 4 },
+	{ id = "y", key = "NUMPADMULTIPLY", name = "Y without a trigger", default = "JUMP", onScreen = 2 },
 	{ id = "r4", key = "CTRL-F12", name = "R4 (upper right back button)", default = "TOGGLEWORLDMAP" },
 	{ id = "l5", key = "SHIFT-F11", name = "L5 (lower left back button)", default = "TRAVEL" },
 	{ id = "r5", key = "SHIFT-F12", name = "R5 (lower right back button)", default = "OPENALLBAGS" },
@@ -14,6 +15,7 @@ local ACTIONS = {
 	{ "OPENALLBAGS", "Bags" },
 	{ "TRAVEL", "Travel" },
 	{ "JUMP", "Jump" },
+	{ "TARGETMOUSEOVER", "Select under the pointer" },
 	{ "TOGGLECHARACTER0", "Character" },
 	{ "TOGGLESPELLBOOK", "Spellbook" },
 	{ "TARGETNEARESTENEMY", "Next enemy" },
@@ -63,31 +65,39 @@ local function BindTravel(key)
 	SetOverrideBinding(frame, true, key, "TOGGLEAUTORUN")
 end
 
--- WoW reserves Y without a trigger and blocks addons from giving it a protected action such as jumping. The Steam
--- layout therefore sends a key along with Y, and this stops WoW's own action.
-local yButton, originalClick
-local function SetY(action)
-	if not yButton then
-		yButton = GamepadMainActionBarFrame.PageUnit.actionBars.topBar.Right.ActionButton2
-		originalClick = yButton:GetScript("OnClick")
+-- WoW reserves A and Y without a trigger and blocks addons from giving them protected actions such as jumping. The
+-- Steam layout therefore sends a key along with each, and this stops WoW's own action.
+local originalClicks = {}
+local function SetOnScreenButton(button)
+	local widget = GamepadMainActionBarFrame.PageUnit.actionBars.topBar.Right["ActionButton" .. button.onScreen]
+	local icon = widget.SpecialActionIcon
+	local function UpdateIcon()
+		local action = SteamControllerPadDB[button.id]
+		if action == "JUMP" then
+			icon:SetAtlas("gamepad-ability-icon-jump")
+		elseif action == "TARGETMOUSEOVER" then
+			icon:SetTexture("Interface\\Cursor\\Point")
+		elseif action == TARGET_MENU[1] then
+			icon:SetAtlas(UnitExists("target") and "crosshair_inspect_32" or "crosshair_unableinspect_32")
+		else
+			icon:SetTexture(nil)
+		end
+	end
+	if not originalClicks[button.id] then
+		originalClicks[button.id] = widget:GetScript("OnClick")
 		-- WoW sets its own icon again whenever the target changes.
 		local isChanging = false
-		hooksecurefunc(yButton.SpecialActionIcon, "SetAtlas", function(icon)
-			if SteamControllerPadDB.y ~= "TARGETMENU" and not isChanging then
+		hooksecurefunc(icon, "SetAtlas", function()
+			if not isChanging then
 				isChanging = true
-				if SteamControllerPadDB.y == "JUMP" then
-					icon:SetAtlas("gamepad-ability-icon-jump")
-				else
-					icon:SetTexture(nil)
-				end
+				UpdateIcon()
 				isChanging = false
 			end
 		end)
 	end
-	yButton:SetScript("OnClick", action == "TARGETMENU" and originalClick or function(self, _, down)
-		self:ApplyPressedStyle(down)
-	end)
-	yButton.SpecialActionIcon:SetAtlas(UnitExists("target") and "crosshair_inspect_32" or "crosshair_unableinspect_32")
+	widget:SetScript("OnClick", SteamControllerPadDB[button.id] == TARGET_MENU[1] and originalClicks[button.id]
+		or function(self, _, down) self:ApplyPressedStyle(down) end)
+	UpdateIcon()
 end
 
 -- The buttons and the option below cannot change in combat, so both wait for its end.
@@ -100,6 +110,9 @@ local function Apply()
 	ClearOverrideBindings(frame)
 	SetOverrideBinding(frame, true, SELECT_KEY, "TARGETMOUSEOVER")
 	for _, button in ipairs(BUTTONS) do
+		if button.onScreen then
+			SetOnScreenButton(button)
+		end
 		local action = SteamControllerPadDB[button.id]
 		if action == "TRAVEL" then
 			BindTravel(button.key)
@@ -107,7 +120,6 @@ local function Apply()
 			SetOverrideBinding(frame, true, button.key, action)
 		end
 	end
-	SetY(SteamControllerPadDB.y)
 	-- Once per account: with the option on, the click that follows a pad press also uses the target.
 	if not SteamControllerPadDB.leftClickCleared then
 		C_CVar.SetCVar(LEFT_CLICK_CVAR, "0")

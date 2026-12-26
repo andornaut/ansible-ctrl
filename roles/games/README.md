@@ -167,14 +167,15 @@ Two parts, for WoW's Gamepad (Alpha) mode. The `steam` tag installs a "WoW Forev
 based on its "Gamepad with Mouse Trackpad". The `lutris` tag installs the Steam Controller Pad addon, whose options are
 at `/scp`.
 
-| Control                       | Action                                                                         | Provided by                                           |
-| ----------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| Right pad                     | Moves the mouse. Tap or press for left click, twice for right                  | Layout                                                |
-| Right pad, on press           | Selects the unit under the pointer without waiting for a second press          | Ctrl+F11, bound by the addon                          |
-| Left pad                      | Swipe up or down for the mouse wheel (zoom)                                    | Layout                                                |
-| L4                            | Escape                                                                         | Layout                                                |
-| R4, L5, R5                    | Map, travel (mount, travel form or auto-run), bags. Set in the addon's options | Ctrl+F12, Shift+F11 and Shift+F12, bound by the addon |
-| Y without a trigger or bumper | Jump, instead of WoW's target menu. Set in the addon's options                 | Numpad *, sent with Y and bound by the addon          |
+| Control                       | Action                                                                                | Provided by                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Right pad                     | Moves the mouse. Tap or press for left click, twice for right                         | Layout                                                |
+| Right pad, on press           | Selects the unit under the pointer without waiting for a second press                 | Ctrl+F11, bound by the addon                          |
+| Left pad                      | Swipe up or down for the mouse wheel (zoom)                                           | Layout                                                |
+| L4                            | Escape                                                                                | Layout                                                |
+| R4, L5, R5                    | Map, travel (mount, travel form or auto-run), bags. Set in the addon's options        | Ctrl+F12, Shift+F11 and Shift+F12, bound by the addon |
+| A without a trigger or bumper | Selects the unit under the pointer, instead of WoW's jump. Set in the addon's options | `[`, sent with A and bound by the addon               |
+| Y without a trigger or bumper | Jump, instead of WoW's target menu. Set in the addon's options                        | Numpad *, sent with Y and bound by the addon          |
 
 The addon fills the gamepad bars from the normal action bars, which it never changes. The first eight abilities on each
 bar go to A, X, Y, B, then D-pad up, right, down, left. Empty buttons are skipped, so only the order matters.
