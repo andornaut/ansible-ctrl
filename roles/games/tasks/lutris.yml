@@ -285,14 +285,6 @@
       and games_lutris_wow.results | selectattr('stat.exists') | selectattr('item', 'equalto', '_forever_') | length > 0
       else '' }}
 
-# CLEANUP (added 2026-12-26): the addon's previous name. WoW loads both folders, and both addons
-# would fill the same bars. Delete once every host in the games group has converged.
-- name: Remove the addon under its previous name
-  ansible.builtin.file:
-    path: "{{ games_lutris_wow_addon_dir | dirname }}/SteamSkillMapper"
-    state: absent
-  when: games_lutris_wow_addon_dir | length > 0
-
 # rsync sets modes only after entering the directory, which one without its execute bit refuses.
 - name: Create the Gamepad Auto Bars addon directory
   ansible.builtin.file:

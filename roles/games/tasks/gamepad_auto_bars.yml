@@ -13,10 +13,3 @@
   until: games_gamepad_auto_bars_checkout is succeeded
   # A dry run compares the installed files with it, and nothing runs from it.
   check_mode: false
-
-# CLEANUP (added 2026-12-26): the checkout's previous name. Delete once every host in
-# the games group has converged.
-- name: Remove the checkout under its previous name
-  ansible.builtin.file:
-    path: "{{ games_user_home }}/.local/share/SteamSkillMapper"
-    state: absent
