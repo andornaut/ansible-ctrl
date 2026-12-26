@@ -1,0 +1,33 @@
+---
+# Pi Roam ignores changes below node_modules, so `pi-roam apply` keeps the old code: turning the
+# plugin off and on loads the new one without a server restart.
+- name: List the plugins of a running Pi Roam
+  ansible.builtin.command:
+    argv:
+      - "{{ dev_user_home }}/.local/bin/pi-roam"
+      - plugin
+      - list
+      - --json
+  register: dev_pi_roam_plugin_list
+  changed_when: false
+  # Not installed, or not running: it loads the new code at its next start.
+  failed_when: false
+  check_mode: false
+
+- name: Reload the Coordination Kit plugin
+  ansible.builtin.command:
+    argv:
+      - "{{ dev_user_home }}/.local/bin/pi-roam"
+      - plugin
+      - "{{ item }}"
+      - "{{ dev_pi_roam_kit_plugin }}"
+  loop:
+    - "off"
+    - "on"
+  changed_when: true
+  # A plugin the operator turned off stays off.
+  when:
+    - dev_pi_roam_plugin_list.rc | default(1) == 0
+    - >-
+      (dev_pi_roam_plugin_list.stdout | from_json).plugins
+      | selectattr('name', 'equalto', dev_pi_roam_kit_plugin) | selectattr('switch.on') | list | length > 0

@@ -48,8 +48,6 @@
       until: dev_agent_kit_download is succeeded
       check_mode: false
 
-    # --legacy-peer-deps: Workspace Kit names the other two as peers, which npm would look for
-    # in its registry, where they are not published.
     - name: Install the package of {{ dev_agent_kit }}
       ansible.builtin.command:
         argv:
@@ -58,11 +56,16 @@
           - --global
           - --prefix={{ dev_user_home }}/.local
           - --ignore-scripts
-          - --legacy-peer-deps
           - --no-audit
           - --no-fund
           - "{{ dev_agent_kit_tmp.path }}/{{ dev_agent_kit_archive }}"
       changed_when: true
+
+    - name: Load the new Coordination Kit plugin into a running Pi Roam
+      ansible.builtin.include_tasks: pi_roam_reload_kit.yml
+      when:
+        - dev_agent_kit == 'coordination-kit'
+        - dev_install_pi_roam | bool
   always:
     - name: Remove the temporary directory for {{ dev_agent_kit }}
       ansible.builtin.file:

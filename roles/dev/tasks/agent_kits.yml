@@ -21,6 +21,5 @@
       loop:
         - coordination-kit
         - delivery-kit
-        - workspace-kit
       loop_control:
         loop_var: dev_agent_kit
