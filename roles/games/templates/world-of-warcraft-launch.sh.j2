@@ -2,4 +2,12 @@
 # The desktop entry's Exec names this script alone: the prefix may hold spaces, and not every
 # launcher honours a quoted Exec argument. The prefix is this host's Battle.net prefix as Lutris
 # records it, rendered by the games role.
+{% if games_steam_controller_serial | length > 0 %}
+
+# Steam applies the controller layout. Started apart from the game, which neither waits for it
+# nor fails without it.
+if ! pgrep -u "$(id -u)" -x steam >/dev/null; then
+    systemd-run --user --quiet --collect flatpak run com.valvesoftware.Steam -silent >/dev/null 2>&1 || true
+fi
+{% endif %}
 exec {{ games_lutris_launcher_path | quote }} {{ games_lutris_wow_prefix | quote }} {{ games_lutris_app_id | quote }} {{ games_lutris_wow_slug | quote }}

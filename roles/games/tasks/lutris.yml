@@ -277,6 +277,22 @@
           WARNING: {{ ansible_failed_result.stderr | default(ansible_failed_result.msg, true) }}.
           Installed addons are unchanged until a re-run succeeds.
 
+- name: Name the Steam Skill Mapper addon directory
+  ansible.builtin.set_fact:
+    games_lutris_wow_addon_dir: >-
+      {{ games_lutris_wow_prefix ~ '/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/SteamSkillMapper'
+      if games_lutris_wow_prefix | length > 0
+      and games_lutris_wow.results | selectattr('stat.exists') | selectattr('item', 'equalto', '_forever_') | length > 0
+      else '' }}
+
+# rsync sets modes only after entering the directory, which one without its execute bit refuses.
+- name: Create the Steam Skill Mapper addon directory
+  ansible.builtin.file:
+    path: "{{ games_lutris_wow_addon_dir }}"
+    state: directory
+    mode: "0755"
+  when: games_lutris_wow_addon_dir | length > 0
+
 # The addon half of the Steam Controller layout: README.md, "Steam Controller". rsync rather than
 # copy, to remove files the addon no longer has. Its settings are under WTF/.
 - name: Install the Steam Skill Mapper addon
@@ -284,11 +300,8 @@
     argv: >-
       {{ ['rsync', '--recursive', '--checksum', '--delete', '--perms', '--chmod=D0755,F0644', '--itemize-changes']
          + (['--dry-run'] if ansible_check_mode else [])
-         + [games_steam_skill_mapper_dir ~ '/SteamSkillMapper/',
-            games_lutris_wow_prefix ~ '/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/SteamSkillMapper/'] }}
+         + [games_steam_skill_mapper_dir ~ '/SteamSkillMapper/', games_lutris_wow_addon_dir ~ '/'] }}
   register: games_steam_skill_mapper_addon
   changed_when: games_steam_skill_mapper_addon.stdout | length > 0
   check_mode: false
-  when:
-    - games_lutris_wow_prefix | length > 0
-    - games_lutris_wow.results | selectattr('stat.exists') | selectattr('item', 'equalto', '_forever_') | length > 0
+  when: games_lutris_wow_addon_dir | length > 0

@@ -171,13 +171,14 @@ mode. Its README describes the controls and options. The role installs both part
 | `steam`  | The "WoW Forever" controller layout, beside Steam's own templates                                             |
 | `lutris` | The addon, whose options are at `/ssm`. Files it no longer has are removed. Restart WoW after files are added |
 
-| Constraint   | Detail                                                                                                                                                               |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Selection    | Automatic for `games_steam_controller_serial` on an account that has not used that controller. Otherwise pick it in Steam under Settings, Controller, Desktop Layout |
-| First run    | Steam creates the directories, so sign in to Steam once before running the `steam` tag                                                                               |
-| Steam closed | Steam reads new layouts at startup. Restart it after a change                                                                                                        |
-| Tap timing   | A touch longer than 200 ms moves the mouse without clicking. A single click waits 250 ms for a second one                                                            |
-| Desktop use  | The Desktop Layout applies outside WoW too, so A is a gamepad button there instead of Enter                                                                          |
+| Constraint    | Detail                                                                                                                                                               |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Selection     | Automatic for `games_steam_controller_serial` on an account that has not used that controller. Otherwise pick it in Steam under Settings, Controller, Desktop Layout |
+| First run     | Steam creates the directories, so sign in to Steam once before running the `steam` tag                                                                               |
+| Steam running | Steam applies the layout, so the World of Warcraft entry starts it in the background where `games_steam_controller_serial` is set                                    |
+| Steam closed  | Steam reads new layouts at startup. Restart it after a change                                                                                                        |
+| Tap timing    | A touch longer than 200 ms moves the mouse without clicking. A single click waits 250 ms for a second one                                                            |
+| Desktop use   | The Desktop Layout applies outside WoW too, so A is a gamepad button there instead of Enter                                                                          |
 
 ## Handheld sync (Retroid Pocket Flip 2)
 
