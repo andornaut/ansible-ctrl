@@ -252,6 +252,24 @@
       changed_when: faramir_init is changed
       when: faramir_pi_roam_status.rc == 0
 
+    # apply exits 0 when a plugin does not build, and new sessions then run unguarded.
+    - name: Verify that Pi Roam loaded the guard
+      ansible.builtin.command:
+        argv:
+          - "{{ faramir_user_home }}/.local/bin/pi-roam"
+          - plugin
+          - list
+          - --json
+      register: faramir_pi_roam_plugins
+      changed_when: false
+      until: >-
+        faramir_pi_roam_plugins.rc == 0
+        and (faramir_pi_roam_plugins.stdout | from_json).plugins
+        | selectattr('name', 'equalto', 'faramir') | selectattr('state', 'equalto', 'loaded') | list | length > 0
+      retries: 5
+      delay: 2
+      when: faramir_pi_roam_status.rc == 0
+
 - name: Forget enrolments whose project directories are missing
   ansible.builtin.command:
     argv: >-
