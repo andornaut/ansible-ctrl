@@ -14,4 +14,7 @@ RUN apt-get update \
 WORKDIR /app
 RUN npm ci --omit=dev
 
+# The role runs it as its own account. This keeps a run without --user off root.
+USER 65534:65534
+
 ENTRYPOINT ["node", "/app/src/index.mjs"]
