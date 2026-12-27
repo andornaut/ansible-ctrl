@@ -1,4 +1,4 @@
-FROM node:26-slim
+FROM node:26.15.1-slim
 
 # poppler-utils extracts a PDF's text layer and rasterizes its scanned pages.
 ARG COMMIT
