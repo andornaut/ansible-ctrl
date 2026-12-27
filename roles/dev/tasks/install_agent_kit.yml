@@ -60,12 +60,6 @@
           - --no-fund
           - "{{ dev_agent_kit_tmp.path }}/{{ dev_agent_kit_archive }}"
       changed_when: true
-
-    - name: Load the new Coordination Kit plugin into a running Pi Roam
-      ansible.builtin.include_tasks: pi_roam_reload_kit.yml
-      when:
-        - dev_agent_kit == 'coordination-kit'
-        - dev_install_pi_roam | bool
   always:
     - name: Remove the temporary directory for {{ dev_agent_kit }}
       ansible.builtin.file:

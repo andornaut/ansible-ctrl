@@ -22,11 +22,6 @@
       register: dev_pi_roam_config_json
       when: dev_pi_roam_config_file.stat.exists
 
-    - name: Check for the Coordination Kit plugin
-      ansible.builtin.stat:
-        path: "{{ dev_pi_roam_kit_source }}/plugin.json"
-      register: dev_pi_roam_kit_file
-
     # A running server follows the file: it installs what is new and stops what is gone.
     # Plugins added in the app are in Pi Roam's own list, which this does not touch.
     - name: Write the Pi Roam configuration
@@ -35,7 +30,7 @@
         content: "{{ dev_pi_roam_config_current | combine({'plugins': {'sources': dev_pi_roam_sources}}, recursive=True) | to_nice_json }}\n"
         mode: "0600"
       vars:
-        dev_pi_roam_sources: "{{ dev_pi_roam_plugins + ([dev_pi_roam_kit_source] if dev_pi_roam_kit_file.stat.exists else []) }}"
+        dev_pi_roam_sources: "{{ dev_pi_roam_plugins + [dev_pi_roam_kit_source] }}"
         dev_pi_roam_config_current: >-
           {{ (dev_pi_roam_config_json.content | b64decode | from_json) if dev_pi_roam_config_file.stat.exists else {} }}
 
