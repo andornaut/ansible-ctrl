@@ -45,7 +45,7 @@ PLAYBOOK := bin/playbook.py
 FIRST_GOAL = $(or $(firstword $(MAKECMDGOALS)),$(.DEFAULT_GOAL))
 HELP_ECHO = $(if $(filter help,$(FIRST_GOAL)),echo,:)
 
-.PHONY: help clean check lint test requirements $(PLAYBOOKS)
+.PHONY: help clean check check-playbook lint test requirements $(PLAYBOOKS)
 
 PYTHON_IMAGE := python:$(shell cat .python-version)
 MARKDOWN_IMAGE := node:$(shell sed 's/^v//' .nvmrc)
@@ -66,6 +66,7 @@ help:
 	@$(HELP_ECHO) "  clean                 - Remove downloaded collections, lint tooling and the git hooks"
 	@$(HELP_ECHO) "  help                  - Show this help message"
 	@$(HELP_ECHO) "  check                 - Run lint and tests in isolated containers (default)"
+	@$(HELP_ECHO) "  check-playbook        - Apply CHECK_PLAYBOOK to the test inventory (CI only)"
 	@$(HELP_ECHO) "  requirements          - Install required Ansible collections"
 	@$(HELP_ECHO) "  lint                  - Run static checks in an isolated container"
 	@$(HELP_ECHO) "  test                  - Run unit and task-identity tests in an isolated container"
@@ -92,6 +93,11 @@ clean:
 
 check lint test:
 	@$(if $(filter $@,$(FIRST_GOAL)),tests/container/check-stock $@,:)
+
+# Playbook integration configures the disposable CI runner itself, so it uses the test inventory
+# on that host rather than the source-copy containers used by check, lint and test.
+check-playbook:
+	@tests/check.sh "$(CHECK_PLAYBOOK)"
 
 # A stamp, not a phony recipe, so a run that goes through make more than once installs the
 # galaxy content once.

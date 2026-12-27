@@ -114,4 +114,4 @@ jobs:
         env:
           PLAYBOOK: ${{ matrix.playbook }}
           github_token: ${{ github.token }}
-        run: tests/check.sh "${PLAYBOOK}"
+        run: make check-playbook CHECK_PLAYBOOK="${PLAYBOOK}"

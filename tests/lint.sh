@@ -158,8 +158,8 @@ check_dispatch() {
     PYTHONPATH=tests python3 -m unittest "${modules[@]}"
 }
 
-# The Node tools are pinned by package-lock.json and run out of node_modules/, which
-# tests/container/markdown installs, and a run outside the container installs on first use.
+# The Node tools are pinned by package-lock.json and run through the root npm scripts.
+# tests/container/markdown installs them, and a run outside the container installs on first use.
 # Never a bare `npx <tool>`: that fetches whatever version is current when nothing is
 # installed, so the local run would gate on a version no commit here names.
 require_node_modules() {
@@ -176,18 +176,18 @@ require_node_modules() {
     fi
 }
 
-# Passing no arguments leaves the file list to .markdownlint-cli2.yaml, so this and a
-# hand-run markdownlint-cli2 read one list.
+# Passing no arguments leaves the file list to .markdownlint-cli2.yaml, so the check and
+# `npm run markdown` read one list.
 check_markdown() {
     require_node_modules || return 1
-    node_modules/.bin/markdownlint-cli2
+    npm run markdown
 }
 
 # The commit hook formats staged files only, and can be skipped. .prettierignore and
 # .gitignore decide what is left out.
 check_format() {
     require_node_modules || return 1
-    node_modules/.bin/prettier --check .
+    npm run lint
 }
 
 main() {
