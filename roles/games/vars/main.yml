@@ -72,6 +72,13 @@ games_lutris_launcher_path: /usr/local/bin/lutris-launch-game
 games_lutris_wow_slug: world-of-warcraft
 games_lutris_wow_source_slug: battlenet
 
+# Wine offers the game the raw Steam Controller beside Steam's virtual one, so each button would
+# also act without the layout. It finds a controller through evdev or hidraw, and each name covers
+# one of them. The IDs are the cable, Bluetooth and the wireless puck. Steam's virtual one is 11FF.
+games_lutris_wow_env:
+  SDL_GAMECONTROLLER_IGNORE_DEVICES: 0x28de/0x1302,0x28de/0x1303,0x28de/0x1304
+  PROTON_DISABLE_HIDRAW: 0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
+
 # The game version directories under World of Warcraft/, each to the CurseForge
 # gameVersionTypeId that version's addon files are tagged with. games_lutris_wow_addons installs
 # into each one present.

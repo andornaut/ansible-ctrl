@@ -194,7 +194,8 @@
               'source_slug': games_lutris_wow_source_slug,
               'slug': games_lutris_wow_slug,
               'name': 'World of Warcraft',
-              'game': {'args': '--exec="launch ' ~ games_lutris_wow_family ~ '"'}} | to_json }}
+              'game': {'args': '--exec="launch ' ~ games_lutris_wow_family ~ '"'},
+              'env': games_lutris_wow_env if games_steam_controller_serial | length > 0 else {}} | to_json }}
       register: games_lutris_wow_register
       changed_when: games_lutris_wow_register.stdout | length > 0
 

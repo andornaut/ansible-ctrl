@@ -8,7 +8,8 @@ Reads LUTRIS_REGISTER_CONFIG, a JSON document:
      "source_slug": "battlenet",
      "slug": "world-of-warcraft",
      "name": "World of Warcraft",
-     "game": {"args": "--exec=\\"launch WoW\\""}}
+     "game": {"args": "--exec=\\"launch WoW\\""},
+     "env": {"PROTON_DISABLE_HIDRAW": "0x28DE/0x1304"}}
 
 `config_dir` holds `games/<slug>.yml` and `data_dir` holds `pga.db`. Lutris keeps them apart:
 the configuration directory is `~/.config/lutris` where that exists and `~/.local/share/lutris`
@@ -16,10 +17,11 @@ otherwise, and the database is in the latter either way, so the two are equal on
 must still be given separately.
 
 The target's configuration is the source's `game`, `system` and `wine` sections, with `game`
-overlaid by the `game` given, so the target shares the source's prefix, executable and runner
-settings and differs only where told to. A section the source leaves empty is not written, the
-client dropping an empty one itself. It is rewritten every run, so a runner change made to the
-source in the client follows, and a change made to the target's own entry does not survive.
+overlaid by the `game` given and `system.env` by `env`, so the target shares the source's
+prefix, executable and runner settings and differs only where told to. A section the source
+leaves empty is not written, the client dropping an empty one itself. It is rewritten every run,
+so a runner change made to the source in the client follows, and a change made to the target's
+own entry does not survive.
 
 The pga.db row is inserted once, with only the columns a launch reads, and re-aligned with the
 source's `directory`, `runner` and `platform` after that. Lutris reads the table at startup, so
@@ -60,6 +62,9 @@ def converge_config(games_dir, source, cfg):
         sys.exit(f"{source['configpath']}.yml, the configuration of {cfg['source_slug']!r}, is missing")
     desired = {section: dict(source_config[section]) for section in SECTIONS if source_config.get(section)}
     desired["game"] = {**desired.get("game", {}), **cfg["game"]}
+    if cfg["env"]:
+        system = desired.get("system", {})
+        desired["system"] = {**system, "env": {**(system.get("env") or {}), **cfg["env"]}}
     path = games_dir / f"{cfg['slug']}.yml"
     if read_config(path) != desired:
         # Through a temporary name, so an interrupted run leaves the old file rather than half of one.
