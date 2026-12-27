@@ -1,8 +1,54 @@
 ---
-# --ignore-scripts is upstream's own installer's flag: nothing in the dependency
-# tree needs a build step, and the install runs as root.
+- name: Require Node for Pi
+  become: true
+  become_user: "{{ dev_user }}"
+  block:
+    - name: Probe for npm
+      ansible.builtin.include_tasks: ../../base/tasks/require_tools.yml
+      vars:
+        require_tools:
+          - name: npm
+            probe: /usr/bin/npm --version
+            hint: "It comes from this role's javascript tag: make dev -- --tags javascript"
+
+# The installer puts Pi in ~/.pi/agent/install and links it in ~/.local/bin when that is on
+# PATH. The PATH below leaves out /usr/local/bin, because the installer would try to remove an
+# npm-managed Pi there without root. setsid takes away the terminal, on which the installer
+# would wait for a key.
 - name: Install Pi
-  ansible.builtin.include_tasks: install_global_npm.yml
+  ansible.builtin.include_tasks: install_user_cli.yml
   vars:
-    dev_npm_package: "@earendil-works/pi-coding-agent"
-    dev_npm_ignore_scripts: true
+    dev_cli_name: Pi
+    dev_cli_bin: pi
+    dev_cli_url: https://pi.dev/install.sh
+    dev_cli_shell: setsid --wait sh
+    dev_cli_env:
+      PATH: "{{ dev_user_home }}/.local/bin:/usr/bin:/bin"
+
+- name: Update Pi
+  ansible.builtin.command:
+    argv:
+      - setsid
+      - --wait
+      - "{{ dev_user_home }}/.local/bin/pi"
+      - update
+      - --self
+  register: dev_pi_update
+  changed_when: "'already up to date' not in dev_pi_update.stdout"
+  # The run that installed it has the latest.
+  when: dev_cli_stat.stat.exists
+  become: true
+  become_user: "{{ dev_user }}"
+  environment:
+    HOME: "{{ dev_user_home }}"
+    PATH: "{{ dev_user_home }}/.local/bin:/usr/bin:/bin"
+
+# CLEANUP (added 2026-12-27): drop this task once every host with the pi tag has run it. The
+# role installed Pi from npm for all accounts, and PATH order alone decides which pi runs.
+- name: Remove the npm-managed Pi
+  community.general.npm:
+    name: "@earendil-works/pi-coding-agent"
+    global: true
+    state: absent
+    executable: /usr/bin/npm
+  become: true
