@@ -6,13 +6,5 @@
       "short": "ansictrl",
       "workSync": true
     }
-  },
-  "launch": {
-    "mode": "bypass",
-    "harnesses": {
-      "claude": {
-        "remoteControl": true
-      }
-    }
   }
 }
