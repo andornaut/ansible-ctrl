@@ -34,11 +34,12 @@ faramir_blocked_paths: >-
      + faramir_blocked_system_paths
      + faramir_btrfs_snapshot_paths }}
 
-# Assets hang off the tag itself, so faramir_release_tag is enough and nothing has to be
-# resolved through the API first. The archive and the checksums.txt it is verified against
-# both come from here, so both are read from the one release.
+# GitHub serves the assets of a tag and of the latest release at fixed URLs, so nothing has
+# to be resolved through the API first. The archive and the checksums.txt it is verified
+# against both come from here.
 faramir_release_url: >-
-  https://github.com/andornaut/faramir/releases/download/{{ faramir_release_tag }}
+  https://github.com/andornaut/faramir/releases/{{
+  'latest/download' if faramir_release_tag == 'latest' else 'download/' ~ faramir_release_tag }}
 
 # goreleaser's names rather than Debian's: x86_64 kept, aarch64 to arm64. Same
 # mapping as base_arch, which reads assets from the same CI.

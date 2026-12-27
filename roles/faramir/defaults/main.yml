@@ -7,7 +7,7 @@ faramir_controller_host: >-
      if (groups['faramir_controller'] | default([])) | length == 1
      else '' }}
 
-faramir_release_tag: dev
+faramir_release_tag: latest
 
 # The operator's login account, which owns the working tree and which the agent runs as.
 # Never created here.
