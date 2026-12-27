@@ -91,7 +91,7 @@ jobs:
       # The ansible-core pinned there, so this job runs the playbooks under the version the
       # lint gate checks them against.
       - name: Install Ansible
-        run: pip install -r requirements-dev.txt
+        run: make prepare-playbook
 
       - name: Install Ansible collections
         run: ansible-galaxy collection install -r requirements.yml
