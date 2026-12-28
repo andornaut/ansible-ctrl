@@ -14,6 +14,8 @@
       - rsync
       # udev rules for gamepads.
       - steam-devices
+      # gamepad_auto_bars.yml and retroarch.yml extract .zip archives with it.
+      - unzip
       # xwininfo, which files/lutris-launch-game.py and files/minecraft-bedrock-launch.sh ask
       # gamescope's nested X server whether the game has a window yet.
       - x11-utils

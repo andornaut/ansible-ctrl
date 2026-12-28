@@ -165,7 +165,7 @@ publishes for that version.
 ## Steam Controller
 
 [Gamepad Auto Bars](https://github.com/andornaut/GamepadAutoBars) covers World of Warcraft Forever's Gamepad (Alpha)
-mode. Its README describes the controls and options. The role installs both parts from its `main` branch:
+mode. Its README describes the controls and options. Each run installs both parts from its latest release:
 
 | Tag      | Part                                                                                                                                                                         |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

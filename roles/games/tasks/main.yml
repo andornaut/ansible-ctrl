@@ -118,23 +118,32 @@
   become_user: "{{ games_user }}"
   tags: heroic
 
-- name: Fetch Gamepad Auto Bars
-  ansible.builtin.import_tasks: gamepad_auto_bars.yml
+# One block, so that the release files last until both launchers have installed their half.
+- name: Configure Steam and Lutris
   become: true
   become_user: "{{ games_user }}"
-  tags: [steam, lutris]
+  block:
+    - name: Fetch Gamepad Auto Bars
+      ansible.builtin.import_tasks: gamepad_auto_bars.yml
+      tags: [steam, lutris]
 
-- name: Configure Steam
-  ansible.builtin.import_tasks: steam.yml
-  become: true
-  become_user: "{{ games_user }}"
-  tags: steam
+    - name: Configure Steam
+      ansible.builtin.import_tasks: steam.yml
+      tags: steam
 
-- name: Configure Lutris
-  ansible.builtin.import_tasks: lutris.yml
-  become: true
-  become_user: "{{ games_user }}"
-  tags: lutris
+    - name: Configure Lutris
+      ansible.builtin.import_tasks: lutris.yml
+      tags: lutris
+  always:
+    - name: Remove the temporary directory for Gamepad Auto Bars
+      ansible.builtin.file:
+        path: "{{ games_gamepad_auto_bars_tmp.path }}"
+        state: absent
+      when: games_gamepad_auto_bars_tmp.path is defined
+      changed_when: false
+      # check_mode: false with the tempfile, or every --check leaks its directory into /tmp.
+      check_mode: false
+      tags: [steam, lutris]
 
 - name: Configure RetroArch
   ansible.builtin.import_tasks: retroarch.yml

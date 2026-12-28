@@ -301,7 +301,7 @@
     argv: >-
       {{ ['rsync', '--recursive', '--checksum', '--delete', '--perms', '--chmod=D0755,F0644', '--itemize-changes']
          + (['--dry-run'] if ansible_check_mode else [])
-         + [games_gamepad_auto_bars_dir ~ '/GamepadAutoBars/', games_lutris_wow_addon_dir ~ '/'] }}
+         + [games_gamepad_auto_bars_dir ~ '/', games_lutris_wow_addon_dir ~ '/'] }}
   register: games_gamepad_auto_bars_addon
   changed_when: games_gamepad_auto_bars_addon.stdout | length > 0
   check_mode: false
