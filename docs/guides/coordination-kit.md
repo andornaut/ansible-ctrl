@@ -9,7 +9,7 @@ worktrees.
 ```sh
 root="$(pwd -P)"
 ck() {
-    node "$root/node_modules/@andornaut/coordination-kit/dist/cli.js" --root "$root" "$@"
+    node "$root/node_modules/@andornaut/coordination-kit/dist/cli.js" --workspace "$root" "$@"
 }
 ck --version
 ck session join ansible-ctrl
