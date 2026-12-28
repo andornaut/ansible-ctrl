@@ -1,0 +1,48 @@
+---
+# One addon of games_wow_own_addons: wow_own_addons.yml.
+- name: Get the latest release of {{ games_wow_own_addon }}
+  ansible.builtin.include_tasks: ../../base/tasks/get_latest_release.yml
+  vars:
+    release_repo: "andornaut/{{ games_wow_own_addon }}"
+    release_fact: games_wow_own_addon_release
+
+- name: Download {{ games_wow_own_addon }}
+  vars:
+    games_wow_own_addon_asset_name: >-
+      {{ games_wow_own_addon }}-{{ games_wow_own_addon_release.tag_name | regex_replace('^v', '') }}.zip
+    games_wow_own_addon_assets: >-
+      {{ games_wow_own_addon_release.assets
+         | selectattr('name', 'equalto', games_wow_own_addon_asset_name) | list }}
+  block:
+    - name: Require a verifiable release asset of {{ games_wow_own_addon }}
+      ansible.builtin.assert:
+        that:
+          - games_wow_own_addon_assets | length > 0
+          - (games_wow_own_addon_assets[0].digest | default('') or '') is match('sha256:')
+        fail_msg: >-
+          {{ games_wow_own_addon_release.tag_name }} of andornaut/{{ games_wow_own_addon }}
+          {{ ('carries no SHA-256 digest for ' ~ games_wow_own_addon_asset_name)
+          if games_wow_own_addon_assets | length > 0
+          else ('publishes no asset named ' ~ games_wow_own_addon_asset_name) }}.
+        quiet: true
+
+    - name: Download the archive of {{ games_wow_own_addon }}
+      ansible.builtin.get_url:
+        url: "{{ games_wow_own_addon_assets[0].browser_download_url }}"
+        dest: "{{ games_wow_own_addons_tmp.path }}/{{ games_wow_own_addon_asset_name }}"
+        checksum: "{{ games_wow_own_addon_assets[0].digest }}"
+        mode: "0644"
+      register: games_wow_own_addon_download
+      retries: 3
+      delay: 5
+      until: games_wow_own_addon_download is succeeded
+      changed_when: false
+      check_mode: false
+
+    - name: Extract the archive of {{ games_wow_own_addon }}
+      ansible.builtin.unarchive:
+        src: "{{ games_wow_own_addons_tmp.path }}/{{ games_wow_own_addon_asset_name }}"
+        dest: "{{ games_wow_own_addons_tmp.path }}"
+        remote_src: true
+      changed_when: false
+      check_mode: false

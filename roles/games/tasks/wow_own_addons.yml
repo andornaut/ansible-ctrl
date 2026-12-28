@@ -1,0 +1,21 @@
+---
+# steam.yml installs what this extracts, and main.yml removes the temporary directory after it.
+# Extracted in check mode too, so --check has files to compare the installed ones with.
+- name: Create a temporary directory for the World of Warcraft addon releases
+  ansible.builtin.tempfile:
+    state: directory
+  register: games_wow_own_addons_tmp
+  changed_when: false
+  check_mode: false
+
+- name: Fetch the World of Warcraft addon releases
+  ansible.builtin.include_tasks: wow_own_addon.yml
+  loop: "{{ games_wow_own_addons }}"
+  loop_control:
+    loop_var: games_wow_own_addon
+
+# CLEANUP (added 2026-12-27): delete once every host of the desktop group has run this.
+- name: Remove the Gamepad Auto Bars checkout
+  ansible.builtin.file:
+    path: "{{ games_user_home }}/.local/share/GamepadAutoBars"
+    state: absent

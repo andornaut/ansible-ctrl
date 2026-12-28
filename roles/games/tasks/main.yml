@@ -36,7 +36,7 @@
       `xrandr --current` names, or set games_gamescope_enabled to false.
     success_msg: 'games_gamescope_resolution "{{ games_gamescope_resolution }}" is set'
   when: games_gamescope_enabled | bool
-  tags: [lutris, bedrock]
+  tags: [lutris, bedrock, steam]
 
 # games_user_home and every path built from it index this.
 - name: Look up games_user home directory
@@ -96,7 +96,7 @@
   ansible.builtin.import_tasks: gamescope-wrapper.yml
   become: true
   become_user: "{{ games_user }}"
-  tags: [bedrock, lutris]
+  tags: [bedrock, lutris, steam]
 
 # After flatpak.yml, whose flathub remote resolves the runtime.
 - name: Install BedrockOnLinux
@@ -118,32 +118,34 @@
   become_user: "{{ games_user }}"
   tags: heroic
 
-# One block, so that the release files last until both launchers have installed their half.
-- name: Configure Steam and Lutris
+# One block, so that the addon releases last until steam.yml has installed them.
+- name: Configure Steam
   become: true
   become_user: "{{ games_user }}"
   block:
-    - name: Fetch Gamepad Auto Bars
-      ansible.builtin.import_tasks: gamepad_auto_bars.yml
-      tags: [steam, lutris]
-
-    - name: Configure Steam
-      ansible.builtin.import_tasks: steam.yml
+    - name: Fetch the World of Warcraft addon releases
+      ansible.builtin.import_tasks: wow_own_addons.yml
       tags: steam
 
-    - name: Configure Lutris
-      ansible.builtin.import_tasks: lutris.yml
-      tags: lutris
+    - name: Set up World of Warcraft and its controller layout
+      ansible.builtin.import_tasks: steam.yml
+      tags: steam
   always:
-    - name: Remove the temporary directory for Gamepad Auto Bars
+    - name: Remove the temporary directory for the World of Warcraft addon releases
       ansible.builtin.file:
-        path: "{{ games_gamepad_auto_bars_tmp.path }}"
+        path: "{{ games_wow_own_addons_tmp.path }}"
         state: absent
-      when: games_gamepad_auto_bars_tmp.path is defined
+      when: games_wow_own_addons_tmp.path is defined
       changed_when: false
       # check_mode: false with the tempfile, or every --check leaks its directory into /tmp.
       check_mode: false
-      tags: [steam, lutris]
+      tags: steam
+
+- name: Configure Lutris
+  ansible.builtin.import_tasks: lutris.yml
+  become: true
+  become_user: "{{ games_user }}"
+  tags: lutris
 
 - name: Configure RetroArch
   ansible.builtin.import_tasks: retroarch.yml

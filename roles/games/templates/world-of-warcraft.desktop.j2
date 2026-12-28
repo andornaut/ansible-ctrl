@@ -2,9 +2,9 @@
 Type=Application
 Name=World of Warcraft
 GenericName=World of Warcraft
-Comment=Launch World of Warcraft through Lutris without opening the Lutris window
-Exec={{ games_lutris_wow_launch_script }}
-Icon=lutris_{{ games_lutris_wow_slug }}
+Comment=Play World of Warcraft through Steam
+Exec=flatpak run {{ games_steam_app_id }} -silent steam://rungameid/{{ games_wow_steam_id * 4294967296 + 33554432 }}
+Icon=world-of-warcraft
 Terminal=false
 Categories=Game;RolePlaying;
 Keywords=wow;warcraft;blizzard;battle.net;

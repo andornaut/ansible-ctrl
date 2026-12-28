@@ -1,26 +1,26 @@
 # Helper scripts
 
-The role calls the RetroArch and Lutris helpers from `../tasks/retroarch.yml` and `../tasks/lutris.yml`.
+The role calls the RetroArch, Lutris and Steam helpers from `../tasks/retroarch.yml`, `../tasks/lutris.yml` and
+`../tasks/steam.yml`.
 To debug one stage, run its helper directly. Each module docstring documents the inputs.
 
-| Script                            | Purpose                                                                                          | Input                                                                         |
-| --------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| `retroarch-probe-cores.py`        | Reports each installed core's `library_name` and extensions as JSON                              | Cores directory                                                               |
-| `retroarch-generate-playlists.py` | Regenerates the `.lpl` playlists from the ROM library                                            | `RETROARCH_GENERATOR_CONFIG`                                                  |
-| `retroarch-fetch-thumbnails.py`   | Fills the shared thumbnail cache from [thumbnails.libretro.com](https://thumbnails.libretro.com) | `RETROARCH_THUMBNAILS_CONFIG`                                                 |
-| `gen-fbneo-arcade-names.py`       | Regenerates the committed `fbneo-arcade-names.json`. Run by hand when fbneo adds games           | None. Needs network access                                                    |
-| `3ds-intake.py`                   | Checks a 3DS image against No-Intro, and decrypts a card image or CIA into a `.3ds`. Run by hand | An image. Decryption reads `~/.3ds/aes_keys.txt`, and `seeddb.bin` beside it  |
-| `lutris-game-prefix.py`           | Prints a Lutris game's wine prefix                                                               | `LUTRIS_PREFIX_CONFIG`                                                        |
-| `lutris-register-game.py`         | Registers a Lutris game derived from another game's configuration                                | `LUTRIS_REGISTER_CONFIG`                                                      |
-| `lutris-unset-game-env.py`        | Removes environment variables from each Lutris game's own `system.env`                           | `LUTRIS_UNSET_ENV_CONFIG`                                                     |
-| `lutris-launch-game.py`           | Clears a stale wine prefix, then launches the Lutris game                                        | Wine prefix, flatpak application ID, Lutris slug and an optional display name |
-| `wow-install-addons.py`           | Installs each World of Warcraft addon's newest CurseForge release into every game version        | `WOW_ADDONS_CONFIG`                                                           |
+| Script                            | Purpose                                                                                          | Input                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `retroarch-probe-cores.py`        | Reports each installed core's `library_name` and extensions as JSON                              | Cores directory                                                              |
+| `retroarch-generate-playlists.py` | Regenerates the `.lpl` playlists from the ROM library                                            | `RETROARCH_GENERATOR_CONFIG`                                                 |
+| `retroarch-fetch-thumbnails.py`   | Fills the shared thumbnail cache from [thumbnails.libretro.com](https://thumbnails.libretro.com) | `RETROARCH_THUMBNAILS_CONFIG`                                                |
+| `gen-fbneo-arcade-names.py`       | Regenerates the committed `fbneo-arcade-names.json`. Run by hand when fbneo adds games           | None. Needs network access                                                   |
+| `3ds-intake.py`                   | Checks a 3DS image against No-Intro, and decrypts a card image or CIA into a `.3ds`. Run by hand | An image. Decryption reads `~/.3ds/aes_keys.txt`, and `seeddb.bin` beside it |
+| `lutris-unset-game-env.py`        | Removes environment variables from each Lutris game's own `system.env`                           | `LUTRIS_UNSET_ENV_CONFIG`                                                    |
+| `steam-register-game.py`          | Registers a program as a non-Steam game and chooses its controller layout                        | `STEAM_REGISTER_CONFIG`                                                      |
+| `steam-tune-layout.py`            | Applies personal settings to a Steam controller layout                                           | `STEAM_TUNE_CONFIG`                                                          |
+| `wow-install-addons.py`           | Installs each World of Warcraft addon's newest CurseForge release into every game version        | `WOW_ADDONS_CONFIG`                                                          |
 
-| Constraint                | Detail                                                                                                                                                            |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RetroArch order           | Probe cores, generate playlists, then fetch thumbnails.                                                                                                           |
-| Writes to the ROM library | Only the thumbnail fetcher. Run it on the host whose mount is writable                                                                                            |
-| Run inside the sandbox    | The probe and the three Lutris config scripts run inside their flatpak with `flatpak run --command=python3`. The launcher and the addon installer run on the host |
+| Constraint                | Detail                                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| RetroArch order           | Probe cores, generate playlists, then fetch thumbnails.                                                                   |
+| Writes to the ROM library | Only the thumbnail fetcher. Run it on the host whose mount is writable                                                    |
+| Run inside the sandbox    | The probe and the Lutris script run inside their flatpak with `flatpak run --command=python3`. The others run on the host |
 
 ## RetroArch
 
@@ -51,22 +51,6 @@ RETROARCH_THUMBNAILS_CONFIG=$(cat <<JSON
 {"playlist_dir": "$config/playlists", "thumbnails_dir": "/media/nas/games/_Thumbnails"}
 JSON
 ) ./retroarch-fetch-thumbnails.py
-```
-
-## Lutris
-
-```bash
-lutris=$HOME/.var/app/net.lutris.Lutris/data/lutris
-
-LUTRIS_PREFIX_CONFIG='{"config_dir": "'"$lutris"'", "data_dir": "'"$lutris"'", "slug": "battlenet"}' \
-  flatpak run --command=python3 net.lutris.Lutris - < lutris-game-prefix.py
-
-LUTRIS_REGISTER_CONFIG='{"config_dir": "'"$lutris"'", "data_dir": "'"$lutris"'",
-  "source_slug": "battlenet", "slug": "world-of-warcraft", "name": "World of Warcraft",
-  "game": {"args": "--exec=\"launch WoW\""}}' \
-  flatpak run --command=python3 net.lutris.Lutris - < lutris-register-game.py
-
-./lutris-launch-game.py "$HOME/.local/games/Lutris/battlenet" net.lutris.Lutris world-of-warcraft
 ```
 
 ## 3DS intake

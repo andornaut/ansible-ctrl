@@ -32,10 +32,13 @@ games_heroic_app_id: com.heroicgameslauncher.hgl
 games_heroic_config_file: "{{ games_user_home }}/.var/app/{{ games_heroic_app_id }}/config/heroic/config.json"
 
 # tasks/steam.yml installs the layout under this name, which Steam lists by its title.
-games_steam_dir: "{{ games_user_home }}/.var/app/com.valvesoftware.Steam/.local/share/Steam"
-games_steam_controller_layout: controller_neptune_wow_forever.vdf
-# The addon's directory in the release that tasks/gamepad_auto_bars.yml extracts.
-games_gamepad_auto_bars_dir: "{{ games_gamepad_auto_bars_tmp.path }}/GamepadAutoBars"
+games_steam_app_id: com.valvesoftware.Steam
+games_steam_dir: "{{ games_user_home }}/.var/app/{{ games_steam_app_id }}/.local/share/Steam"
+games_steam_controller_layout: controller_neptune_steam_controller_companion.vdf
+# CLEANUP (added 2026-12-28): the name and Desktop Layout selection it had before. Delete with
+# the file itself, once every host of the desktop group with a controller has run this.
+games_steam_controller_retired_layouts:
+  - controller_neptune_wow_forever.vdf
 
 # Installed by tasks/bedrock.yml from its release bundle, so not in games_flatpak_apps.
 games_bedrock_app_id: io.github.wyze3306.BedrockOnLinux
@@ -63,29 +66,58 @@ games_lutris_app_id: net.lutris.Lutris
 games_lutris_config_dir: "{{ games_user_home }}/.var/app/{{ games_lutris_app_id }}/config/lutris"
 games_lutris_data_dir: "{{ games_user_home }}/.var/app/{{ games_lutris_app_id }}/data/lutris"
 
-# The launcher the World of Warcraft desktop entry runs in place of `flatpak run`, so a prefix an
-# earlier session left running is torn down first. Lutris's own entries do not go through it.
-# See files/lutris-launch-game.py.
-games_lutris_launcher_path: /usr/local/bin/lutris-launch-game
-
-# World of Warcraft, registered by tasks/lutris.yml as its own Lutris game where Battle.net's
-# prefix holds it. The slug is lutris.net's, which is where the icon comes from.
-games_lutris_wow_slug: world-of-warcraft
-games_lutris_wow_source_slug: battlenet
-
-# Wine offers the game the raw Steam Controller beside Steam's virtual one, so each button would
-# also act without the layout. It finds a controller through evdev or hidraw, and each name covers
-# one of them. The IDs are the cable, Bluetooth and the wireless puck. Steam's virtual one is 11FF.
-# SDL ignores a virtual one that appears while the game runs unless the last name allows it.
-games_lutris_wow_env:
-  SDL_GAMECONTROLLER_IGNORE_DEVICES: 0x28de/0x1302,0x28de/0x1303,0x28de/0x1304
-  PROTON_DISABLE_HIDRAW: 0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
-  SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD: "1"
+# World of Warcraft as a non-Steam game: tasks/steam.yml. The ID is ours to choose, with the top
+# bit set as in Steam's own. Changing it orphans the entry and its layout.
+games_wow_dir: "{{ games_wow_prefix }}/drive_c/Program Files (x86)/World of Warcraft"
+games_wow_installed: "{{ games_wow_installs.results | selectattr('stat.exists') | length > 0 }}"
+games_wow_steam_id: 3123456789
+# Blizzard's own artwork, from the game's page, cropped by its image server to the sizes Steam uses.
+# The names are Steam's suffixes to the entry's ID: portrait cover, wide cover, background and logo.
+games_wow_art_url: https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec
+games_wow_art_picture: "{{ games_wow_art_url }}/blt4d412035d16da095/6af672ee2d5d9e18597285e6/masthead-art.jpg"
+games_wow_art_logo: blt527dd61848a757c7/6aa3316cad92093ee45628fd/camelot-logo-gamepage.png
+games_wow_art_overlay: "format=jpg&quality=90&overlay=/v3/assets/{{ games_wow_art_url | basename }}/{{ games_wow_art_logo }}"
+games_wow_artwork:
+  - name: p.jpg
+    url: "{{ games_wow_art_picture }}?width=600&height=900&fit=crop&{{ games_wow_art_overlay }}&overlay-width=85p&overlay-align=top"
+  - name: .jpg
+    url: "{{ games_wow_art_picture }}?width=920&height=430&fit=crop&{{ games_wow_art_overlay }}&overlay-width=40p"
+  - name: _hero.jpg
+    url: "{{ games_wow_art_picture }}?width=1920&height=620&fit=crop&format=jpg&quality=90"
+  - name: _logo.png
+    url: "{{ games_wow_art_url }}/{{ games_wow_art_logo }}"
+games_wow_logo_position:
+  pinnedPosition: BottomLeft
+  nWidthPct: 40
+  nHeightPct: 80
+games_wow_icon_dir: "{{ games_user_home }}/.local/share/icons/hicolor/128x128/apps"
+# Steam starts Battle.net, and runs it and the game with the Proton it picks itself. The data path
+# keeps the existing prefix, and PROTON_DISABLE_HIDRAW hides the controller itself from the game,
+# which would otherwise see it beside Steam's virtual one: the IDs are the cable, Bluetooth and
+# the wireless puck. Steam sets the SDL half of that. No --exec: Battle.net ignores it.
+games_wow_launcher: "{{ games_wow_prefix }}/drive_c/Program Files (x86)/Battle.net/Battle.net Launcher.exe"
+games_wow_launch_options: >-
+  {{ (['STEAM_COMPAT_DATA_PATH=' ~ games_wow_prefix | quote]
+      + (['PROTON_DISABLE_HIDRAW=0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304']
+         if games_steam_controller_serial | length > 0 else [])
+      + (['XKB_DEFAULT_OPTIONS=' ~ games_gamescope_xkb_options, games_gamescope_helper_dir ~ '/gamescope',
+          '-w', games_gamescope_resolution.split('x')[0], '-h', games_gamescope_resolution.split('x')[1],
+          '-W', games_gamescope_resolution.split('x')[0], '-H', games_gamescope_resolution.split('x')[1], '-f', '--']
+         if games_gamescope_enabled | bool else [])
+      + ['%command%']) | join(' ') }}
+# Our own addons, each a repository of the same name whose releases carry <name>-<version>.zip.
+# For World of Warcraft Forever only.
+games_wow_own_addons: [GamepadAutoBars, SteamControllerCompanion]
+games_wow_forever_installed: >-
+  {{ games_wow_installs.results | selectattr('stat.exists') | selectattr('item', 'equalto', '_forever_') | length > 0 }}
+games_wow_session_env:
+  XDG_RUNTIME_DIR: "/run/user/{{ games_user_uid }}"
+  DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ games_user_uid }}/bus"
 
 # The game version directories under World of Warcraft/, each to the CurseForge
-# gameVersionTypeId that version's addon files are tagged with. games_lutris_wow_addons installs
+# gameVersionTypeId that version's addon files are tagged with. games_wow_addons installs
 # into each one present.
-games_lutris_wow_flavors:
+games_wow_flavors:
   _retail_: 517
   # Mists of Pandaria Classic.
   _classic_: 79434
@@ -627,6 +659,9 @@ games_flatpak_overrides:
     # Close quits rather than hiding in the tray. Steam exposes no setting for this on
     # Linux (steam-for-linux#3083, #4843), and some clients ignore it (#5307).
     - --env=STEAM_FRAME_FORCE_CLOSE=1
+    # World of Warcraft: its prefix, and the gamescope wrapper.
+    - "--filesystem={{ games_wow_prefix }}"
+    - "--filesystem={{ games_gamescope_helper_dir }}:ro"
   org.DolphinEmu.dolphin-emu:
     # dolphin-tool writes the converted .rvz beside its source, and the flatpak's
     # blanket host:ro grant cannot. This opens that one directory and no more.

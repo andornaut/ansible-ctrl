@@ -20,9 +20,9 @@ games_gamemode_users:
 # display-mode changes off the desktop compositor, which can composite a recreated window
 # as a blank surface.
 #
-# Reaches Lutris games, through system.yml, and Minecraft (Bedrock), through BedrockOnLinux's
-# flatpak override, both running a gamescope wrapper on their sandbox PATH that README.md
-# describes. Steam and Heroic games are not covered.
+# Reaches Lutris games, through system.yml, Minecraft (Bedrock), through BedrockOnLinux's
+# flatpak override, and World of Warcraft, through its launch options, all running the gamescope
+# wrapper that README.md describes. Other Steam games and Heroic games are not covered.
 #
 # The cost is a nested compositing step, so roughly a frame of latency, and an overlay or a
 # screen recorder outside gamescope sees its window rather than the game.
@@ -77,16 +77,16 @@ games_heroic_dir: "{{ games_user_home }}/.local/games/Heroic"
 # tasks/lutris.yml. No override needed: the flatpak already has `home` access.
 games_lutris_dir: "{{ games_user_home }}/.local/games/Lutris"
 
-# The game family the World of Warcraft entry asks Battle.net for: WoWF is World of Warcraft
-# Forever, WoW is retail. The client's version selector still offers the others.
-games_lutris_wow_family: WoWF
+# The wine prefix Battle.net and World of Warcraft are installed in. tasks/steam.yml starts the
+# game from it through Steam.
+games_wow_prefix: "{{ games_lutris_dir }}/battlenet"
 
 # World of Warcraft addons, kept at their newest CurseForge release in every game version
-# Battle.net's prefix holds and the addon publishes for. `curseforge_id` is the "Project ID" on
+# games_wow_prefix holds and the addon publishes for. `curseforge_id` is the "Project ID" on
 # the addon's curseforge.com page; `name` labels its marker file and output line, and renaming
 # it orphans the marker. An addon dropped from the list stays installed: remove it in game or
 # by hand.
-games_lutris_wow_addons:
+games_wow_addons:
   - name: auctionator
     curseforge_id: 6124
   - name: baganator
@@ -121,9 +121,15 @@ games_lutris_wow_addons:
 # before the machine suspends.
 games_heroic_token_refresh_interval: "3h"
 
-# The serial of a Steam Controller whose Desktop Layout starts as "WoW Forever". Empty installs
-# the layout without selecting it. A layout already picked in Steam is kept.
+# The serial of a Steam Controller that starts with our layout in World of Warcraft.
+# Empty installs the layout without selecting it. A layout already picked in Steam is kept.
 games_steam_controller_serial: ""
+
+# Personal settings for that layout, applied over the released one on each run, by the names and
+# string values the layout file uses: `activators` for every button, tap and scroll step,
+# `pad_clicks` for the presses of both pads, and `modes` for the groups of a mode. Example:
+# {activators: {haptic_intensity: "0"}, modes: {absolute_mouse: {trackball: "0"}}}
+games_steam_controller_tuning: {}
 
 # The sandboxes cannot see the host's cursor theme and draw the pointer at the wrong size.
 # Duplicates desktop_cursor_theme, this role depending on no other.

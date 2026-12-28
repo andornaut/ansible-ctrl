@@ -12,18 +12,18 @@ make games -- --tags retroarch
 
 ## Tags
 
-| Tag         | Description                                                                                                                                               |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| app-entries | Desktop entry overrides from `games_app_entry_overrides`, as in the [desktop](../desktop/README.md) role                                                  |
-| apt         | Native gaming packages                                                                                                                                    |
-| bedrock     | Minecraft Bedrock launcher and its desktop entry: [Minecraft (Bedrock)](#minecraft-bedrock)                                                               |
-| flatpak     | The flatpak package, flathub remote, applications (updated to the latest release each run), extensions and overrides                                      |
-| gamemode    | `/etc/gamemode.ini` and `gamemode` group membership: [GameMode](#gamemode)                                                                                |
-| heroic      | Heroic install path and the store token-refresh timer                                                                                                     |
-| lutris      | Lutris default install path, gamescope settings, `DXVK_HUD=0` for every game, the launcher, the World of Warcraft entry and its addons: [Lutris](#lutris) |
-| retroarch   | Libretro cores, BIOS, settings, per-core overrides, playlists and thumbnails: [RetroArch](#retroarch)                                                     |
-| retroid     | `syncretroid`, the handheld sync command, installed on the controller: [Handheld sync](#handheld-sync-retroid-pocket-flip-2)                              |
-| steam       | The Steam Controller layout for World of Warcraft Forever: [Steam Controller](#steam-controller)                                                          |
+| Tag         | Description                                                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| app-entries | Desktop entry overrides from `games_app_entry_overrides`, as in the [desktop](../desktop/README.md) role                     |
+| apt         | Native gaming packages                                                                                                       |
+| bedrock     | Minecraft Bedrock launcher and its desktop entry: [Minecraft (Bedrock)](#minecraft-bedrock)                                  |
+| flatpak     | The flatpak package, flathub remote, applications (updated to the latest release each run), extensions and overrides         |
+| gamemode    | `/etc/gamemode.ini` and `gamemode` group membership: [GameMode](#gamemode)                                                   |
+| heroic      | Heroic install path and the store token-refresh timer                                                                        |
+| lutris      | Lutris default install path, gamescope settings and `DXVK_HUD=0` for every game                                              |
+| retroarch   | Libretro cores, BIOS, settings, per-core overrides, playlists and thumbnails: [RetroArch](#retroarch)                        |
+| retroid     | `syncretroid`, the handheld sync command, installed on the controller: [Handheld sync](#handheld-sync-retroid-pocket-flip-2) |
+| steam       | World of Warcraft as a Steam game, its addons and its Steam Controller layout: [World of Warcraft](#world-of-warcraft)       |
 
 ## Variables
 
@@ -42,28 +42,25 @@ Site data the role cannot detect. The play asserts each one, because a wrong val
 
 ## Installed files
 
-| Path                                                            | Purpose                                                                          |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `/etc/gamemode.ini`                                             | GameMode settings                                                                |
-| `/etc/udev/rules.d/70-ansible-role-games-retroarch-input.rules` | Mouse and keyboard read access for RetroArch                                     |
-| `/etc/modules-load.d/ntsync.conf`                               | Loads `ntsync` at boot where the kernel ships it                                 |
-| `/usr/local/bin/lutris-launch-game`                             | Lutris game launcher, [files/lutris-launch-game.py](files/lutris-launch-game.py) |
-| `/usr/local/bin/syncretroid`                                    | Handheld sync wrapper, on the controller                                         |
-| `~/.local/bin/world-of-warcraft-launch.sh`                      | World of Warcraft desktop entry's command                                        |
-| `~/.local/bin/minecraft-bedrock-launch.sh`                      | Launches Minecraft (Bedrock), or focuses its window if already running           |
-| `~/.local/bin/heroic-refresh-tokens`                            | Refreshes Heroic's store tokens, run by `heroic-token-refresh.timer`             |
-| `~/.local/share/gamescope-helpers`                              | The gamescope wrapper                                                            |
-| `~/.local/share/bol-helpers`                                    | A vendored xrandr for BedrockOnLinux                                             |
-| `~/.local/state/lutris-launch-game/<slug>.log`                  | Launcher log                                                                     |
+| Path                                                            | Purpose                                                                |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `/etc/gamemode.ini`                                             | GameMode settings                                                      |
+| `/etc/udev/rules.d/70-ansible-role-games-retroarch-input.rules` | Mouse and keyboard read access for RetroArch                           |
+| `/etc/modules-load.d/ntsync.conf`                               | Loads `ntsync` at boot where the kernel ships it                       |
+| `/usr/local/bin/syncretroid`                                    | Handheld sync wrapper, on the controller                               |
+| `~/.local/bin/minecraft-bedrock-launch.sh`                      | Launches Minecraft (Bedrock), or focuses its window if already running |
+| `~/.local/bin/heroic-refresh-tokens`                            | Refreshes Heroic's store tokens, run by `heroic-token-refresh.timer`   |
+| `~/.local/share/gamescope-helpers`                              | The gamescope wrapper                                                  |
+| `~/.local/share/bol-helpers`                                    | A vendored xrandr for BedrockOnLinux                                   |
 
 ## Gamescope
 
-`games_gamescope_enabled` runs Lutris games and Minecraft (Bedrock) inside gamescope, for games that do not set the
+`games_gamescope_enabled` runs Lutris games, World of Warcraft and Minecraft (Bedrock) inside gamescope, for games that do not set the
 fullscreen state themselves and so have GNOME's top bar and dock drawn over them. It costs about one frame of
 latency, and works on X11 and Wayland. Off by default. With the flag off, Lutris's own gamescope settings are left
 alone.
 
-Both launchers run the game under umu, where the flatpak portal resets `DISPLAY` and `WAYLAND_DISPLAY` to the
+All three run the game in Steam's container runtime, where the flatpak portal resets `DISPLAY` and `WAYLAND_DISPLAY` to the
 host's, so plain gamescope presents nothing (`Failed to get Xwayland server id` on X11, `Hooking has failed
 somewhere!` on Wayland). The role puts a wrapper first on each sandbox's PATH that restores both; each file's header
 comment says how.
@@ -125,30 +122,37 @@ BedrockOnLinux, installed from its release flatpak bundle, with a desktop entry 
 The release lookup uses the optional [GitHub API token](../../docs/reference/credential-setup.md#github-api-token).
 `ntsync` is loaded where the kernel ships it: Wine 11 has no other fast synchronization path.
 
-## Lutris
+## World of Warcraft
 
-Where Battle.net's prefix contains World of Warcraft, the `lutris` tag registers the game as its own Lutris entry
-and installs a desktop entry that launches it without the Lutris window. The client lists the entry after its next
-start.
+Where `games_wow_prefix` contains World of Warcraft, the `steam` tag registers Battle.net as a non-Steam game named
+World of Warcraft, so that Steam applies the controller layout. It also installs an application menu entry and a
+desktop icon that start it. Steam does not have to be open. Battle.net and the game are installed by hand, in that
+prefix.
 
-| Constraint                           | Detail                                                                                                                                                                                                                  |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version                              | `games_lutris_wow_family` picks it, World of Warcraft Forever by default. Battle.net still offers the others                                                                                                            |
-| Launched through Battle.net          | No password or authenticator prompt, but Battle.net must be logged in                                                                                                                                                   |
-| Configuration copied from Battle.net | Edit Battle.net's settings in the client. Changes to the World of Warcraft entry are overwritten by the next run                                                                                                        |
-| Not registered                       | An unregistered Battle.net, or a prefix without `Wow.exe` in `_forever_` or `_retail_`, produces a warning                                                                                                              |
-| Nothing is removed                   | Uninstalling the game leaves the entry. Delete it in the client                                                                                                                                                         |
-| Stale prefix                         | Lutris leaves the prefix running after the game stops, which breaks the next launch. The desktop entry clears it (or hands the launch to it without gamescope); a launch from the Lutris window does not                |
-| Shared with Battle.net               | Clearing the prefix also closes a Battle.net window left open                                                                                                                                                           |
-| Second click                         | Reports the game as already running, or waits up to thirty seconds for a launch in progress                                                                                                                             |
-| Compatibility layer                  | umu runs the newest GE-Proton release, which brings its own Wine, DXVK and VKD3D-Proton. Lutris's own DXVK and VKD3D versions are not used. gamescope and the Mesa drivers are the newest on Flathub as of the last run |
-| Slow first launch                    | The first launch after a GE-Proton release downloads it first; the banner says so                                                                                                                                       |
-| Log                                  | `~/.local/state/lutris-launch-game/<slug>.log`. Read it first when a launch does nothing                                                                                                                                |
+**Quit Steam before the first run.** Steam overwrites its list of games when it exits, so while it runs the play
+leaves the entry as it is, warns and applies the rest. Later runs change nothing there, unless a setting below
+changes. The play never closes Steam or the game, and says what to restart.
+
+| Constraint             | Detail                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Starting               | Press Play in Battle.net, which must be logged in                                                                                                |
+| Proton                 | Steam picks the version and updates it: Proton Experimental, unless its default was changed in Steam                                             |
+| Launch options         | The role writes them (`games_wow_launch_options` in [vars/main.yml](./vars/main.yml)), and a change made in Steam is overwritten by the next run |
+| Accounts               | Every Steam account that has signed in on the host gets the entry                                                                                |
+| Sandbox                | Steam gets the prefix read-write and the gamescope wrapper read-only, not the home                                                               |
+| Quitting               | Battle.net's background programs exit about 30 seconds after the game. Steam shows it as running until then                                      |
+| One launcher at a time | Do not start Battle.net from the same prefix in another launcher while it runs                                                                   |
+| Nothing is removed     | Uninstalling the game leaves the entry. Remove it in Steam                                                                                       |
+
+Steam shows a non-Steam game with a name, an icon and artwork. The play downloads the covers, the background and the
+logo from Blizzard's page for the game, where a file is missing, and Steam shows them after a restart. Delete a file
+in `userdata/<account>/config/grid/` to fetch it again. Steam has no place for a description, developer or release date
+of such a game.
 
 ### World of Warcraft addons
 
-The `lutris` tag installs each addon in `games_lutris_wow_addons` into every game version directory Battle.net's
-prefix holds (`games_lutris_wow_flavors` in [vars/main.yml](./vars/main.yml)), at the newest release CurseForge
+The `steam` tag installs each addon in `games_wow_addons` into every game version directory the
+prefix holds (`games_wow_flavors` in [vars/main.yml](./vars/main.yml)), at the newest release CurseForge
 publishes for that version.
 
 | Constraint         | Detail                                                                                                                             |
@@ -160,28 +164,25 @@ publishes for that version.
 | Saved variables    | Kept: they live under `WTF/`, which is never touched                                                                               |
 | Nothing is removed | An addon dropped from the list stays installed                                                                                     |
 | Unreachable        | A warning; installed releases stay as they are                                                                                     |
-| New game version   | A directory missing from `games_lutris_wow_flavors` gets no addons                                                                 |
+| New game version   | A directory missing from `games_wow_flavors` gets no addons                                                                        |
 
-## Steam Controller
+### Steam Controller
 
-[Gamepad Auto Bars](https://github.com/andornaut/GamepadAutoBars) covers World of Warcraft Forever's Gamepad (Alpha)
-mode. Its README describes the controls and options. Each run installs both parts from its latest release:
+Each run installs the latest release of two addons of ours for World of Warcraft Forever. Neither needs the other:
 
-| Tag      | Part                                                                                                                                                                         |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `steam`  | The "WoW Forever" controller layout, beside Steam's own templates                                                                                                            |
-| `lutris` | The addon, whose options are at `/gab`. Turn on "Enable Steam layout" there for the controller layout. Files it no longer has are removed. Restart WoW after files are added |
+| Addon                                                                               | Detail                                                                                                                   |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [Gamepad Auto Bars](https://github.com/andornaut/GamepadAutoBars)                   | For the game's Gamepad (Alpha) mode. Options are at `/gab`                                                               |
+| [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion) | For the Steam Controller, with a controller layout that is installed beside Steam's own templates. Options are at `/scc` |
 
-| Constraint    | Detail                                                                                                                                                                                   |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Selection     | Automatic for `games_steam_controller_serial` on an account that has not used that controller. Otherwise pick it in Steam under Settings, Controller, Desktop Layout                     |
-| First run     | Steam creates the directories, so sign in to Steam once before running the `steam` tag                                                                                                   |
-| Steam running | Steam applies the layout, so the World of Warcraft entry starts it in the background where `games_steam_controller_serial` is set                                                        |
-| Raw device    | The World of Warcraft entry hides the controller itself from the game, so without Steam running the game sees none. Launching from Battle.net's own entry does not hide it               |
-| Turning it on | It can be turned on, or Steam restarted, while the game runs. Without `SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD`, WoW's SDL ignores a virtual gamepad that appears after it starts |
-| Steam closed  | Steam reads new layouts at startup. Restart it after a change                                                                                                                            |
-| Tap timing    | A touch longer than 200 ms moves the mouse without clicking. A single click waits 250 ms for a second one                                                                                |
-| Desktop use   | The Desktop Layout applies outside WoW too, so A is a gamepad button there instead of Enter                                                                                              |
+| Constraint        | Detail                                                                                                                                                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Selection         | Automatic for `games_steam_controller_serial`, in World of Warcraft only, unless a layout was picked for the game in Steam. Otherwise pick it in the game's controller settings in Steam                                                 |
+| First run         | Steam creates the directories, so sign in to Steam once before running the `steam` tag                                                                                                                                                   |
+| Raw device        | The launch options hide the controller itself from the game where `games_steam_controller_serial` is set, or each button could also act without the layout                                                                               |
+| Personal settings | `games_steam_controller_tuning` changes vibration, gliding and pointer speed in the installed copy, so updates of the layout still arrive. Edits made to the layout in Steam are saved as a layout of their own, which replaces this one |
+| New layout        | Steam reads layouts at startup. Restart it after a change                                                                                                                                                                                |
+| New files         | Restart WoW after an addon gains files. Files an addon no longer has are removed                                                                                                                                                         |
 
 ## Handheld sync (Retroid Pocket Flip 2)
 
@@ -225,7 +226,4 @@ DISPLAY=:1 xwininfo -root -children
 # Take a screenshot from the running gamescope
 flatpak run --command=/usr/lib/extensions/vulkan/gamescope/bin/gamescopectl \
   --env=GAMESCOPE_WAYLAND_DISPLAY=gamescope-0 <app-id> screenshot <path>
-
-# Read the World of Warcraft launcher's log
-less ~/.local/state/lutris-launch-game/world-of-warcraft.log
 ```

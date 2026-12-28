@@ -14,17 +14,14 @@
       - rsync
       # udev rules for gamepads.
       - steam-devices
-      # gamepad_auto_bars.yml and retroarch.yml extract .zip archives with it.
+      # wow_own_addon.yml and retroarch.yml extract .zip archives with it.
       - unzip
-      # xwininfo, which files/lutris-launch-game.py and files/minecraft-bedrock-launch.sh ask
-      # gamescope's nested X server whether the game has a window yet.
+      # xwininfo, which files/minecraft-bedrock-launch.sh asks gamescope's nested X server
+      # whether the game has a window yet.
       - x11-utils
-      # gdbus, which both launchers close their notification with once a window is up:
+      # gdbus, which the same script closes its notification with once a window is up:
       # notify-send can post and replace one but not take one down.
       - libglib2.0-bin
-      # PyYAML, which files/lutris-launch-game.py reads a Lutris entry's exe and args with, to
-      # hand a click to a live Battle.net client.
-      - python3-yaml
       # AES, which files/3ds-intake.py decrypts 3DS images with.
       - python3-cryptography
     state: latest
