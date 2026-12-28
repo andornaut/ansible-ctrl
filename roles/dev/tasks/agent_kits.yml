@@ -16,13 +16,44 @@
             probe: "{{ dev_nvm_node_bin }}/node --version && {{ dev_nvm_node_bin }}/npm --version"
             hint: "It comes from this role's javascript tag: make dev -- --tags javascript"
 
+    - name: Create the user unit directory for the agent kits
+      ansible.builtin.file:
+        path: /usr/local/lib/systemd/user
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      become: true
+      become_user: root
+
+    - name: Check for a running user manager for the agent kits
+      ansible.builtin.stat:
+        path: "/run/user/{{ ansible_facts['getent_passwd'][dev_user][1] }}/systemd/private"
+      register: dev_agent_kit_user_systemd
+      become: true
+      become_user: root
+
+    # One wake service serves the user. Delivery Kit's unit is a template with an instance for each
+    # workspace, which only `delivery-kit runner start` starts: a restart can interrupt a delivery.
     - name: Install each agent kit
       ansible.builtin.include_tasks: install_agent_kit.yml
+      vars:
+        dev_agent_kit: "{{ dev_agent_kit_item.name }}"
+        dev_agent_kit_unit: "{{ dev_agent_kit_item.unit }}"
+        dev_agent_kit_unit_command: "{{ dev_agent_kit_item.unit_command }}"
+        dev_agent_kit_unit_start: "{{ dev_agent_kit_item.unit_start }}"
       loop:
-        - coordination-kit
-        - delivery-kit
+        - name: coordination-kit
+          unit: coordination-kit.service
+          unit_command: service unit
+          unit_start: true
+        - name: delivery-kit
+          unit: delivery-kit@.service
+          unit_command: runner unit
+          unit_start: false
       loop_control:
-        loop_var: dev_agent_kit
+        loop_var: dev_agent_kit_item
+        label: "{{ dev_agent_kit_item.name }}"
 
     - name: Create the Coordination Kit configuration directory
       ansible.builtin.file:

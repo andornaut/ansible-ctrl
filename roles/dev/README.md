@@ -16,7 +16,7 @@ make dev -- --tags rust
 | Tag                                                             | Description                                                                                                                                                                                                                                    |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ai_api_keys                                                     | Writes `dev_ai_api_keys` to files private to `dev_user` and points Pi and Pi Roam at them. The dotfiles' `ai --api` reads them too                                                                                                             |
-| [agent_kits](https://github.com/andornaut/coordination-kit)     | `coordination-kit` and `delivery-kit` in `~/.local/bin`, each run installing the latest release from GitHub. They need Node 26.15.1 or later on `PATH`                                                                                         |
+| [agent_kits](https://github.com/andornaut/coordination-kit)     | `coordination-kit` and `delivery-kit` in `~/.local/bin`, each run installing the latest release from GitHub. They need Node 26.15.1 or later on `PATH`. See [Agent kit services](#agent-kit-services)                                          |
 | [ai_attributions](https://github.com/andornaut/ai-attributions) | Daily cron job that rewrites every checkout's AI attributions and force-pushes them, gated on `dev_install_ai_attributions`. See [ai-attributions](#ai-attributions)                                                                           |
 | [ai_maintainer](https://github.com/andornaut/ai-maintainer)     | Installs ai-maintainer and configures its weekly job when `dev_install_ai_maintainer` is enabled. See [Agent configuration](#ai-maintainer-agent).                                                                                             |
 | cron                                                            | Creates or removes the shared cron file according to both job flags.                                                                                                                                                                           |
@@ -82,6 +82,19 @@ desktop session. It has its own sessions and does not show those of the `pi` CLI
 | Memory         | The server and its agents' commands share 16 GB (`MemoryMax`) and no swap. At the limit the kernel kills a process in the unit, normally the largest, and the rest keep running                                                                                                                                                                                                                   |
 | Plugins        | `dev_pi_roam_plugins` lists sources such as `git:github.com/andornaut/pi-roam-llama-cpp`. Each run updates every plugin, and one removed from the list is uninstalled. Plugins added in the app stay. The role adds the Coordination Kit plugin, from the tag of its latest release, while each workspace runs the kit version it pins. Plugins run as `dev_user`, so list only sources you trust |
 | Upgrade        | Each run installs the latest release from npm and restarts the unit, which interrupts running sessions. `make dev -- --tags pi_roam` upgrades only Pi Roam. `pi-roam restart` restarts the unit when it is running                                                                                                                                                                                |
+
+## Agent kit services
+
+The `agent_kits` tag installs the user unit that each kit prints, in `/usr/local/lib/systemd/user`. A release that has no
+command for it gets no unit.
+
+| Unit                       | Purpose                                                                                           | Started by                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `coordination-kit.service` | Wakes the agent sessions of every workspace. One serves the user                                  | The desktop session, and this role, which restarts it when it or the kit changed |
+| `delivery-kit@.service`    | Delivers the projects of one workspace, each an instance. Its `PATH` is `dev_agent_kit_unit_path` | `delivery-kit runner start` in the workspace. The role starts and restarts none  |
+
+Both stop at the last logout. The role enables `coordination-kit.service` for `graphical-session.target` instead of the
+unit's own `default.target`, which the user manager reaches before an encrypted home is mounted.
 
 ## ai-maintainer agent
 
