@@ -43,6 +43,49 @@
     HOME: "{{ dev_user_home }}"
     PATH: "{{ dev_user_home }}/.local/bin:/usr/bin:/bin"
 
+- name: Install and update the Pi extensions
+  when: dev_pi_extensions | length > 0
+  become: true
+  become_user: "{{ dev_user }}"
+  environment:
+    HOME: "{{ dev_user_home }}"
+    PATH: "{{ dev_user_home }}/.local/bin:/usr/bin:/bin"
+  block:
+    - name: List the Pi extensions
+      ansible.builtin.command:
+        argv:
+          - "{{ dev_user_home }}/.local/bin/pi"
+          - list
+      register: dev_pi_list
+      changed_when: false
+      check_mode: false
+
+    # Also replaces an entry that pins the same repository to a commit.
+    - name: Install the Pi extensions
+      ansible.builtin.command:
+        argv:
+          - setsid
+          - --wait
+          - "{{ dev_user_home }}/.local/bin/pi"
+          - install
+          - "{{ item }}"
+      loop: "{{ dev_pi_extensions }}"
+      when: item not in dev_pi_list.stdout_lines | map('trim')
+      changed_when: true
+
+    # Pi reports a failed update as a warning and exits 0.
+    - name: Update the Pi extensions
+      ansible.builtin.command:
+        argv:
+          - setsid
+          - --wait
+          - "{{ dev_user_home }}/.local/bin/pi"
+          - update
+          - --extensions
+      register: dev_pi_extensions_update
+      changed_when: "'Updated ' in dev_pi_extensions_update.stdout"
+      failed_when: dev_pi_extensions_update.rc != 0 or 'No packages were updated' in dev_pi_extensions_update.stdout
+
 # CLEANUP (added 2026-12-27): drop this task once every host with the pi tag has run it. The
 # role installed Pi from npm for all accounts, and PATH order alone decides which pi runs.
 - name: Remove the npm-managed Pi

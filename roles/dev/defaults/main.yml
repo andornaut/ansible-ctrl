@@ -87,6 +87,10 @@ dev_llamacpp_mcp_embed_uid: "10103"
 dev_install_antigravity: false
 dev_install_antigravity_cli: false
 
+# Pi extension sources as `pi install` takes them: git:github.com/<owner>/<repository> or npm:<package>.
+# One without a version or a commit follows the latest.
+dev_pi_extensions: []
+
 # A server that runs commands as dev_user for whoever signs in to its web app. See README.
 dev_install_pi_roam: false
 # The Node Pi Roam runs on, installed with nvm beside dev_node_version, raised by hand when a

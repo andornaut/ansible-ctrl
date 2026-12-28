@@ -55,6 +55,16 @@
       failed_when: false
       check_mode: false
 
+    # The update installs only what the last check found, and Pi Roam checks once a day.
+    - name: Check for updates of the Pi Roam plugins
+      ansible.builtin.command:
+        argv:
+          - "{{ dev_user_home }}/.local/bin/pi-roam"
+          - plugin
+          - check-updates
+      changed_when: false
+      when: dev_pi_roam_status.rc | default(1) == 0
+
     - name: Update the Pi Roam plugins
       ansible.builtin.command:
         argv:
