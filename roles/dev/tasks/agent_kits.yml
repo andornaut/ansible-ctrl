@@ -49,7 +49,7 @@
           unit_start: true
         - name: delivery-kit
           unit: delivery-kit@.service
-          unit_command: runner unit
+          unit_command: runner service
           unit_start: false
       loop_control:
         loop_var: dev_agent_kit_item
