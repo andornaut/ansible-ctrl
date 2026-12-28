@@ -37,7 +37,6 @@ torrent_local_orgt_harnesses:
       - -ic
       - 'codexyoloapi "$@"'
       - --
-      - --skip-git-repo-check
     stream_claude_json: false
 torrent_local_orgt_agent_command: "{{ torrent_local_orgt_harnesses.claude.command }}"
 torrent_local_orgt_agent_flags: "{{ torrent_local_orgt_harnesses.claude.flags }}"

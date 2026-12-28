@@ -75,9 +75,9 @@ orgt --codex
 ```
 
 The presets run non-interactively and bypass tool approvals. Claude and Codex load the invoking
-user's Bash aliases `claudeyoloapi` and `codexyoloapi`. Those aliases select credentials. The Codex
-preset also supports working outside a Git repository. `--dry-run` lists eligible entries without
-launching the harness.
+user's Bash aliases `claudeyoloapi` and `codexyoloapi`. Those aliases select credentials.
+`codexyoloapi` runs Pi with the OpenAI API key, because OpenAI refuses Codex to an organization with
+the monthly API credits benefit. `--dry-run` lists eligible entries without launching the harness.
 
 Plain `orgt` defaults to Claude. To change it, set `torrent_local_orgt_agent_command`,
 `torrent_local_orgt_agent_flags` and `torrent_local_orgt_agent_stream_claude_json` in the controller's
