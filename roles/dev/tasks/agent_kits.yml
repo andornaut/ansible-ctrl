@@ -55,6 +55,33 @@
         loop_var: dev_agent_kit_item
         label: "{{ dev_agent_kit_item.name }}"
 
+    # bash-completion loads the file of a command by its name on the first Tab.
+    - name: Print the bash completion of Coordination Kit
+      ansible.builtin.command:
+        argv:
+          - "{{ dev_user_home }}/.local/bin/coordination-kit"
+          - completion
+          - bash
+        chdir: "{{ dev_user_home }}"
+      register: dev_coordination_kit_completion
+      changed_when: false
+
+    - name: Install the bash completion of Coordination Kit
+      # A dry run prints none.
+      when: dev_coordination_kit_completion is not skipped
+      block:
+        - name: Create the bash completion directory
+          ansible.builtin.file:
+            path: "{{ dev_user_home }}/.local/share/bash-completion/completions"
+            state: directory
+            mode: "0755"
+
+        - name: Write the bash completion of Coordination Kit
+          ansible.builtin.copy:
+            dest: "{{ dev_user_home }}/.local/share/bash-completion/completions/coordination-kit"
+            content: "{{ dev_coordination_kit_completion.stdout }}\n"
+            mode: "0644"
+
     - name: Create the Coordination Kit configuration directory
       ansible.builtin.file:
         path: "{{ dev_user_home }}/.config/coordination-kit"

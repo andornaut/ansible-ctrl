@@ -96,6 +96,8 @@ command for it gets no unit.
 Both stop at the last logout. The role enables `coordination-kit.service` for `graphical-session.target` instead of the
 unit's own `default.target`, which the user manager reaches before an encrypted home is mounted.
 
+The tag also writes Coordination Kit's bash completion to `~/.local/share/bash-completion/completions/coordination-kit`.
+
 ## ai-maintainer agent
 
 The default cron invocation loads `dev_user`'s interactive Bash aliases and uses `claudeyoloapi`, from the dotfiles,
