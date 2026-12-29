@@ -1,8 +1,12 @@
 ---
+# Never update, add or repin a collection unless the owner explicitly asks for it. This applies to
+# automated dependency updates too.
+#
 # Installed from GitHub, each pinned to the commit of a release, so that the content of an installed
-# version cannot change. To update one, review the changes between the two commits, then change its
-# commit and the release beside it. Every install passes --offline, so none contacts Galaxy: a new
-# dependency of a collection needs an entry here too.
+# version cannot change. All are older than 2026-12-07, when Ansible Galaxy was compromised. Every
+# install passes --offline, so none contacts Galaxy: a new dependency of a collection needs an entry
+# here too. To update one, review the changes between the two commits, then change its commit and the
+# release beside it.
 collections:
   - name: https://github.com/ansible-collections/ansible.posix.git
     type: git

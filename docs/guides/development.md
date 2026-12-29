@@ -17,10 +17,11 @@ make clean                                     # Remove local tooling and git ho
 collections, then runs Ansible lint, configuration validation, rendered-template ShellCheck, Ruff, task identity
 and unit tests. Node installs the root npm lockfile and runs Markdown lint and the Prettier check.
 
-[requirements.yml](../../requirements.yml) installs the Ansible collections from GitHub, each pinned to the commit of
-a release, and never contacts Ansible Galaxy. Dependabot does not update them. To update one, review the changes between the two commits, change the
-commit and the release in its comment, and run `make check`. The next playbook run installs the new version, and
-`make requirements` installs it at once.
+[requirements.yml](../../requirements.yml) installs the Ansible collections from GitHub, each pinned to the commit of a
+release, and never contacts Ansible Galaxy. Dependabot does not update them, and nobody else may without an explicit
+request from the owner. To update one, review the changes between the two commits, change the commit and the release in
+its comment, and run `make check`. The next playbook run installs the new version, and `make requirements` installs it
+at once.
 
 Each language uses one non-root container with CPU, memory, file-descriptor and time limits. Dependency installation
 has network access. Checks use a read-only copy of Git-visible inputs and writable container scratch; host homes,
