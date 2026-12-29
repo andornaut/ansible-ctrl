@@ -4,7 +4,7 @@ CLAUDE.md
 GEMINI.md
 package-lock.json
 
-# Local-only trees. .ansible/ holds the lint venv and the installed galaxy collections.
+# Local-only trees. .ansible/ holds the lint venv and the installed Ansible collections.
 node_modules/
 .ansible/
 

@@ -104,7 +104,7 @@ prepare-playbook:
 	@$(if $(filter $@,$(FIRST_GOAL)),pip install -r requirements-dev.txt,:)
 
 # A stamp, not a phony recipe, so a run that goes through make more than once installs the
-# galaxy content once.
+# collections once.
 requirements: .ansible/.requirements
 
 # Everything under .ansible/ belongs to the operator: runuser cannot write into a

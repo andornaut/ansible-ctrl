@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # The checks CI gates on. `make lint` and `make test` run them in containers, locally and in CI,
-# through tests/container/check and tests/container/markdown. requirements.yml pins no galaxy
-# collection, so two runs can differ there.
+# through tests/container/check and tests/container/markdown.
 # The argument selects one check; `static` leaves out identity and dispatch.
 #
 # Usage: tests/lint.sh [static|ansible-lint|config|shell|python|identity|dispatch|markdown|format]   (default: all)

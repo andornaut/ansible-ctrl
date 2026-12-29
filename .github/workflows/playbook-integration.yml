@@ -78,15 +78,11 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
 
-      - name: Compute collections cache month
-        id: month
-        run: echo "month=$(date -u +%Y-%m)" >>"${GITHUB_OUTPUT}"
-
       - name: Cache Ansible collections
         uses: actions/cache@v6.1.0
         with:
           path: .ansible/collections
-          key: collections-${{ steps.month.outputs.month }}-${{ hashFiles('requirements.yml') }}
+          key: collections-${{ hashFiles('requirements.yml') }}
 
       # The ansible-core pinned there, so this job runs the playbooks under the version the
       # lint gate checks them against.

@@ -13,10 +13,14 @@ make test                                      # Unit and task-identity checks i
 make clean                                     # Remove local tooling and git hooks
 ```
 
-`make check` runs all eight native checks in stock containers. Python installs the pinned tooling and Galaxy
+`make check` runs all eight native checks in stock containers. Python installs the pinned tooling and Ansible
 collections, then runs Ansible lint, configuration validation, rendered-template ShellCheck, Ruff, task identity
-and unit tests. Node installs the root npm lockfile and runs Markdown lint and the Prettier check. The four Galaxy
-collections in `requirements.yml` have no version pins.
+and unit tests. Node installs the root npm lockfile and runs Markdown lint and the Prettier check.
+
+[requirements.yml](../../requirements.yml) installs the Ansible collections from GitHub, each pinned to the commit of
+a release. Dependabot does not update them. To update one, review the changes between the two commits, change the
+commit and the release in its comment, and run `make check`. The next playbook run installs the new version, and
+`make requirements` installs it at once.
 
 Each language uses one non-root container with CPU, memory, file-descriptor and time limits. Dependency installation
 has network access. Checks use a read-only copy of Git-visible inputs and writable container scratch; host homes,
