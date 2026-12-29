@@ -3,23 +3,23 @@
 # automated dependency updates too.
 #
 # Installed from GitHub, each pinned to the commit of a release, so that the content of an installed
-# version cannot change. All are older than 2026-12-07, when Ansible Galaxy was compromised. Every
-# install passes --offline, so none contacts Galaxy: a new dependency of a collection needs an entry
-# here too. To update one, review the changes between the two commits, then change its commit and the
-# release beside it.
+# version cannot change. All are older than 2026-10-07, two months before the reported start of the
+# Ansible Galaxy compromise. Every install passes --offline, so none contacts Galaxy: a new
+# dependency of a collection needs an entry here too. To update one, review the changes between the
+# two commits, then change its commit and the release beside it.
 collections:
   - name: https://github.com/ansible-collections/ansible.posix.git
     type: git
     version: e98d9a0756458be1ac710988498000973889075c # 2.2.2
   - name: https://github.com/ansible-collections/community.crypto.git
     type: git
-    version: 5ef61780c071f43dd84786089b25138643b10bcd # 3.6.0
+    version: fce4f220c3b54d5c6eb9c94ef74fc25ae3f5fb91 # 3.5.0
   - name: https://github.com/ansible-collections/community.docker.git
     type: git
-    version: 0d98c821a838b721716fb5de47096df11a92534c # 5.4.1
+    version: 6be1a09bebd60cb5d07e4f4753b2f393e44fe0e2 # 5.4.0
   - name: https://github.com/ansible-collections/community.general.git
     type: git
-    version: cc761228a823927e5e9e85a6d8b0683aa0269ddd # 14.1.0
+    version: bbe4fa1a88a60db1000e18982849b4c54fa84fe0 # 13.5.0
   # A dependency of community.docker and community.general.
   - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
     type: git
