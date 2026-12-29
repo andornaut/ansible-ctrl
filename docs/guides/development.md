@@ -18,7 +18,7 @@ collections, then runs Ansible lint, configuration validation, rendered-template
 and unit tests. Node installs the root npm lockfile and runs Markdown lint and the Prettier check.
 
 [requirements.yml](../../requirements.yml) installs the Ansible collections from GitHub, each pinned to the commit of
-a release. Dependabot does not update them. To update one, review the changes between the two commits, change the
+a release, and never contacts Ansible Galaxy. Dependabot does not update them. To update one, review the changes between the two commits, change the
 commit and the release in its comment, and run `make check`. The next playbook run installs the new version, and
 `make requirements` installs it at once.
 

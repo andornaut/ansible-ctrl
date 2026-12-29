@@ -90,7 +90,7 @@ jobs:
         run: make prepare-playbook
 
       - name: Install Ansible collections
-        run: ansible-galaxy collection install -r requirements.yml
+        run: ansible-galaxy collection install --offline -r requirements.yml
 
       # Declare the release lookup credential for the vars plugin. tests/check.sh disables
       # the credential requirement for other services absent on the runner.

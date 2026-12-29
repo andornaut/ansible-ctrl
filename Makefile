@@ -112,7 +112,7 @@ requirements: .ansible/.requirements
 .ansible/.requirements: requirements.yml
 	@$(AS_OPERATOR) mkdir -p $(@D)
 	@$(if $(IS_ROOT),chown -R $(OPERATOR) $(@D))
-	$(AS_OPERATOR) ansible-galaxy collection install -r requirements.yml
+	$(AS_OPERATOR) ansible-galaxy collection install --offline -r requirements.yml
 	@$(AS_OPERATOR) touch $@
 
 # Exported rather than quoted onto the command line, being whatever was typed.

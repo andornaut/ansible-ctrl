@@ -10,6 +10,6 @@ export PATH="/scratch/venv/bin:${PATH}"
 mkdir -p .ansible /scratch/collections
 ln -s /scratch/venv .ansible/lint-venv
 ln -s /scratch/collections .ansible/collections
-ansible-galaxy collection install -r requirements.yml -p /scratch/collections
+ansible-galaxy collection install --offline -r requirements.yml -p /scratch/collections
 git init --quiet
 for phase in "$@"; do tests/lint.sh "${phase}"; done
