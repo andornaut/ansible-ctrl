@@ -19,7 +19,7 @@ The project has one role, addressed as `ansible-ctrl`. `session join ansible-ctr
 prints the rules for working here. The registry and the [filesystem journal][store] stay in the primary checkout
 under the ignored `.coordination-kit/registry.json` and `.coordination-kit/coordination/` paths.
 
-`ck work list TEXT` finds an item's ID. Run `ck msg list` to collect queued messages.
+`ck work list --match TEXT` finds an item's ID. Run `ck msg list` to collect queued messages.
 
 The session reviews its own change and integrates it through the repository's existing fast-forward
 workflow on `origin/main`. Run `make lint` and `make test`, then push with Git.
