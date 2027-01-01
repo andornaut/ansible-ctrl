@@ -1,0 +1,11 @@
+---
+# The installer appends a PATH line to ~/.bashrc unless ~/.local/bin is already on PATH,
+# which it is not under become.
+- name: Install Grok Build CLI
+  ansible.builtin.include_tasks: install_user_cli.yml
+  vars:
+    dev_cli_name: Grok Build CLI
+    dev_cli_bin: grok
+    dev_cli_url: https://x.ai/cli/unified/install.sh
+    dev_cli_env:
+      PATH: "{{ dev_user_home }}/.local/bin:/usr/local/bin:/usr/bin:/bin"

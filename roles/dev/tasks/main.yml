@@ -73,6 +73,10 @@
   ansible.builtin.import_tasks: codex.yml
   tags: codex
 
+- name: Import grok tasks
+  ansible.builtin.import_tasks: grok.yml
+  tags: grok
+
 - name: Import pi tasks
   ansible.builtin.import_tasks: pi.yml
   tags: pi
