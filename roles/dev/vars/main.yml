@@ -71,7 +71,8 @@ dev_llamacpp_mcp_images:
   - dir: local-vision
     image: "{{ dev_llamacpp_mcp_vision_image }}"
     args: { COMMIT: "{{ dev_llamacpp_mcp_vision_version }}" }
-# /tmp is the only writable path: the root filesystem is read-only.
+# /tmp is the only writable path: the root filesystem is read-only. Its files count toward the
+# memory limit, and an equal --memory-swap allows no swap on top.
 dev_llamacpp_mcp_run_args:
   - run
   - --interactive
@@ -81,6 +82,8 @@ dev_llamacpp_mcp_run_args:
   - --security-opt=no-new-privileges:true
   - --read-only
   - --tmpfs=/tmp
+  - --memory=1g
+  - --memory-swap=1g
   - --network={{ dev_llamacpp_mcp_network }}
 dev_llamacpp_mcp_servers:
   # The ones with a port are shared: one long-running container each, for every session.
